@@ -1,0 +1,23 @@
+name: Attach firmware to release 1.7.8
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/attach-firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload v1.upt and v1_md5.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd firmware
+          tr -d '\r' < v1_md5.txt | md5sum -c -
+          gh release upload 1.7.8 v1.upt v1_md5.txt --clobber --repo "$GITHUB_REPOSITORY"
