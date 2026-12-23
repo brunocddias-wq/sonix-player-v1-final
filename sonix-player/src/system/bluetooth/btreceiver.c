@@ -105,7 +105,12 @@ static int output_ms(void) {
 #define APTX_CAPTURE_MS_DEFAULT 160
 #define APTX_OUTPUT_MS_DEFAULT 360
 
-static bool gets_deeper_buffers(const char *codec) { return codec && strcasecmp(codec, "aptX") == 0; }
+// AAC from an iPhone needs the same room: it arrives in lumps, and a receiver
+// log showed it running dry and then overrunning a fifth of a second later,
+// about every six seconds, with the default 80/120 ms -- one gap each time.
+static bool gets_deeper_buffers(const char *codec) {
+	return codec && (strcasecmp(codec, "aptX") == 0 || strcasecmp(codec, "AAC") == 0);
+}
 
 static int widened_ms(int plain, const char *key, long fallback) {
 	long ms = config_get_int("bluetooth", key, fallback);
