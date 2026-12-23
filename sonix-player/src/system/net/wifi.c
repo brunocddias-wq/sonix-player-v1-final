@@ -115,6 +115,12 @@ static bool bluetooth_streaming(void) { return __atomic_load_n(&g_bt_streaming, 
 // hands out no lease does not turn into a fork loop.
 #define DHCP_RETRY_MS 20000
 
+// Leases asked for in a row with no answer before a network that hands out
+// none is let go of while Bluetooth audio plays (see poll_status). Worker only.
+#define DHCP_FAILURES_BT_PARK 3
+static int dhcp_failures;
+static bool dhcp_parked;
+
 // How long a join is given before it is called off, and how often the state is
 // read while it runs.
 //
@@ -1425,9 +1431,36 @@ static void poll_status(void) {
 
 		// Associated but with no address: the lease never came, or was lost when
 		// the network changed. Ask again, but not on every poll.
-		if (!status.ip[0] && (uint32_t)(now_ms() - last_dhcp) > DHCP_RETRY_MS) {
+		if (status.ip[0]) {
+			dhcp_failures = 0;
+		} else if ((uint32_t)(now_ms() - last_dhcp) > DHCP_RETRY_MS) {
 			last_dhcp = now_ms();
-			request_dhcp();
+			if (bluetooth_streaming() && dhcp_failures >= DHCP_FAILURES_BT_PARK) {
+				// A network that gives no lease (a car's own Wi-Fi, a hotspot
+				// with no data) was asked every 20 s for hours on a trip, a burst
+				// of DISCOVERs each time on the chip the A2DP stream shares, and
+				// the player reset five times along it. While Bluetooth audio
+				// plays it is let go of; the link is asked for again once the
+				// stream stops (see below).
+				char reply[64];
+				if (wpa1("disconnect", reply, sizeof(reply)) == 0 && wpa_ok(reply)) {
+					dhcp_parked = true;
+					fprintf(stderr, "wifi: no address after %d tries while Bluetooth audio plays; "
+									"Wi-Fi let go until the stream stops\n",
+							dhcp_failures);
+				}
+			} else {
+				request_dhcp();
+				dhcp_failures++;
+			}
+		}
+	}
+	if (dhcp_parked && !bluetooth_streaming()) {
+		char reply[64];
+		if (wpa1("reconnect", reply, sizeof(reply)) == 0 && wpa_ok(reply)) {
+			dhcp_parked = false;
+			dhcp_failures = 0;
+			fprintf(stderr, "wifi: Bluetooth audio stopped; Wi-Fi reconnecting\n");
 		}
 	}
 
