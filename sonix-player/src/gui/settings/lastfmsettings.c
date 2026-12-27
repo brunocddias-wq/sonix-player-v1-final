@@ -19,6 +19,7 @@
 #include "src/system/playback/device_state.h"
 #include "src/system/streaming/podcastcache.h"
 #include "src/system/streaming/radio.h"
+#include "src/system/library/library.h"
 
 #define TICK_MS 1000
 
@@ -330,7 +331,10 @@ static void tick_cb(lv_timer_t *t) {
 		now.title = tags ? m->title : "";
 		now.album = tags ? m->album : "";
 
-		now.skip = radio_is_active() || audiobook_is_playing() || podcastcache_is_episode(file);
+		// A folder kept out of the mixes is played for somebody else: it stays out
+		// of the scrobbles too, as it does of the stats.
+		now.skip = radio_is_active() || audiobook_is_playing() || podcastcache_is_episode(file) ||
+				   library_path_excluded(file);
 		lastfm_note_playback(&now);
 	}
 
