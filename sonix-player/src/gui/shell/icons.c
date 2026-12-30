@@ -422886,3 +422886,34 @@ const iconset_entry_t iconset_entries[] = {
 
 const int iconset_entry_count = (int)(sizeof(iconset_entries) / sizeof(iconset_entries[0]));
 /* ICONSET-REGISTRY-END */
+
+// Front view with a play symbol in the windshield. Transparent pixels
+// preserve the silhouette when the theme recolors the glyph.
+#define C 0xff29c897
+#define X 0
+#define W 0xffffffff
+static const uint32_t car_art[16][16] = {
+	{0},
+	{X,X,X,X,C,C,C,C,C,C,C,C,X,X,X,X},
+	{X,X,X,C,C,X,X,X,X,X,X,C,C,X,X,X},
+	{X,X,X,C,X,X,W,X,X,X,X,X,C,X,X,X},
+	{X,X,C,C,X,X,W,W,W,X,X,X,C,C,X,X},
+	{X,X,C,X,X,X,W,W,W,W,W,X,X,C,X,X},
+	{X,C,C,X,X,X,W,W,W,X,X,X,X,C,C,X},
+	{X,C,X,X,X,X,W,X,X,X,X,X,X,X,C,X},
+	{C,C,C,C,C,C,C,C,C,C,C,C,C,C,C,C},
+	{C,C,C,C,C,C,C,C,C,C,C,C,C,C,C,C},
+	{C,W,W,W,C,C,C,C,C,C,C,C,W,W,W,C},
+	{C,C,C,C,C,X,X,X,X,X,X,C,C,C,C,C},
+	{C,C,C,C,C,C,C,C,C,C,C,C,C,C,C,C},
+	{X,C,C,C,X,X,X,X,X,X,X,X,C,C,C,X},
+	{X,C,C,C,X,X,X,X,X,X,X,X,C,C,C,X},
+	{0},
+};
+#undef C
+#undef W
+#undef X
+const lv_image_dsc_t icon_carplay = {
+	.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = 16, .h = 16, .stride = 64},
+	.data_size = sizeof(car_art), .data = (const uint8_t *)car_art,
+};

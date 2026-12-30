@@ -1,4 +1,3 @@
-#include "src/gui/wireless/carplay.h"
 #include "gridpage.h"
 
 #include "lvgl/lvgl.h"
