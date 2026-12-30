@@ -1,0 +1,36 @@
+name: Publish verified 1.8.7
+on:
+  push:
+    branches: [publish/verified-187]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha=1363869b60e5fcbf23da159f18b14f00af267a52
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = f810a59ccf0118d8e3a2a6dccfa845af1a19586c
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18272716030/zip > fw.zip
+          echo 'bd4bb1bf50b981f01d579272b8e74fdab55c85d7ce94a418d7f160a6863c4c3f  fw.zip' | sha256sum -c -
+          unzip -j fw.zip '*v1.upt' '*v1_md5.txt'
+          echo 'cb123015c59b22cc771dd0cca7e76a7e570f0dc7bb7041bff3f524254764dd2e  v1.upt' | sha256sum -c -
+          echo 'dd2d8bcf641e8489ed86f497beb36a32  v1.upt' | md5sum -c -
+          tr -d '\r' < v1_md5.txt | md5sum -c -
+          sha256sum v1_md5.txt
+          gh api repos/$GITHUB_REPOSITORY/git/refs -f ref=refs/tags/1.8.7 -f sha=$sha
+          gh release create 1.8.7 --verify-tag -t 'Sonix 1.8.7' -F release187.md --latest v1.upt v1_md5.txt
+          mkdir verify
+          cd verify
+          curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/latest/download/v1_md5.txt -o v1_md5.txt
+          curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/download/1.8.7/v1.upt -o v1.upt
+          cmp ../v1.upt v1.upt
+          cmp ../v1_md5.txt v1_md5.txt
+          tr -d '\r' < v1_md5.txt | md5sum -c -
