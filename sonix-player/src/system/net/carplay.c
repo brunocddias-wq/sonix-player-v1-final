@@ -169,6 +169,9 @@ static int attempts;
 
 const char *carplay_pin(void) { return pin; }
 bool carplay_forget(void) {
+#ifdef SONIX_SHINE
+	if (running || (unlink(CARPLAY_PAIR_FILE ".radio") && errno != ENOENT)) return false;
+#endif
 	return !running && (!unlink(CARPLAY_PAIR_FILE) || errno == ENOENT);
 }
 
@@ -183,6 +186,10 @@ static bool random_hex(char out[33]) {
 		snprintf(out + 2*i, 3, "%02x", key[i]);
 	return true;
 }
+
+#ifdef SONIX_SHINE
+#include "carplay_radio.h"
+#endif
 
 static bool remembered(const char *req) {
 	const char *cookies = strcasestr(req, "\r\nCookie:");
@@ -236,6 +243,22 @@ denied:
 static bool request(int fd, char *req) {
 	// Ignore request bodies. Only actual HTTP headers may authorize pairing.
 	strstr(req, "\r\n\r\n")[2] = 0;
+#ifdef SONIX_SHINE
+	if (*station && !strncmp(req, "GET /rest/", 10)) {
+		radio_rest(fd, req+10);
+		return false;
+	}
+	if (*station) {
+		char path[64];
+		snprintf(path, sizeof path, "/%s/sonix.mp3 HTTP/1.", station);
+		if (!strncmp(req, "HEAD ", 5) && !strncmp(req+5, path, strlen(path))) {
+			SEND(fd, RADIO_HEADER);
+			return false;
+		}
+		if (!strncmp(req, "GET ", 4) && !strncmp(req+4, path, strlen(path)))
+			return open_radio(fd);
+	}
+#endif
 	if (!strncmp(req, "POST /app/session HTTP/1.", 25)) {
 		session(fd, req);
 		return false;
@@ -262,6 +285,9 @@ static bool request(int fd, char *req) {
 			setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
 			setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &limit, sizeof limit);
 			if (!SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: application/octet-stream\r\nTransfer-Encoding: chunked\r\n\r\n")) return false;
+#ifdef SONIX_SHINE
+			close_radio();
+#endif
 			test_left = test ? 100 : 0;
 			return true;
 		}
@@ -309,6 +335,12 @@ static bool tick(int fd) {
 		if (cut != pos && rate > 48000) decimate_reset(&half);
 		pos = cut;
 	}
+#ifdef SONIX_SHINE
+	if (filter && (rate != last_rate || pos != consumed)) {
+		shine_resampler_close(filter);
+		filter = NULL;
+	}
+#endif
 	if (rate != last_rate) {
 		if (rate > 48000) decimate_init(&half, 2, 2);
 		if (packet.rate) fprintf(stderr, "CarPlay: PCM %u Hz %u bit -> %u Hz\n",rate,packet.bits,rate>48000?rate/2:rate);
@@ -336,6 +368,9 @@ static bool tick(int fd) {
 	}
 	// The receiver learns the frame length from the 16-byte header.
 	bool at48 = !packet.reason && (packet.rate == 48000 || packet.rate == 96000);
+#ifdef SONIX_SHINE
+	if (radio) return radio_write(fd, packet.block, at48);
+#endif
 	size_t payload = at48 ? 0xf10 : 0xdd8;
 	memcpy(packet.prefix, at48 ? "000f10\r\n" : "000dd8\r\n", 8);
 	memcpy((unsigned char *)&packet + 8 + payload, "\r\n", 2);
@@ -353,7 +388,7 @@ static void *serve(void *unused) {
 	size_t used = 0;
 	int64_t next = 0, deadline = 0;
 	while (running) {
-		struct pollfd fds[] = {{listener, POLLIN, 0}, {client, POLLIN, 0}};
+		struct pollfd fds[] = {{client < 0 ? listener : -1, POLLIN, 0}, {client, POLLIN, 0}};
 		int64_t now = millis();
 		int delay = stream < 0 ? -1 : next > now ? (int)(next - now) : 0;
 		if (client >= 0 && stream < 0)
@@ -363,6 +398,9 @@ static void *serve(void *unused) {
 		if (stream >= 0 && now >= next) {
 			if (!tick(stream)) {
 				finish_stream(stream, "disconnected");
+#ifdef SONIX_SHINE
+				close_radio();
+#endif
 				stream = -1;
 			}
 			// Catch up short scheduling stalls without permanently drifting behind ALSA.
@@ -383,6 +421,10 @@ static void *serve(void *unused) {
 					cpu_start = cpu_ms();
 					last_rate = ticks = silent = dropped = 0;
 					source_rate = 44100;
+#ifdef SONIX_SHINE
+					if (radio) fprintf(stderr, "CarPlay: connected MP3\n");
+					else
+#endif
 					fprintf(stderr, "CarPlay: connected %s\n", test_left ? "test" : "PCM");
 					stream = client;
 					next = now;
@@ -414,6 +456,9 @@ static void *serve(void *unused) {
 	if (client >= 0)
 		close(client);
 	if (stream >= 0) finish_stream(stream, "stopped");
+#ifdef SONIX_SHINE
+	close_radio();
+#endif
 	return NULL;
 }
 bool carplay_running(void) { return running; }
@@ -440,6 +485,9 @@ bool carplay_start(const char *ip, char *url, size_t size) {
 	int chars = snprintf(url, size, "http://%s:%u/%s/", ip, ntohs(addr.sin_port), token);
 	if (chars < 0 || (size_t)chars >= size)
 		goto fail;
+#ifdef SONIX_SHINE
+	radio_setup(ip);
+#endif
 	running = true;
 	if (!pthread_create(&worker, NULL, serve, NULL))
 		return true;

@@ -5,6 +5,9 @@
 bool carplay_running(void);
 bool carplay_start(const char *ip, char *url, size_t size);
 void carplay_stop(void);
+#ifdef SONIX_SHINE
+const char *carplay_radio_password(void);
+#endif
 const char *carplay_pin(void);
 bool carplay_forget(void);
 void carplay_flush(void);

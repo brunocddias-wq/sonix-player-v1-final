@@ -114,7 +114,7 @@ HOST_CFLAGS = $(CFLAGS) -DHOST_BUILD=1 $(shell sdl2-config --cflags) $(shell pkg
 # This fork builds for the TempoTec V1 and nothing else: the board profile is
 # the compiled one (src/gui/board_profile.c), host builds included, and there is
 # no BOARD value that selects another panel.
-TARGET_CFLAGS = $(CFLAGS) -march=mips32r2 -mno-madd4 -mplt -I$(LVGL_DIR)/src -I$(FREETYPE_PREFIX)/include/freetype2 \
+TARGET_CFLAGS = $(CFLAGS) -DSONIX_SHINE -march=mips32r2 -mno-madd4 -mplt -I$(LVGL_DIR)/src -I$(FREETYPE_PREFIX)/include/freetype2 \
 				-I$(AUDIO_PREFIX)/include -I$(AUDIO_PREFIX)/include/opus \
 				-include src/system/core/glibc_compat.h
 
@@ -203,7 +203,11 @@ WAVPACK_LIB = $(AUDIO_PREFIX)/lib/libwavpack.a
 
 # The order matters: with static libraries the linker resolves left to right,
 # and opusfile calls opus which calls ogg.
-AUDIO_LIBS = $(OPUSFILE_LIB) $(OPUS_LIB) $(OGG_LIB) $(WAVPACK_LIB)
+# Shine 4.0.1 (LGPL-2.0-or-later), fixed-point MPEG Layer III encoder.
+# Pin the source revision. Only the device builds the optional radio.
+SHINE_REV = bc6e1899a170a0f6f37a61da19453e86aaa1ff73
+SHINE_LIB = $(AUDIO_PREFIX)/lib/libshine-$(SHINE_REV).a
+AUDIO_LIBS = $(SHINE_LIB) $(OPUSFILE_LIB) $(OPUS_LIB) $(OGG_LIB) $(WAVPACK_LIB)
 
 
 # Source files. src/gb holds a .c as well (the miniz shell) alongside the C++
@@ -617,6 +621,18 @@ CROSS_TOOLS = CC=$(CROSS_CC) CFLAGS="$(LIB_CFLAGS)" \
 			  AR=$(ROCKBOX_TOOLCHAIN_DIR)/bin/mipsel-rockbox-linux-gnu-ar \
 			  RANLIB=$(ROCKBOX_TOOLCHAIN_DIR)/bin/mipsel-rockbox-linux-gnu-ranlib
 CROSS_COMMON = --host=mipsel-rockbox-linux-gnu --prefix=$(AUDIO_PREFIX) --disable-shared --enable-static
+
+$(SHINE_LIB): $(CROSS_CC)
+	@mkdir -p $(AUDIO_PREFIX)/lib $(AUDIO_PREFIX)/include build_target
+	@set -eu; work=$$(mktemp -d "$(CURDIR)/build_target/shine.XXXXXX"); \
+		git clone --quiet --depth 1 --branch v4.0.1 https://github.com/toots/shine.git "$$work/src"; \
+		test "$$(git -C "$$work/src" rev-parse HEAD)" = "$(SHINE_REV)"; \
+		cd "$$work"; \
+		$(CROSS_CC) $(LIB_CFLAGS) -std=gnu11 -c src/src/lib/*.c; \
+		cp src/src/lib/shine.h "$(AUDIO_PREFIX)/include/"; \
+		cp src/src/lib/resample.h "$(AUDIO_PREFIX)/include/shine_resample.h"; \
+		cp src/COPYING "$(AUDIO_PREFIX)/COPYING.shine"; \
+		$(ROCKBOX_TOOLCHAIN_DIR)/bin/mipsel-rockbox-linux-gnu-ar rcs "$@" *.o
 
 $(OGG_LIB): $(CROSS_CC)
 	@echo "Building static libogg $(OGG_VER) for the target..."

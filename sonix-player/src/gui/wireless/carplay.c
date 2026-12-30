@@ -45,7 +45,13 @@ static void car_changed(lv_event_t *event) {
 	}
 	bluetooth_carplay_hold(true);
 	lv_obj_set_hidden(car_box, lv_qrcode_update(car_qr, url, strlen(url)) != LV_RESULT_OK);
-	lv_label_set_text_fmt(car_url, "PIN %s\n%s", carplay_pin(), url);
+#ifdef SONIX_SHINE
+	if (*carplay_radio_password())
+		lv_label_set_text_fmt(car_url, "PIN %s\nAmperfy · Subsonic\nhttp://%s:4398\nsonix\n%s",
+		                      carplay_pin(), car_ip, carplay_radio_password());
+	else
+#endif
+		lv_label_set_text_fmt(car_url, "PIN %s\n%s", carplay_pin(), url);
 	lv_obj_set_hidden(car_url, false);
 }
 
