@@ -3,6 +3,7 @@
 #ifndef HOST_BUILD
 #define _GNU_SOURCE
 #include "carplay.h"
+#include "carplay_page.h"
 #include "src/system/device/system.h"
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -27,6 +28,29 @@ typedef struct {
 static stereo_t ring[CAP];
 static atomic_uint produced, consumed, discard;
 static atomic_bool receiving, running;
+static atomic_uint input_rate, input_bits, reject_reason;
+static unsigned test_left; // owned only by the network worker
+
+static bool under(const char *path, const char *root) {
+	if (!root || !*root) return false;
+	size_t len = strlen(root);
+	return !strncmp(path, root, len) && path[len] == '/';
+}
+
+// HiBy presents the same card via three symlinks. Do not resolve paths
+// on the audio thread or accept arbitrary absolute paths.
+static bool local_track(const char *path) {
+	const char *root = storage_sd_root();
+	if (!root || !path || strstr(path, "/../")) return false;
+	if (under(path, root)) return true;
+	static const char *const names[] = {"/mnt/sd_0", "/data/mnt/sd_0", "/usr/data/mnt/sd_0"};
+	bool card = false, track = false;
+	for (unsigned i = 0; i < 3; i++) {
+		card |= !strcmp(root, names[i]);
+		track |= under(path, names[i]);
+	}
+	return card && track;
+}
 static int listener;
 static pthread_t worker;
 static char token[33];
@@ -39,9 +63,17 @@ void carplay_flush(void) {
 void carplay_feed(const char *path, const void *pcm, size_t frames, int channels, int bits, int rate) {
 	if (!atomic_load(&receiving))
 		return;
-	const char *root = storage_sd_root();
-	if (!root || !*root || strncmp(path, root, strlen(root)) || path[strlen(root)] != '/' || rate != 44100 || (channels != 1 && channels != 2) || (bits != 16 && bits != 32))
+	input_rate = rate;
+	input_bits = bits;
+	if (!local_track(path)) {
+		reject_reason = 1;
 		return;
+	}
+	if (rate != 44100 || (channels != 1 && channels != 2) || (bits != 16 && bits != 32)) {
+		reject_reason = 2;
+		return;
+	}
+	reject_reason = 0;
 	unsigned pos = produced;
 	size_t free_frames = CAP - (pos - consumed);
 	if (frames > free_frames)
@@ -62,16 +94,6 @@ void carplay_feed(const char *path, const void *pcm, size_t frames, int channels
 	produced = pos + (unsigned)frames;
 }
 
-static const char page[] = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
-						   "<title>Sonix CarPlay LAB</title><style>body{background:#101820;color:white;text-align:center;font:18px system-ui;margin:18vh auto}button{background:#81f2ca;border:0;border-radius:40px;padding:18px 45px;font-size:24px}</style>"
-						   "<h1>Sonix</h1><p>CarPlay LAB · 44.1 kHz</p><audio id=a playsinline></audio><button id=b>▶</button>"
-						   "<script>const a1=document.querySelector('audio'),btn=document.querySelector('button');let live=false,t;"
-						   "function retry(){clearTimeout(t);if(live)t=setTimeout(start,2000)}"
-						   "function start(){if(!live)return;a1.src='live.wav';a1.play().catch(e=>{if(e.name==='NotAllowedError'){live=false;btn.textContent='▶'}else retry()})}"
-						   "a1.onerror=a1.onended=retry;btn.onclick=()=>{live=!live;btn.textContent=live?'■':'▶';clearTimeout(t);if(live)start();else{a1.removeAttribute('src');a1.load()}}</script>";
-// RIFF sentinel lengths for a live, non-seekable stream (little-endian MIPS).
-static const unsigned char wav[44] = "RIFF\xff\xff\xff\xffWAVEfmt \x10\0\0\0\1\0\2\0\x44\xac\0\0\x10\xb1\2\0\4\0\x10\0"
-									 "data\xff\xff\xff\xff";
 static bool send_bytes(int fd, const void *p, size_t n) {
 	// A slow receiver may stall this worker briefly, never the playback thread.
 	const unsigned char *bytes = p;
@@ -108,23 +130,33 @@ static bool request(int fd, char *req) {
 			SEND(fd, page);
 			return false;
 		}
-		if (!strncmp(route, "live.wav HTTP/1.", 16)) {
-			if (strcasestr(req, "\r\nRange: bytes=0-1\r\n")) {
-				SEND(fd, "HTTP/1.1 206 Partial Content\r\n" COMMON "Content-Type: audio/wav\r\nContent-Range: bytes 0-1/*\r\nContent-Length: 2\r\n\r\nRI");
-				return false;
-			}
+		bool test = !strncmp(route, "test.pcm HTTP/1.", 16);
+		if (test || !strncmp(route, "live.pcm HTTP/1.", 16)) {
 			int limit = 16384;
 			int on = 1;
 			setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
 			setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &limit, sizeof limit);
-			return SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/wav\r\nAccept-Ranges: none\r\n\r\n") && send_bytes(fd, wav, sizeof wav);
+			if (!SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: application/octet-stream\r\nTransfer-Encoding: chunked\r\n\r\n")) return false;
+			test_left = test ? 100 : 0;
+			return true;
 		}
 	}
 	SEND(fd, "HTTP/1.1 404 Not Found\r\n" COMMON "\r\n");
 	return false;
 }
 static bool tick(int fd) {
-	stereo_t block[BLOCK] = {0};
+	// One HTTP chunk per 20 ms. The browser reassembles packets independently
+	// of TCP boundaries. Both targets use little-endian PCM and uint32_t.
+	struct {
+		char prefix[8];
+		uint32_t rate, bits, reason, frames;
+		stereo_t block[BLOCK];
+		char crlf[2];
+	} packet = {.prefix = "000dd8\r\n", .crlf = "\r\n"};
+	_Static_assert(16 + BLOCK * sizeof(stereo_t) == 0xdd8, "PCM packet length");
+	packet.rate = input_rate;
+	packet.bits = input_bits;
+	packet.reason = reject_reason;
 	unsigned pos = consumed;
 	unsigned cut = atomic_exchange(&discard, pos);
 	unsigned available = produced - pos;
@@ -134,9 +166,27 @@ static bool tick(int fd) {
 	}
 	unsigned take = available < BLOCK ? available : BLOCK;
 	for (unsigned i = 0; i < take; i++)
-		block[i] = ring[(pos + i) % CAP];
+		packet.block[i] = ring[(pos + i) % CAP];
 	consumed = pos + take;
-	return send_bytes(fd, block, sizeof block);
+	packet.frames = take;
+	if (test_left) {
+		// 441 Hz at a low level, generated here, through the same transport.
+		packet.rate = 44100;
+		packet.bits = 16;
+		packet.reason = 0;
+		packet.frames = BLOCK;
+		for (int i = 0; i < BLOCK; i++) {
+			int phase = ((100 - test_left) * BLOCK + i + 25) % 100;
+			int16_t v = (abs(phase - 50) - 25) * 48;
+			packet.block[i] = (stereo_t){v, v};
+		}
+	}
+	if (!send_bytes(fd, &packet, sizeof(packet.prefix) + 0xdd8 + 2)) return false;
+	if (test_left && !--test_left) {
+		SEND(fd, "0\r\n\r\n");
+		return false;
+	}
+	return true;
 }
 static void *serve(void *unused) {
 	(void)unused;
@@ -174,7 +224,8 @@ static void *serve(void *unused) {
 					next = now;
 					consumed = atomic_load(&produced);
 					discard = atomic_load(&consumed);
-					receiving = true;
+					input_rate = input_bits = reject_reason = 0;
+					receiving = !test_left;
 				} else
 					close(client);
 				client = -1;
