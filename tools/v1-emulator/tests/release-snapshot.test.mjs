@@ -61,9 +61,10 @@ test("the page links to /releases/latest, never to a pinned tag", () => {
 	);
 	assert.match(
 		page,
-		/releases\/latest\/download\/Icon\.sets\.Themes\.zip/,
+		/id="theme-button" href="\.\/assets\/sonix-themes-icons\.zip"/,
 		"the themes button needs a working no-JS fallback",
 	);
+	assert.ok(fs.statSync(path.join(ROOT, "assets/sonix-themes-icons.zip")).size > 0);
 });
 
 test("latest release fallback includes a dated firmware download count", () => {
@@ -83,7 +84,13 @@ test("changelog removes release boilerplate while preserving changes", () => {
 	const source = app.match(/  function cleanChangelog\(body\) \{[\s\S]*?\n  \}/)?.[0];
 	assert.ok(source);
 	const clean = vm.runInNewContext(`(${source.trim()})`);
-	const result = clean(snapshot.body);
+	assert.ok(clean(snapshot.body).length > 0);
+	// Exercise GitHub formatting independently of the current release text.
+	const result = clean(`<img src="banner">
+## What's Changed
+* **Scroll long library titles** by @mr-f0xx in https://github.com/x/y/pull/1
+* Designed a Sonix firmware showcase website
+**Full Changelog**: https://github.com/x/y/compare/a...b`);
 	assert.match(result, /What's Changed/);
 	assert.match(result, /• Scroll long library titles/);
 	assert.doesNotMatch(result, /<img|by @mr-f0xx|Full Changelog|\*\*/);
