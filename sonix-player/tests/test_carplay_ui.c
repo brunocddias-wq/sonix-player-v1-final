@@ -5,6 +5,13 @@
 static bool page_active, bt_hold;
 void bluetooth_carplay_hold(bool active) { bt_hold = active; }
 bool wifitransfer_running(void) { return page_active; }
+bool wifi_get_enabled(void) { return true; }
+void wifi_set_enabled_transient(bool on) { (void)on; }
+bool wifi_busy(void) { return false; }
+bool wifi_available(void) { return true; }
+long config_get_int(const char *s, const char *k, long fallback) { (void)s; (void)k; (void)fallback; return 0; }
+void config_set_int(const char *s, const char *k, long v) { (void)s; (void)k; (void)v; }
+bool config_save(void) { return true; }
 
 lv_font_t font_ui_14;
 static const char *address;

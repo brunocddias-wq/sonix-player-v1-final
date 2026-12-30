@@ -1,0 +1,22 @@
+Source: unmodified hostapd from Debian wpa 2.11 original source archive.
+https://deb.debian.org/debian/pool/main/w/wpa/wpa_2.11.orig.tar.xz
+SHA256 4bc22d37533b53f0e9dfc4788cd7798457908dfb57e08ab5894a721061e66247
+License: see README and COPYING in this directory.
+Headers: Debian libnl-3-dev_3.4.0-1+b1_amd64.deb, include/libnl3 only.
+Runtime libraries from TempoTec V1 stock 1.3, not redistributed.
+Toolchain: ziglang 0.13.0. Copy hostapd.config as hostapd/.config.
+From the hostapd directory, with V1 pointing at the extracted stock rootfs,
+LIBNL_INC pointing to the extracted headers and zig on PATH, use:
+  export CC="zig cc -target mipsel-linux-gnueabihf.2.22 -mcpu=mips32r2 -Os -ffunction-sections -fdata-sections"
+  export CFLAGS="-Os -fno-pie -ffunction-sections -fdata-sections"
+  export LDFLAGS="-L$V1/usr/lib -Wl,--gc-sections -s"
+  export LIBNL_INC
+  make -j2 hostapd
+
+ELF32 little endian, MIPS32r2 O32 hard float double. Interpreter /lib/ld.so.1.
+NEEDED libnl-3.so.200 libnl-genl-3.so.200 libpthread.so.0 libc.so.6
+Stock GLIBC 2.22. Highest requested symbol version GLIBC_2.17.
+QEMU user-mode mipsel: stock loader --list and LD_BIND_NOW=1 version passed.
+Config parsing reached nl80211 on a dummy interface. QEMU user mode could
+not exercise NETLINK_GENERIC. A negative configuration without PSK failed.
+Simulated daemon lifecycle only. Neither the radio nor Windows CMD was run here.

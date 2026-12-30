@@ -67,6 +67,10 @@ lv_obj_t *dlna_screen, *sonixlink_screen, *wifitransfer_screen;
 bool wifi_interface_address(char *out, size_t size) { (void)out; (void)size; return false; }
 void bluetooth_carplay_hold(bool active) { (void)active; }
 bool wifitransfer_running(void) { return false; }
+bool wifi_get_enabled(void) { return false; }
+void wifi_set_enabled_transient(bool on) { (void)on; }
+bool wifi_busy(void) { return false; }
+bool wifi_available(void) { return false; }
 const char *storage_sd_root(void) { return NULL; }
 
 lv_font_t font_ui_14, font_ui_16, font_ui_18, font_ui_20, font_ui_20_bold;
