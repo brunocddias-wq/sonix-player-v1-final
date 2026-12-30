@@ -1,5 +1,6 @@
 """python3 tests/test_carplay_radio.py /path/to/shine-v4.0.1 [seconds]"""
 import array
+import cmath
 import ctypes as c
 import hashlib
 import http.client
@@ -88,10 +89,10 @@ with tempfile.TemporaryDirectory() as tmp:
     worker.start()
     audio = bytearray()
     for index in range(10*duration):
-        chunk = r.read(2000)
-        assert len(chunk)==2000
+        chunk = r.read(2400)
+        assert len(chunk)==2400
         if not index:
-            print('First 2 kB ms',round(1000*(time.monotonic()-start)))
+            print('First 2400 B ms',round(1000*(time.monotonic()-start)))
         if index < 200:
             audio.extend(chunk)
         if index == 120:
@@ -113,8 +114,8 @@ with tempfile.TemporaryDirectory() as tmp:
     end = 0
     while end + 4 <= len(audio):
         assert audio[end:end+2] in (b'\xff\xfb', b'\xff\xfa')
-        assert audio[end+2] >> 2 == 0x28  # MPEG-1 Layer III, 160 kb/s at 44100 Hz
-        size = 144*160000//44100 + ((audio[end+2] >> 1) & 1)
+        assert audio[end+2] >> 2 == 0x2c  # MPEG-1 Layer III, 192 kb/s at 44100 Hz
+        size = 144*192000//44100 + ((audio[end+2] >> 1) & 1)
         if end+size > len(audio):
             break
         end += size
@@ -124,7 +125,14 @@ with tempfile.TemporaryDirectory() as tmp:
                       '-ac','1','-f','s16le','-'],input=audio))
     for second, hz in [(1,440),(6,440),(11,880),(17,880)]:
         window = pcm[second*44100:(second+1)*44100]
-        count = sum(a<0<=b for a,b in zip(window,window[1:]))
-        assert abs(count-hz)<12,(second,count)
+        # A lossy codec and gaps can create extra zero crossings. Measure
+        # energy at the two injected frequencies instead.
+        def magnitude(freq):
+            step = cmath.exp(2j*math.pi*freq/44100)
+            value = 0j
+            for sample in window:
+                value = value*step + sample
+            return abs(value)/len(window)
+        assert magnitude(hz) > 900 and magnitude(hz) > 10*magnitude(1320-hz)
     assert max(map(abs,pcm[190000:215000])) < 30
     print('PASS MP3, pause, seek, rate switches, reconnect and revocation')
