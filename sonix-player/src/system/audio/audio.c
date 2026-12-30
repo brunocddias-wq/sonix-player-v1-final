@@ -1,3 +1,4 @@
+#include "src/system/net/carplay.h"
 #include "audio.h"
 #include "crossfade.h"
 #include "visualizer.h"
@@ -3955,6 +3956,9 @@ static void play_wav_file(const char *filepath) {
 		health_lap(&health, STAGE_EFFECTS);
 		snd_pcm_sframes_t written = pcm_write_recover(&pcm_handle, buffer, frames_to_write, info.channels,
 													  info.sample_rate, info.out_bits, &period_size);
+#ifndef HOST_BUILD
+		if (written > 0) carplay_feed(filepath, buffer, written, info.channels, info.out_bits, info.sample_rate);
+#endif
 		if (written > 0) visualizer_feed(buffer, (int)written, info.channels, info.out_bits, info.sample_rate);
 		health_lap(&health, STAGE_WRITE);
 
@@ -4854,6 +4858,9 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		snd_pcm_sframes_t written =
 			pcm_write_recover(&pcm_handle, buffer, frames_read, channels, out_rate, out_bits, &period_size);
 		// DoP contains DSD marker bytes, not PCM samples.
+#ifndef HOST_BUILD
+		if (written > 0 && !passthrough) carplay_feed(filepath, buffer, written, channels, out_bits, out_rate);
+#endif
 		if (written > 0 && !passthrough) visualizer_feed(buffer, (int)written, channels, out_bits, out_rate);
 		health_lap(&health, STAGE_WRITE);
 
@@ -5205,6 +5212,7 @@ int audio_init(void) {
 }
 
 int audio_play(const char *filepath) {
+	carplay_flush();
 	if (!subsonicstream_owns(filepath)) {
 		subsonicstream_cancel();
 	}
@@ -5263,6 +5271,7 @@ int audio_play(const char *filepath) {
 // mutex: otherwise the playback thread could open the file and push its first
 // second out of the speakers before the seek reached it.
 int audio_play_at(const char *filepath, double start_secs) {
+	carplay_flush();
 	fprintf(stderr, "audio[%ld]: play requested '%s' from %.1f s\n", log_ms(), filepath, start_secs);
 
 	pthread_mutex_lock(&audio_mutex);
@@ -5481,6 +5490,7 @@ bool audio_prepare_poweroff(void) {
 }
 
 void audio_pause(void) {
+	carplay_flush();
 	printf("pausing\n");
 	pthread_mutex_lock(&audio_mutex);
 	audio_command = AUDIO_CMD_PAUSE;
@@ -5526,6 +5536,7 @@ void audio_resume(void) {
 }
 
 void audio_stop(void) {
+	carplay_flush();
 	printf("stopping\n");
 	pthread_mutex_lock(&audio_mutex);
 	audio_command = AUDIO_CMD_STOP;
@@ -5652,6 +5663,7 @@ double audio_get_speed(void) {
 }
 
 void audio_seek(double seconds) {
+	carplay_flush();
 	printf("seeking to %.2f seconds\n", seconds);
 
 	pthread_mutex_lock(&audio_mutex);

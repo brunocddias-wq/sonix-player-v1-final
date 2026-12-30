@@ -60,7 +60,13 @@
 lv_obj_t *music_screen, *streaming_screen, *wireless_screen;
 lv_obj_t *audiobooks_screen, *settings_screen, *player_screen;
 lv_obj_t *ebookpage_screen, *browser_screen;
+#include "src/gui/wireless/carplay.h"
 lv_obj_t *dacpage_screen, *gearboypage_screen;
+lv_obj_t *wifisettings_screen, *btsettings_screen, *airplay_screen;
+lv_obj_t *dlna_screen, *sonixlink_screen, *wifitransfer_screen;
+bool wifi_interface_address(char *out, size_t size) { (void)out; (void)size; return false; }
+bool wifitransfer_running(void) { return false; }
+const char *storage_sd_root(void) { return NULL; }
 
 lv_font_t font_ui_14, font_ui_16, font_ui_18, font_ui_20, font_ui_20_bold;
 lv_font_t font_ui_22, font_ui_22_bold, font_ui_24, font_ui_24_bold;
@@ -1172,7 +1178,15 @@ static void check_more_page(gui_config_t *cfg, const char *tag) {
 	// the entries it offers as it gains and loses tools.
 	assert(has_entry(shown, tr("calculator")));
 	assert(has_entry(shown, tr("notes")));
-	assert(has_entry(shown, tr("dac")));
+	// The DAC moved to Home. Check the actual More tile and its target.
+	lv_obj_t *car = entry_with_label(shown, tr("carplay"));
+	assert(car && entry_icon_source(car) == &icon_carplay);
+	lv_obj_send_event(car, LV_EVENT_CLICKED, NULL);
+	assert(lv_screen_active() == carplay_screen);
+	lv_obj_t *toggle = find_class(carplay_screen, &lv_switch_class);
+	assert(toggle && !lv_obj_has_state(toggle, LV_STATE_CHECKED));
+	switch_screen(morepage_screen);
+	assert(lv_screen_active() == morepage_screen);
 	assert(has_entry(shown, tr("books")));
 	assert(has_entry(shown, tr("file_explorer")));
 	assert(has_entry(shown, "Tag Manager"));
@@ -3261,6 +3275,8 @@ int main(int argc, char **argv) {
 	gearboypage_screen = lv_obj_create(NULL);
 	textview_screen = lv_obj_create(NULL);
 	pictureview_screen = lv_obj_create(NULL);
+	carplay_screen = lv_obj_create(NULL);
+	carplay_page_init(&cfg);
 	morepage_screen = lv_obj_create(NULL);
 	calculator_screen = lv_obj_create(NULL);
 	notes_screen = lv_obj_create(NULL);

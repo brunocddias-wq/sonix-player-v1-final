@@ -1183,7 +1183,7 @@ SAVER_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(SAVER_SRC)) \
 
 # The Calculator and Notes pages on the same renderer, at both panel sizes:
 # every key, every row and every note inside the panel they are drawn on.
-TOOLS_SRC = $(ROOT)/tests/ui/test_tools_pages.c \
+TOOLS_SRC = $(ROOT)/tests/ui/test_tools_pages.c $(ROOT)/src/gui/wireless/carplay.c $(ROOT)/src/system/net/carplay.c \
             $(ROOT)/src/gui/calculator/calculator.c $(ROOT)/src/gui/calculator/calcmodel.c \
             $(ROOT)/src/gui/games/games.c $(ROOT)/src/gui/games/snake.c \
             $(ROOT)/src/gui/games/game2048.c $(ROOT)/src/gui/games/dino.c \
@@ -2175,3 +2175,13 @@ browser-grid-ui: $(BUILD)/test_browser_grid
 $(BUILD)/test_browser_grid: $(BROWSER_GRID_UI_OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
 -include $(BROWSER_GRID_UI_OBJ:.o=.d)
+
+CARPLAY_TEST_IP ?= $(firstword $(shell hostname -I))
+.PHONY: carplay
+carplay: $(BUILD)/test_carplay_ui
+	$< $(CARPLAY_TEST_IP)
+	python3 test_carplay.py
+
+$(BUILD)/test_carplay_ui: test_carplay_ui.c $(ROOT)/src/gui/wireless/carplay.c \
+                        $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/net/carplay.h $(UI_LVGL_OBJ)
+	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ $< $(ROOT)/src/system/net/carplay.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)
