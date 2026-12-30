@@ -1,6 +1,6 @@
 (() => {
-  const api = 'https://api.github.com/repos/mr-f0xx/sonix-player-tempotec-v1/releases/latest';
-  const releases = 'https://github.com/mr-f0xx/sonix-player-tempotec-v1/releases/latest';
+  const api = 'https://api.github.com/repos/brunocddias-wq/sonix-player-v1-final/releases/latest';
+  const releases = 'https://github.com/brunocddias-wq/sonix-player-v1-final/releases/latest';
   const version = document.querySelector('#release-version');
   const date = document.querySelector('#release-date');
   const notes = document.querySelector('#release-notes');

@@ -6,7 +6,7 @@
   // Count only currently published firmware assets, not themes, checksums,
   // source archives, or individual people. A replaced asset loses its old count.
   async function loadCount() {
-    const endpoint = 'https://api.github.com/repos/mr-f0xx/sonix-player-tempotec-v1/releases';
+    const endpoint = 'https://api.github.com/repos/brunocddias-wq/sonix-player-v1-final/releases';
     let page = 1;
     let total = 0;
     let firmwareAssets = 0;

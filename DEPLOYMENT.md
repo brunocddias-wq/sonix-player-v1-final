@@ -16,7 +16,7 @@ The static showcase lives at the repository root:
 
 ## Live release data
 
-`assets/app.js` reads the same-origin `assets/release.json` snapshot first, then calls the public GitHub Releases API to refresh it. It picks the `v1.upt` asset and fills in the version, date, short release notes and the primary download button. The workflow regenerates the snapshot on every deploy, so the strip still works when the API is rate-limited or blocked. If neither source is usable, the button falls back to `https://github.com/mr-f0xx/sonix-player-tempotec-v1/releases/latest`.
+`assets/app.js` reads the same-origin `assets/release.json` snapshot first, then calls the public GitHub Releases API to refresh it. It picks the `v1.upt` asset and fills in the version, date, short release notes and the primary download button. The workflow regenerates the snapshot on every deploy, so the strip still works when the API is rate-limited or blocked. If neither source is usable, the button falls back to `https://github.com/brunocddias-wq/sonix-player-v1-final/releases/latest`.
 
 Two rules keep the page from ever advertising a version it is not shipping:
 
