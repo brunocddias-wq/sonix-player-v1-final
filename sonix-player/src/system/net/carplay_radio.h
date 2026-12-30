@@ -161,12 +161,12 @@ static bool radio_write(int fd, const stereo_t *block, bool source48) {
 	return true;
 }
 
-#define RADIO_HEADER "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/mpeg\r\nAccept-Ranges: none\r\nicy-name: Sonix CarPlay\r\nicy-br: 192\r\n\r\n"
+#define RADIO_HEADER "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/mpeg\r\nAccept-Ranges: none\r\nicy-name: Sonix CarPlay\r\nicy-br: 320\r\n\r\n"
 static bool open_radio(int fd, bool ranged) {
 	shine_config_t config = {.wave = {.channels = 2, .samplerate = 44100}};
 	shine_set_config_mpeg_defaults(&config.mpeg);
 	config.mpeg.mode = SHINE_STEREO;
-	config.mpeg.bitrate = 192;
+	config.mpeg.bitrate = 320;
 	config.mpeg.quality = 0;
 	shine_t next = shine_initialise(&config);
 	if (!next || shine_samples_per_pass(next) != 1152) {

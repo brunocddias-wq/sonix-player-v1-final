@@ -171,6 +171,13 @@ static void serve_on(const char *ip) {
 	bluetooth_carplay_hold(true);
 	lv_obj_add_state(car_toggle, LV_STATE_CHECKED);
 	show_qr();
+#ifdef SONIX_SHINE
+	if (*ap_join && *carplay_radio_password())
+		lv_label_set_text_fmt(car_url, "Wi-Fi %s\n%s: %s\nPIN %s\n%s\n\nAmperfy · Subsonic\nhttp://%s:4398\nsonix\n%s",
+		                      ap_ssid, tr("password"), ap_psk, carplay_pin(), url, car_ip,
+		                      carplay_radio_password());
+	else
+#endif
 	if (*ap_join)
 		lv_label_set_text_fmt(car_url, "Wi-Fi %s\n%s: %s\nPIN %s\n%s", ap_ssid, tr("password"), ap_psk,
 		                      carplay_pin(), url);
