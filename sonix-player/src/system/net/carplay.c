@@ -258,11 +258,22 @@ static bool request(int fd, char *req) {
 		char path[64];
 		snprintf(path, sizeof path, "/%s/sonix.mp3 HTTP/1.", station);
 		if (!strncmp(req, "HEAD ", 5) && !strncmp(req+5, path, strlen(path))) {
+			radio_event("HEAD", 200);
 			SEND(fd, RADIO_HEADER);
 			return false;
 		}
-		if (!strncmp(req, "GET ", 4) && !strncmp(req+4, path, strlen(path)))
-			return open_radio(fd);
+		if (!strncmp(req, "GET ", 4) && !strncmp(req+4, path, strlen(path))) {
+			// AudioStreaming 1.4.5 reads just the response headers for
+			// this probe. Never evict the current listener or run a
+			// second encoder. Live audio has no seekable byte range.
+			if (strcasestr(req, "\r\nRange: bytes=0-1\r\n")) {
+				radio_event("probe", 200);
+				SEND(fd, RADIO_HEADER);
+				return false;
+			}
+			return open_radio(fd, strcasestr(req, "\r\nRange:") != NULL);
+		}
+		if (strstr(req, "/sonix.mp3 HTTP/1.")) radio_event("unknown station", 404);
 	}
 #endif
 	if (!strncmp(req, "POST /app/session HTTP/1.", 25)) {
@@ -375,7 +386,11 @@ static bool tick(int fd) {
 	// The receiver learns the frame length from the 16-byte header.
 	bool at48 = !packet.reason && (packet.rate == 48000 || packet.rate == 96000);
 #ifdef SONIX_SHINE
-	if (radio) return radio_write(fd, packet.block, at48);
+	if (radio) {
+		bool sent = radio_write(fd, packet.block, at48);
+		radio_report(packet.block, take, packet.reason, sent);
+		return sent;
+	}
 #endif
 	size_t payload = at48 ? 0xf10 : 0xdd8;
 	memcpy(packet.prefix, at48 ? "000f10\r\n" : "000dd8\r\n", 8);

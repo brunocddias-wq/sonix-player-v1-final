@@ -9,6 +9,35 @@ static char password[17], station[33], address[48];
 static shine_t radio;
 static shine_resampler_t *filter;
 
+// Worker only. Never log request targets, credentials or track names.
+static unsigned radio_bytes, radio_pcm, radio_signal, radio_events;
+static int64_t event_window;
+
+static void radio_event(const char *kind, int status) {
+	int64_t now = millis();
+	if (now - event_window >= 10000) {
+		event_window = now;
+		radio_events = 0;
+	}
+	if (radio_events++ < 12)
+		fprintf(stderr, "CarPlay: radio %s HTTP %d\n", kind, status);
+}
+
+static void radio_report(const stereo_t *block, unsigned take, unsigned reason, bool sent) {
+	radio_pcm += take;
+	unsigned count = last_rate > 48000 ? (take+1)/2 : take;
+	for (unsigned i = 0; i < count; i++) {
+		if (block[i].l || block[i].r) {
+			radio_signal++;
+			break;
+		}
+	}
+	if (!sent || ticks == 25 || ticks == 250 || ticks % 3000 == 0)
+		fprintf(stderr, "CarPlay: radio ms=%lld rate=%u bits=%u reason=%u pcm_frames=%u signal_blocks=%u mp3_bytes=%u tx=%s\n",
+		        (long long)(millis()-started), (unsigned)input_rate, (unsigned)input_bits, reason,
+		        radio_pcm, radio_signal, radio_bytes, sent ? "ok" : "failed");
+}
+
 static void radio_setup(const char *ip) {
 	char keys[65] = {0};
 	password[0] = station[0] = 0;
@@ -71,6 +100,7 @@ static void radio_rest(int fd, char *action) {
 	bool valid = query && radio_auth(query);
 	if (valid) {
 		if (!strcmp(action, "getInternetRadioStations")) {
+			radio_event("station list", 200);
 			snprintf(list, sizeof list, "<internetRadioStations><internetRadioStation id=\"1\" "
 			         "name=\"Sonix CarPlay\" streamUrl=\"%s/%s/sonix.mp3\"/></internetRadioStations>",
 			         address, station);
@@ -102,7 +132,7 @@ static bool radio_write(int fd, const stereo_t *block, bool source48) {
 	static stereo_t output[BLOCK];
 	if (source48) {
 		if (!filter) filter = shine_resampler_open(48000, 44100, 2);
-		if (!filter) return false;
+		if (!filter) { fprintf(stderr, "CarPlay: radio resampler unavailable\n"); return false; }
 		static int16_t left[BLOCK+1], right[BLOCK+1];
 		const int16_t *in[] = {&block[0].l, &block[0].r};
 		int16_t *out[] = {left, right};
@@ -120,14 +150,19 @@ static bool radio_write(int fd, const stereo_t *block, bool source48) {
 			int bytes = 0;
 			unsigned char *frame = shine_encode_buffer_interleaved(radio, samples, &bytes);
 			filled = 0;
-			if (!frame || bytes < 0 || (bytes && !send_bytes(fd, frame, bytes))) return false;
+			if (!frame || bytes < 0) {
+				fprintf(stderr, "CarPlay: radio encoder failure\n");
+				return false;
+			}
+			if (bytes && !send_bytes(fd, frame, bytes)) return false;
+			radio_bytes += bytes;
 		}
 	}
 	return true;
 }
 
 #define RADIO_HEADER "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/mpeg\r\nAccept-Ranges: none\r\nicy-name: Sonix CarPlay\r\nicy-br: 192\r\n\r\n"
-static bool open_radio(int fd) {
+static bool open_radio(int fd, bool ranged) {
 	shine_config_t config = {.wave = {.channels = 2, .samplerate = 44100}};
 	shine_set_config_mpeg_defaults(&config.mpeg);
 	config.mpeg.mode = SHINE_STEREO;
@@ -135,15 +170,21 @@ static bool open_radio(int fd) {
 	config.mpeg.quality = 0;
 	shine_t next = shine_initialise(&config);
 	if (!next || shine_samples_per_pass(next) != 1152) {
+		radio_event("encoder unavailable", 503);
 		if (next) shine_close(next);
 		SEND(fd, "HTTP/1.1 503 Service Unavailable\r\n" COMMON "\r\n");
 		return false;
 	}
+	int on = 1;
+	setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
 	if (!SEND(fd, RADIO_HEADER)) {
+		radio_event("header write failed", 0);
 		shine_close(next);
 		return false;
 	}
 	close_radio();
+	radio_event(ranged ? "GET range" : "GET", 200);
+	radio_bytes = radio_pcm = radio_signal = 0;
 	radio = next;
 	test_left = 0;
 	return true;

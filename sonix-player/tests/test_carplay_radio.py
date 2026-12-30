@@ -5,6 +5,7 @@ import ctypes as c
 import hashlib
 import http.client
 import math
+import os
 from pathlib import Path
 import resource
 import secrets
@@ -37,9 +38,9 @@ with tempfile.TemporaryDirectory() as tmp:
     password = lib.carplay_radio_password()
     assert len(password) == 16
 
-    def request(path, method='GET', status=200):
+    def request(path, method='GET', status=200, headers=None):
         conn = http.client.HTTPConnection(base.netloc, timeout=5)
-        conn.request(method, path)
+        conn.request(method, path, headers=headers or {})
         response = conn.getresponse()
         assert response.status == status, (method, response.status, status)
         return response
@@ -94,7 +95,18 @@ with tempfile.TemporaryDirectory() as tmp:
                 lib.carplay_feed(b'/mnt/sd_0/test.flac',tones[rate,440 if phase<100 else 880],rate//10,2,32,rate)
             time.sleep(max(0, start+(i+1)*.1-time.monotonic()))
 
-    r = request(path)
+    # AudioStreaming 1.4.5 RemoteAudioSource.initialRequest cancels after
+    # parsing headers, then opens another GET with no Range at offset zero.
+    headers = {'Accept':'*/*', 'Icy-MetaData':'1', 'Accept-Encoding':'identity'}
+    def probe():
+        response = request(path, headers={**headers, 'Range':'bytes=0-1'})
+        assert response.getheader('Content-Type') == 'audio/mpeg'
+        assert response.getheader('Accept-Ranges') == 'none'
+        response.close()
+    probe()
+    r = request(path, headers=headers)
+    assert r.getheader('icy-br') == '192'
+    assert r.getheader('icy-metaint') is None
     start = time.monotonic()
     cpu = time.process_time()
     worker = threading.Thread(target=produce)
@@ -107,6 +119,8 @@ with tempfile.TemporaryDirectory() as tmp:
             print('First 2400 B ms',round(1000*(time.monotonic()-start)))
         if index < 200:
             audio.extend(chunk)
+        if index == 10:
+            probe()  # A metadata probe must not steal the active stream.
         if index == 120:
             time.sleep(.6)
         if index == 160:
@@ -115,7 +129,24 @@ with tempfile.TemporaryDirectory() as tmp:
     print('Elapsed', time.monotonic()-start, 'CPU s', time.process_time()-cpu,
           'RSS KiB incl. Python',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     r.close()
-    assert len(request(path).read(4096)) == 4096
+    # Also exercise a native HTTP demuxer + decoder against the live URL.
+    # Restrict FFmpeg to this local synthetic server. Never log its URL.
+    probe()
+    player = subprocess.Popen(['ffmpeg','-nostdin','-v','quiet','-protocol_whitelist','http,tcp',
+        '-probesize','8192','-analyzeduration','200000','-i','http://'+base.netloc+path,
+        '-t','2','-ac','1','-ar','44100','-f','s16le','-'], stdout=subprocess.PIPE,
+        env={k:v for k,v in os.environ.items() if not k.lower().endswith("proxy")})
+    try:
+        for _ in range(45):
+            lib.carplay_feed(b'/mnt/sd_0/test.flac',tones[44100,440],4410,2,32,44100)
+            time.sleep(.1)
+        decoded = array.array('h', player.communicate(timeout=6)[0])
+        assert player.returncode == 0 and len(decoded) == 88200 and max(decoded)>1000
+        print('PASS live HTTP MP3 decoding, 88200 samples')
+    finally:
+        if player.poll() is None:
+            player.kill()
+            player.wait()
     lib.carplay_stop()
     assert lib.carplay_forget()
     assert lib.carplay_start(base.hostname.encode(), url, len(url))
