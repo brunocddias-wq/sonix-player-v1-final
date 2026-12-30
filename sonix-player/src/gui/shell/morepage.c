@@ -1,3 +1,4 @@
+#include "src/gui/wireless/carplay.h"
 #include "morepage.h"
 
 #include <string.h>
@@ -69,6 +70,9 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 	} else if (strcmp(label, "airplay") == 0) {
 		*icon = &icon_airplay_quick;
 		*tone = THEME_SEMANTIC_CYAN;
+	} else if (strcmp(label, "carplay") == 0) {
+		*icon = &icon_carplay;
+		*tone = THEME_SEMANTIC_GREEN;
 	} else if (strcmp(label, "transfer") == 0) {
 		*icon = &icon_wifi_transfer_quick;
 		*tone = THEME_SEMANTIC_GREEN;
@@ -190,6 +194,7 @@ static const grid_entry_t MORE_ENTRIES[] = {
 	{"wi_fi", &icon_menu_wifi_settings, &wifisettings_screen, NULL},
 	{"bluetooth", &icon_menu_bluetooth, &btsettings_screen, NULL},
 	{"airplay", &icon_menu_airplay, &airplay_screen, NULL},
+	{"carplay", &icon_carplay, &carplay_screen, NULL},
 	{"transfer", &icon_menu_wifi_transfer, &wifitransfer_screen, NULL},
 	{"sonixlink", &icon_menu_sonixlink, &sonixlink_screen, NULL},
 	{"dlna", &icon_menu_dlna, &dlna_screen, NULL},

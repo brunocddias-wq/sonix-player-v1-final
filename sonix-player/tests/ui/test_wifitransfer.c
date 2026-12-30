@@ -12,6 +12,7 @@ lv_font_t font_ui_14, font_ui_16, font_ui_18, font_ui_20, font_ui_20_bold;
 lv_font_t font_ui_22, font_ui_22_bold, font_ui_24, font_ui_24_bold;
 lv_font_t font_ui_26, font_ui_28, font_ui_32, font_ui_36_bold;
 lv_obj_t *wifisettings_screen;
+bool carplay_running(void) { return false; }
 static bool hardware = true, mounted = true, listener, led, slow_poll;
 static wifi_state_t wifi = WIFI_STATE_OFF;
 static const char *ip_address = "192.168.100.250";

@@ -1,3 +1,4 @@
+#include "src/gui/wireless/carplay.h"
 #include "gui.h"
 
 #include <pthread.h>
@@ -742,6 +743,7 @@ void gui_init(gui_config_t *cfg) {
 	airplay_screen = lv_obj_create(NULL);
 	dlna_screen = lv_obj_create(NULL);
 	sonixlink_screen = lv_obj_create(NULL);
+	carplay_screen = lv_obj_create(NULL);
 	morepage_screen = lv_obj_create(NULL);
 	// Before main_menu_init: the home grid binds its DAC tile to this screen.
 	dachub_screen = lv_obj_create(NULL);
@@ -788,6 +790,7 @@ void gui_init(gui_config_t *cfg) {
 	wifitransfer_page_init(cfg); // after wifisettings: its "no Wi-Fi" row points there
 	airplay_page_init(cfg);		 // likewise
 	dlna_page_init(cfg);		 // likewise: its "no Wi-Fi" row points there too
+	carplay_page_init(cfg);
 	sonixlink_page_init(cfg);	 // likewise
 	if (addons_enabled("airpods")) {
 		airpodspage_init(cfg);		 // before btaudio: its AirPods row points at this page
@@ -947,7 +950,7 @@ void gui_init(gui_config_t *cfg) {
 		wifisettings_screen,
 		btsettings_screen, btaudio_screen,	 airpodspage_screen, airplay_screen,   streaming_screen,
 		radiopage_screen,  radiolist_screen, radiosearch_screen,
-		dlna_screen,	   sonixlink_screen,	 morepage_screen,	  gearboypage_screen,
+		dlna_screen, carplay_screen, sonixlink_screen,	 morepage_screen,	  gearboypage_screen,
 		petpage_screen,
 	};
 	for (size_t i = 0; i < sizeof(back_swipe_screens) / sizeof(back_swipe_screens[0]); i++) {

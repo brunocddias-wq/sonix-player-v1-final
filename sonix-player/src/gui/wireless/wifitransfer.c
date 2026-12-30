@@ -1,3 +1,4 @@
+#include "src/system/net/carplay.h"
 #include "wifitransfer.h"
 
 #include <stdio.h>
@@ -148,6 +149,13 @@ static void pause_playback(void) {
 
 static void start_transfer(void) {
 	if (page_active) return;
+#ifndef HOST_BUILD
+	if (carplay_running()) {
+		lv_obj_remove_state(toggle, LV_STATE_CHECKED);
+		gui_notify_popup("carplay_conflict");
+		return;
+	}
+#endif
 	lv_color_t accent = theme()->accent;
 	uint32_t rgb = ((uint32_t)accent.red << 16) | ((uint32_t)accent.green << 8) | accent.blue;
 	wifitransfer_result_t result = wifitransfer_start(rgb);
