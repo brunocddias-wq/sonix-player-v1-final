@@ -254,6 +254,18 @@ static void own_changed(lv_event_t *event) {
 	lv_label_set_text(car_note, tr(on ? "carplay_ap_help" : "carplay_help"));
 }
 
+#ifdef SONIX_SHINE
+static lv_obj_t *car_hq;
+// Amperfy MP3 quality. Applies to the next radio connection.
+static void hq_changed(lv_event_t *event) {
+	(void)event;
+	bool on = lv_obj_has_state(car_hq, LV_STATE_CHECKED);
+	config_set_int("carplay", "mp3_320", on ? 1 : 0);
+	config_save();
+	carplay_set_radio_kbps(on ? 320 : 192);
+}
+#endif
+
 static void car_loaded(lv_event_t *event) {
 	(void)event;
 	char ip[16];
@@ -274,6 +286,12 @@ void carplay_page_init(gui_config_t *cfg) {
 	settingsrow_toggle(container, "carplay_lab", &car_toggle, car_changed);
 	settingsrow_toggle(container, "carplay_own_wifi", &car_own, own_changed);
 	if (own_wifi()) lv_obj_add_state(car_own, LV_STATE_CHECKED);
+#ifdef SONIX_SHINE
+	settingsrow_toggle(container, "carplay_mp3_320", &car_hq, hq_changed);
+	bool hq = config_get_int("carplay", "mp3_320", 0) != 0;
+	if (hq) lv_obj_add_state(car_hq, LV_STATE_CHECKED);
+	carplay_set_radio_kbps(hq ? 320 : 192);
+#endif
 	car_box = lv_obj_create(container);
 	lv_obj_remove_style_all(car_box);
 	lv_obj_set_size(car_box, 167, 167);

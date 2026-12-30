@@ -259,7 +259,7 @@ static bool request(int fd, char *req) {
 		snprintf(path, sizeof path, "/%s/sonix.mp3 HTTP/1.", station);
 		if (!strncmp(req, "HEAD ", 5) && !strncmp(req+5, path, strlen(path))) {
 			radio_event("HEAD", 200);
-			SEND(fd, RADIO_HEADER);
+			radio_header(fd);
 			return false;
 		}
 		if (!strncmp(req, "GET ", 4) && !strncmp(req+4, path, strlen(path))) {
@@ -268,7 +268,7 @@ static bool request(int fd, char *req) {
 			// second encoder. Live audio has no seekable byte range.
 			if (strcasestr(req, "\r\nRange: bytes=0-1\r\n")) {
 				radio_event("probe", 200);
-				SEND(fd, RADIO_HEADER);
+				radio_header(fd);
 				return false;
 			}
 			return open_radio(fd, strcasestr(req, "\r\nRange:") != NULL);

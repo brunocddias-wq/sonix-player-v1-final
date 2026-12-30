@@ -105,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
         response.close()
     probe()
     r = request(path, headers=headers)
-    assert r.getheader('icy-br') == '320'
+    assert r.getheader('icy-br') == '192'
     assert r.getheader('icy-metaint') is None
     start = time.monotonic()
     cpu = time.process_time()
@@ -157,8 +157,8 @@ with tempfile.TemporaryDirectory() as tmp:
     end = 0
     while end + 4 <= len(audio):
         assert audio[end:end+2] in (b'\xff\xfb', b'\xff\xfa')
-        assert audio[end+2] >> 2 == 0x38  # MPEG-1 Layer III, 320 kb/s at 44100 Hz
-        size = 144*320000//44100 + ((audio[end+2] >> 1) & 1)
+        assert audio[end+2] >> 2 == 0x2c  # MPEG-1 Layer III, 192 kb/s at 44100 Hz
+        size = 144*192000//44100 + ((audio[end+2] >> 1) & 1)
         if end+size > len(audio):
             break
         end += size

@@ -8,6 +8,10 @@
 static char password[17], station[33], address[48];
 static shine_t radio;
 static shine_resampler_t *filter;
+// 192 (default, lighter on the CPU) or 320 kb/s. Set from the UI thread,
+// read by the network worker when the next radio stream opens.
+static atomic_int radio_kbps = 192;
+void carplay_set_radio_kbps(int kbps) { radio_kbps = kbps == 320 ? 320 : 192; }
 
 // Worker only. Never log request targets, credentials or track names.
 static unsigned radio_bytes, radio_pcm, radio_signal, radio_events;
@@ -161,12 +165,17 @@ static bool radio_write(int fd, const stereo_t *block, bool source48) {
 	return true;
 }
 
-#define RADIO_HEADER "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/mpeg\r\nAccept-Ranges: none\r\nicy-name: Sonix CarPlay\r\nicy-br: 320\r\n\r\n"
+static bool radio_header(int fd) {
+	char head[256];
+	int n = snprintf(head, sizeof head, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: audio/mpeg\r\nAccept-Ranges: none\r\n"
+	                 "icy-name: Sonix CarPlay\r\nicy-br: %d\r\n\r\n", (int)radio_kbps);
+	return n > 0 && (size_t)n < sizeof head && send_bytes(fd, head, (size_t)n);
+}
 static bool open_radio(int fd, bool ranged) {
 	shine_config_t config = {.wave = {.channels = 2, .samplerate = 44100}};
 	shine_set_config_mpeg_defaults(&config.mpeg);
 	config.mpeg.mode = SHINE_STEREO;
-	config.mpeg.bitrate = 320;
+	config.mpeg.bitrate = radio_kbps;
 	config.mpeg.quality = 0;
 	shine_t next = shine_initialise(&config);
 	if (!next || shine_samples_per_pass(next) != 1152) {
@@ -177,7 +186,7 @@ static bool open_radio(int fd, bool ranged) {
 	}
 	int on = 1;
 	setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
-	if (!SEND(fd, RADIO_HEADER)) {
+	if (!radio_header(fd)) {
 		radio_event("header write failed", 0);
 		shine_close(next);
 		return false;
