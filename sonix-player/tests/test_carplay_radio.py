@@ -7,6 +7,7 @@ import http.client
 import math
 from pathlib import Path
 import resource
+import secrets
 import shutil
 import subprocess
 import sys
@@ -40,33 +41,44 @@ with tempfile.TemporaryDirectory() as tmp:
         conn = http.client.HTTPConnection(base.netloc, timeout=5)
         conn.request(method, path)
         response = conn.getresponse()
-        assert response.status == status
+        assert response.status == status, (method, response.status, status)
         return response
 
     def rest(action, secret=password, expected='ok'):
-        salt = 'aB12ef34cd56gh78'
+        salt = secrets.token_hex(8)
         digest = hashlib.md5(secret+salt.encode()).hexdigest()
-        r = request(f'/rest/{action}.view?u=sonix&v=1.16.1&c=Amperfy&t={digest}&s={salt}')
+        r = request(f'/rest/{action}.view?u=sonix&v=1.13.0&c=Amperfy&t={digest}&s={salt}')
         data = ET.fromstring(r.read())
         assert data.attrib['status'] == expected
         return data
 
-    def discover():
+    def login():
+        # BackendProxy.login downloads the base URL before choosing an API.
+        # SubsonicServerApi then probes version and validates the account.
+        assert request('/').read() == b'Sonix'
         rest('ping')
+        rest('ping')
+
+    def discover():
         xml = rest('getInternetRadioStations')
         assert len(xml[0]) == 1 and xml[0][0].attrib['name'] == 'Sonix CarPlay'
         stream = urllib.parse.urlsplit(xml[0][0].attrib['streamUrl'])
         assert stream.netloc == base.netloc and stream.scheme == 'http'
         return stream.path
 
+    login()
+    request('/mnt/sd_0/', status=404).close()
+    assert ET.fromstring(request('/rest/getInternetRadioStations.view').read()).attrib['status'] == 'failed'
     rest('getInternetRadioStations', b'wrong', 'failed')
     rest('stream', expected='failed')
-    for action in ('getMusicFolders','getArtists','getGenres','getPlaylists','getAlbumList2','search3'):
+    for action in ('getGenres','getArtists','getAlbumList2','getPlaylists','getPodcasts',
+                   'getMusicFolders','getStarred2','search3'):
         assert len(rest(action)[0]) == 0
     path = discover()
     assert request(path,'HEAD').getheader('Content-Type') == 'audio/mpeg'
     lib.carplay_stop()
     assert lib.carplay_start(base.hostname.encode(), url, len(url))
+    login()
     assert discover() == path
     print('PASS XML, auth, isolated catalog, cold start')
     rates = [44100,96000,88200,48000]

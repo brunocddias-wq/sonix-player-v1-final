@@ -244,6 +244,12 @@ static bool request(int fd, char *req) {
 	// Ignore request bodies. Only actual HTTP headers may authorize pairing.
 	strstr(req, "\r\n\r\n")[2] = 0;
 #ifdef SONIX_SHINE
+	// Amperfy downloads the base URL before it tries any login API.
+	if (*station && (!strncmp(req, "GET / HTTP/1.1\r\n", 16) ||
+	                 !strncmp(req, "GET / HTTP/1.0\r\n", 16))) {
+		SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: text/plain\r\nContent-Length: 5\r\n\r\nSonix");
+		return false;
+	}
 	if (*station && !strncmp(req, "GET /rest/", 10)) {
 		radio_rest(fd, req+10);
 		return false;
