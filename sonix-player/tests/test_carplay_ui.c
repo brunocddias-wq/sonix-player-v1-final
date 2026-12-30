@@ -2,7 +2,8 @@
 // Exercise the firmware callback on a real LVGL switch without a Wi-Fi driver.
 #include <assert.h>
 #include "src/gui/wireless/carplay.c"
-static bool page_active;
+static bool page_active, bt_hold;
+void bluetooth_carplay_hold(bool active) { bt_hold = active; }
 bool wifitransfer_running(void) { return page_active; }
 
 lv_font_t font_ui_14;
@@ -39,11 +40,12 @@ int main(int argc, char **argv) {
 	lv_obj_send_event(car_toggle, LV_EVENT_VALUE_CHANGED, NULL);
 	assert(!strcmp(address, car_ip));
 	car_loaded(NULL);
-	assert(carplay_running());
+	assert(carplay_running() && bt_hold);
 	assert(!lv_obj_is_hidden(car_box) && strstr(lv_label_get_text(car_url), address));
 	lv_obj_remove_state(car_toggle, LV_STATE_CHECKED);
 	lv_obj_send_event(car_toggle, LV_EVENT_VALUE_CHANGED, NULL);
 	assert(lv_obj_is_hidden(car_box) && !*lv_label_get_text(car_url) && !*car_ip);
+	assert(!bt_hold && !carplay_running());
 	puts("PASS CarPlay LAB toggle, conflict, QR, URL, stop");
 	return 0;
 }

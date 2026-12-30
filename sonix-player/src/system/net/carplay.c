@@ -7,6 +7,8 @@
 #include "src/system/device/system.h"
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <errno.h>
+#include "src/system/audio/decimate.h"
 #include <poll.h>
 #include <netinet/tcp.h>
 #include <pthread.h>
@@ -19,7 +21,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { BLOCK = 882, CAP = 8192 };
+enum { BLOCK = 882, MAX_BLOCK = 960, CAP = 16384 };
 typedef struct {
 	int16_t l, r;
 } stereo_t;
@@ -28,7 +30,9 @@ typedef struct {
 static stereo_t ring[CAP];
 static atomic_uint produced, consumed, discard;
 static atomic_bool receiving, running;
-static atomic_uint input_rate, input_bits, reject_reason;
+static atomic_uint input_rate, input_bits, reject_reason, dropped, source_rate;
+static unsigned last_rate, ticks, silent;
+static int64_t started, cpu_start;
 static unsigned test_left; // owned only by the network worker
 
 static bool under(const char *path, const char *root) {
@@ -69,13 +73,19 @@ void carplay_feed(const char *path, const void *pcm, size_t frames, int channels
 		reject_reason = 1;
 		return;
 	}
-	if (rate != 44100 || (channels != 1 && channels != 2) || (bits != 16 && bits != 32)) {
+	bool supported = rate == 44100 || rate == 48000 || rate == 88200 || rate == 96000;
+	if (!supported || (channels != 1 && channels != 2) || (bits != 16 && bits != 32)) {
 		reject_reason = 2;
 		return;
 	}
 	reject_reason = 0;
 	unsigned pos = produced;
+	if (source_rate != (unsigned)rate) {
+		discard = pos;
+		source_rate = rate;
+	}
 	size_t free_frames = CAP - (pos - consumed);
+	if (frames > free_frames) atomic_fetch_add(&dropped, frames - free_frames);
 	if (frames > free_frames)
 		frames = free_frames;
 	size_t at = pos % CAP;
@@ -94,20 +104,26 @@ void carplay_feed(const char *path, const void *pcm, size_t frames, int channels
 	produced = pos + (unsigned)frames;
 }
 
+static int64_t millis(void);
 static bool send_bytes(int fd, const void *p, size_t n) {
 	// A slow receiver may stall this worker briefly, never the playback thread.
 	const unsigned char *bytes = p;
-	while (n) {
+	// A 40 ms Wi-Fi stall is not a disconnect. Bound the total wait, and
+	// recheck the stop flag every 50 ms so closing the UI never waits on TCP.
+	int64_t until = millis() + 1500;
+	while (n && running && millis() < until) {
 		struct pollfd out = {fd, POLLOUT, 0};
-		if (poll(&out, 1, 40) <= 0)
-			return false;
+		int ready = poll(&out, 1, 50);
+		if (!ready || (ready < 0 && errno == EINTR)) continue;
+		if (ready < 0 || !(out.revents & POLLOUT)) return false;
 		ssize_t sent = send(fd, bytes, n, MSG_NOSIGNAL | MSG_DONTWAIT);
+		if (sent < 0 && (errno == EAGAIN || errno == EINTR)) continue;
 		if (sent <= 0)
 			return false;
 		bytes += sent;
 		n -= sent;
 	}
-	return true;
+	return n == 0;
 }
 static bool private_ip(struct in_addr addr) {
 	uint32_t n = ntohl(addr.s_addr);
@@ -120,19 +136,128 @@ static int64_t millis(void) {
 }
 #define COMMON "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n"
 #define SEND(fd, s) send_bytes(fd, s, sizeof(s) - 1)
+// Only the worker touches this filter or its scratch buffer. The hardware
+// still receives the original samples. Deliver 44.1/48 directly to Web Audio.
+static decimator_t half;
+static int32_t wide[2 * MAX_BLOCK * 2];
+static void convert(stereo_t *out, unsigned pos, unsigned take, unsigned rate) {
+	if (rate <= 48000) {
+		for (unsigned i = 0; i < take; i++) out[i] = ring[(pos + i) % CAP];
+		return;
+	}
+	unsigned count = rate / 50;
+	for (unsigned i = 0; i < count; i++) {
+		stereo_t frame = i < take ? ring[(pos + i) % CAP] : (stereo_t){0};
+		wide[i*2] = frame.l * 65536;
+		wide[i*2+1] = frame.r * 65536;
+	}
+	int frames = decimate_s32(&half, wide, count);
+	for (int i = 0; i < frames; i++) {
+		out[i].l = wide[i*2] >> 16;
+		out[i].r = wide[i*2+1] >> 16;
+	}
+}
+
+#include "carplay_icon.h"
+// One remembered receiver. The QR grants only the current session.
+// Only pair on a trusted hotspot, HTTP has no transport encryption.
+#ifndef CARPLAY_PAIR_FILE
+#define CARPLAY_PAIR_FILE "/usr/data/sonix_carplay.key"
+#endif
+static char pin[9], host[48];
+static int attempts;
+
+const char *carplay_pin(void) { return pin; }
+bool carplay_forget(void) {
+	return !running && (!unlink(CARPLAY_PAIR_FILE) || errno == ENOENT);
+}
+
+static bool random_hex(char out[33]) {
+	unsigned char key[16];
+	int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+	if (fd < 0) return false;
+	ssize_t n = read(fd, key, sizeof key);
+	close(fd);
+	if (n != sizeof key) return false;
+	for (size_t i = 0; i < sizeof key; i++)
+		snprintf(out + 2*i, 3, "%02x", key[i]);
+	return true;
+}
+
+static bool remembered(const char *req) {
+	const char *cookies = strcasestr(req, "\r\nCookie:");
+	if (!cookies) return false;
+	const char *end = strstr(cookies + 2, "\r\n");
+	char key[33] = {0};
+	int fd = open(CARPLAY_PAIR_FILE, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+	if (fd < 0) return false;
+	ssize_t n = read(fd, key, sizeof key);
+	close(fd);
+	if (n != 32 || strspn(key, "0123456789abcdef") != 32) return false;
+	for (const char *p = cookies + 9; p && p < end;) {
+		while (*p == ' ') p++;
+		if (end - p >= 42 && !strncmp(p, "sonix_car=", 10) &&
+		    !memcmp(p+10, key, 32) && (p+42 == end || p[42] == ';')) return true;
+		p = strchr(p, ';');
+		if (p) p++;
+	}
+	return false;
+}
+
+static void session(int fd, const char *req) {
+	const char *field = "\r\nX-Sonix-Pair: ";
+	const char *p = strcasestr(req, field);
+	if (!p || !strcasestr(req, host)) goto denied;
+	p += strlen(field);
+	if (!strncmp(p, "check\r\n", 7)) {
+		if (!remembered(req)) goto denied;
+		SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: text/plain\r\n\r\n");
+	} else {
+		if (!attempts) goto denied;
+		attempts--;
+		if (strncmp(p, pin, 8) || strncmp(p+8, "\r\n", 2)) goto denied;
+		char key[33], reply[320];
+		if (!random_hex(key)) goto denied;
+		int file = open(CARPLAY_PAIR_FILE, O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC|O_NOFOLLOW, 0600);
+		if (file < 0) goto denied;
+		ssize_t n = write(file, key, 32);
+		if (close(file) || n != 32) goto denied;
+		attempts = 0;
+		snprintf(reply, sizeof reply, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: text/plain\r\n"
+			"Set-Cookie: sonix_car=%s; Path=/app/; Max-Age=2592000; HttpOnly; SameSite=Strict\r\n\r\n", key);
+		send_bytes(fd, reply, strlen(reply));
+	}
+	send_bytes(fd, token, 32);
+	return;
+denied:
+	SEND(fd, "HTTP/1.1 403 Forbidden\r\n" COMMON "\r\n");
+}
+
 static bool request(int fd, char *req) {
+	// Ignore request bodies. Only actual HTTP headers may authorize pairing.
+	strstr(req, "\r\n\r\n")[2] = 0;
+	if (!strncmp(req, "POST /app/session HTTP/1.", 25)) {
+		session(fd, req);
+		return false;
+	}
+	if (!strncmp(req, "GET /app/icon.png HTTP/1.", 25)) {
+		SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: image/png\r\n\r\n");
+		send_bytes(fd, icon_png, sizeof icon_png);
+		return false;
+	}
 	char prefix[64];
 	snprintf(prefix, sizeof prefix, "GET /%s/", token);
-	if (!strncmp(req, prefix, strlen(prefix))) {
-		const char *route = req + strlen(prefix);
+		bool app = !strncmp(req, "GET /app/ HTTP/1.", 17);
+	if (app || !strncmp(req, prefix, strlen(prefix))) {
+		const char *route = req + (app ? 9 : strlen(prefix));
 		if (!strncmp(route, " HTTP/1.", 8)) {
-			SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: text/html; charset=utf-8\r\n\r\n");
+			SEND(fd, "HTTP/1.1 200 OK\r\n" COMMON "X-Frame-Options: DENY\r\nContent-Type: text/html; charset=utf-8\r\n\r\n");
 			SEND(fd, page);
 			return false;
 		}
 		bool test = !strncmp(route, "test.pcm HTTP/1.", 16);
 		if (test || !strncmp(route, "live.pcm HTTP/1.", 16)) {
-			int limit = 16384;
+			int limit = 65536;
 			int on = 1;
 			setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
 			setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &limit, sizeof limit);
@@ -144,31 +269,59 @@ static bool request(int fd, char *req) {
 	SEND(fd, "HTTP/1.1 404 Not Found\r\n" COMMON "\r\n");
 	return false;
 }
+static int64_t cpu_ms(void) {
+	struct timespec ts;
+	if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts)) return 0;
+	return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+static void finish_stream(int fd, const char *reason) {
+	receiving = false;
+	close(fd);
+	fprintf(stderr, "CarPlay: %s ms=%lld worker_cpu_ms=%lld blocks=%u empty=%u dropped_frames=%u\n",
+	        reason, (long long)(millis()-started), (long long)(cpu_ms()-cpu_start), ticks, silent, (unsigned)dropped);
+}
 static bool tick(int fd) {
 	// One HTTP chunk per 20 ms. The browser reassembles packets independently
 	// of TCP boundaries. Both targets use little-endian PCM and uint32_t.
 	struct {
 		char prefix[8];
 		uint32_t rate, bits, reason, frames;
-		stereo_t block[BLOCK];
+		stereo_t block[MAX_BLOCK];
 		char crlf[2];
-	} packet = {.prefix = "000dd8\r\n", .crlf = "\r\n"};
+	} packet = {0};
 	_Static_assert(16 + BLOCK * sizeof(stereo_t) == 0xdd8, "PCM packet length");
 	packet.rate = input_rate;
 	packet.bits = input_bits;
 	packet.reason = reject_reason;
+	unsigned rate = source_rate;
 	unsigned pos = consumed;
-	unsigned cut = atomic_exchange(&discard, pos);
 	unsigned available = produced - pos;
+	unsigned cut = atomic_exchange(&discard, pos);
+	if (rate != source_rate) {
+		// The producer started a new format. Never interpret old frames
+		// at its rate. A new cut stays pending until the next tick.
+		consumed = pos + available;
+		available = 0;
+		pos = consumed;
+	}
 	if (cut - pos <= available) {
 		available -= cut - pos;
+		if (cut != pos && rate > 48000) decimate_reset(&half);
 		pos = cut;
 	}
-	unsigned take = available < BLOCK ? available : BLOCK;
-	for (unsigned i = 0; i < take; i++)
-		packet.block[i] = ring[(pos + i) % CAP];
+	if (rate != last_rate) {
+		if (rate > 48000) decimate_init(&half, 2, 2);
+		if (packet.rate) fprintf(stderr, "CarPlay: PCM %u Hz %u bit -> %u Hz\n",rate,packet.bits,rate>48000?rate/2:rate);
+		last_rate = rate;
+	}
+	unsigned needed = rate / 50;
+	unsigned take = available < needed ? available : needed;
+	ticks++;
+	if (!take) silent++;
+	convert(packet.block, pos, take, rate);
 	consumed = pos + take;
 	packet.frames = take;
+	if (!packet.reason) packet.rate = rate;
 	if (test_left) {
 		// 441 Hz at a low level, generated here, through the same transport.
 		packet.rate = 44100;
@@ -181,7 +334,12 @@ static bool tick(int fd) {
 			packet.block[i] = (stereo_t){v, v};
 		}
 	}
-	if (!send_bytes(fd, &packet, sizeof(packet.prefix) + 0xdd8 + 2)) return false;
+	// The receiver learns the frame length from the 16-byte header.
+	bool at48 = !packet.reason && (packet.rate == 48000 || packet.rate == 96000);
+	size_t payload = at48 ? 0xf10 : 0xdd8;
+	memcpy(packet.prefix, at48 ? "000f10\r\n" : "000dd8\r\n", 8);
+	memcpy((unsigned char *)&packet + 8 + payload, "\r\n", 2);
+	if (!send_bytes(fd, &packet, 8 + payload + 2)) return false;
 	if (test_left && !--test_left) {
 		SEND(fd, "0\r\n\r\n");
 		return false;
@@ -204,11 +362,11 @@ static void *serve(void *unused) {
 		now = millis();
 		if (stream >= 0 && now >= next) {
 			if (!tick(stream)) {
-				receiving = false;
-				close(stream);
+				finish_stream(stream, "disconnected");
 				stream = -1;
 			}
-			next = now - next > 20 ? now + 20 : next + 20;
+			// Catch up short scheduling stalls without permanently drifting behind ALSA.
+			next = now - next > 150 ? now + 20 : next + 20;
 		}
 		if (client >= 0 && (fds[1].revents || now >= deadline)) {
 			ssize_t n = recv(client, header + used, sizeof header - used - 1, MSG_DONTWAIT);
@@ -218,8 +376,14 @@ static void *serve(void *unused) {
 			}
 			if (n <= 0 || now >= deadline || used == sizeof header - 1 || strstr(header, "\r\n\r\n")) {
 				if (n > 0 && strstr(header, "\r\n\r\n") && request(client, header)) {
-					if (stream >= 0)
-						close(stream);
+					if (stream >= 0) {
+						finish_stream(stream, "replaced");
+					}
+					started = millis();
+					cpu_start = cpu_ms();
+					last_rate = ticks = silent = dropped = 0;
+					source_rate = 44100;
+					fprintf(stderr, "CarPlay: connected %s\n", test_left ? "test" : "PCM");
 					stream = client;
 					next = now;
 					consumed = atomic_load(&produced);
@@ -249,8 +413,7 @@ static void *serve(void *unused) {
 	receiving = false;
 	if (client >= 0)
 		close(client);
-	if (stream >= 0)
-		close(stream);
+	if (stream >= 0) finish_stream(stream, "stopped");
 	return NULL;
 }
 bool carplay_running(void) { return running; }
@@ -259,19 +422,18 @@ bool carplay_start(const char *ip, char *url, size_t size) {
 	struct sockaddr_in addr = {.sin_family = AF_INET};
 	if (running || inet_pton(AF_INET, ip, &addr.sin_addr) != 1 || !private_ip(addr.sin_addr))
 		return false;
-	unsigned char key[16];
-	int entropy = open("/dev/urandom", O_RDONLY);
-	if (entropy < 0)
-		return false;
-	ssize_t n = read(entropy, key, sizeof key);
-	close(entropy);
-	if (n != sizeof key)
-		return false;
-	for (size_t i = 0; i < sizeof key; i++)
-		snprintf(token + 2 * i, 3, "%02x", key[i]);
+	char secret[33];
+	if (!random_hex(token) || !random_hex(secret)) return false;
+	secret[8] = 0;
+	snprintf(pin, sizeof pin, "%08u", (unsigned)(strtoul(secret, NULL, 16) % 100000000));
+	attempts = 5;
+	addr.sin_port = htons(4398);
+	snprintf(host, sizeof host, "\r\nHost: %s:4398\r\n", ip);
 	listener = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
 	if (listener < 0)
 		return false;
+	int reuse = 1;
+	setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof reuse);
 	socklen_t len = sizeof addr;
 	if (bind(listener, (struct sockaddr *)&addr, len) || listen(listener, 4) || getsockname(listener, (struct sockaddr *)&addr, &len))
 		goto fail;

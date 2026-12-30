@@ -3,6 +3,7 @@
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
+#include "src/system/bluetooth/bluetooth.h"
 #include "src/system/net/carplay.h"
 #include "src/system/net/wifi.h"
 #include "src/system/net/wifitransfer.h"
@@ -15,11 +16,18 @@ static char car_ip[16];
 
 static void car_off(void) {
 	carplay_stop();
+	bluetooth_carplay_hold(false);
 	car_ip[0] = 0;
 	lv_obj_remove_state(car_toggle, LV_STATE_CHECKED);
 	lv_obj_set_hidden(car_box, true);
 	lv_obj_set_hidden(car_url, true);
 	lv_label_set_text(car_url, "");
+}
+
+static void forget_receiver(lv_event_t *event) {
+	(void)event;
+	car_off();
+	if (!carplay_forget()) gui_notify_popup("carplay_reconnect");
 }
 
 static void car_changed(lv_event_t *event) {
@@ -35,8 +43,9 @@ static void car_changed(lv_event_t *event) {
 		gui_notify_popup(wifitransfer_running() ? "carplay_conflict" : "enable_wi_fi_first");
 		return;
 	}
+	bluetooth_carplay_hold(true);
 	lv_obj_set_hidden(car_box, lv_qrcode_update(car_qr, url, strlen(url)) != LV_RESULT_OK);
-	lv_label_set_text(car_url, url);
+	lv_label_set_text_fmt(car_url, "PIN %s\n%s", carplay_pin(), url);
 	lv_obj_set_hidden(car_url, false);
 }
 
@@ -78,6 +87,7 @@ void carplay_page_init(gui_config_t *cfg) {
 	car_off();
 	lv_obj_t *note = lv_label_create(container);
 	lv_label_set_text(note, tr("carplay_help"));
+	settingsrow_add(container, "carplay_forget", NULL, forget_receiver, NULL);
 #endif
 	lv_obj_set_width(note, lv_pct(100));
 	lv_obj_add_style(note, &theme_style_text, 0);

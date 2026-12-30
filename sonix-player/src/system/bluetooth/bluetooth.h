@@ -69,6 +69,9 @@ void bluetooth_set_enabled(bool on);
 // Bluetooth up" sees the truth while it is parked.
 void bluetooth_set_enabled_transient(bool on);
 
+// Session-only hold. The user's saved choice survives a reboot.
+void bluetooth_carplay_hold(bool active);
+
 // Call after a resume from suspend-to-RAM. The daemons live through `mem` --
 // they are only processes -- but the radio under them does not, and nothing
 // tells them so: the stack looks up and answers nothing. This puts it back,

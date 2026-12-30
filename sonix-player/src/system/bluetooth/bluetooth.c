@@ -150,6 +150,7 @@ static job_t queue[JOB_QUEUE_LEN];
 static int queue_head, queue_count;
 
 static bool g_enabled;
+static bool g_carplay_hold, g_carplay_restore;
 static bool g_busy;
 static bool g_scanning;
 static unsigned g_scan_generation; // a finished scan must not cancel a newer request
@@ -3260,6 +3261,7 @@ static void do_power(bool on, bool deliberate) {
 		g_busy = false;
 		pthread_mutex_unlock(&lock);
 
+		if (!bluetooth_get_enabled()) return;
 		if (receiver_profile_wanted()) {
 			invite_sources();
 		} else {
@@ -3994,6 +3996,11 @@ static bool queue_has(job_type_t type) {
 
 static bool post_job(const job_t *job) {
 	pthread_mutex_lock(&lock);
+	// A resume request may have observed the old state before the hold.
+	if (g_carplay_hold && job->type == JOB_POWER && job->arg_int > 0) {
+		pthread_mutex_unlock(&lock);
+		return false;
+	}
 	bool duplicate = (job->type == JOB_REFRESH || job->type == JOB_RX_INFO || job->type == JOB_RX_INVITE) &&
 					 queue_has(job->type);
 	bool queued = duplicate || queue_count < JOB_QUEUE_LEN;
@@ -5154,7 +5161,7 @@ static void set_enabled(bool on, bool remember) {
 	}
 
 	pthread_mutex_lock(&lock);
-	if (g_enabled == on) {
+	if ((on && g_carplay_hold) || g_enabled == on) {
 		pthread_mutex_unlock(&lock);
 		return;
 	}
@@ -5192,6 +5199,22 @@ void bluetooth_set_enabled(bool on) { set_enabled(on, true); }
 // must survive a battery pulled while the device was asleep in a pocket, and a
 // park written to the config comes back as "the user switched Bluetooth off".
 void bluetooth_set_enabled_transient(bool on) { set_enabled(on, false); }
+
+void bluetooth_carplay_hold(bool active) {
+	pthread_mutex_lock(&lock);
+	if (active == g_carplay_hold) {
+		pthread_mutex_unlock(&lock);
+		return;
+	}
+	g_carplay_hold = active;
+	if (active) g_carplay_restore = g_enabled;
+	bool restore = g_carplay_restore;
+	if (!active) g_carplay_restore = false;
+	pthread_mutex_unlock(&lock);
+
+	// Queue the normal idle park. No daemon or config I/O on the UI thread.
+	if (restore) bluetooth_set_enabled_transient(!active);
+}
 
 void bluetooth_notify_resume(void) {
 	if (!worker_running) {

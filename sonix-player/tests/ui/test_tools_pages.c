@@ -65,6 +65,7 @@ lv_obj_t *dacpage_screen, *gearboypage_screen;
 lv_obj_t *wifisettings_screen, *btsettings_screen, *airplay_screen;
 lv_obj_t *dlna_screen, *sonixlink_screen, *wifitransfer_screen;
 bool wifi_interface_address(char *out, size_t size) { (void)out; (void)size; return false; }
+void bluetooth_carplay_hold(bool active) { (void)active; }
 bool wifitransfer_running(void) { return false; }
 const char *storage_sd_root(void) { return NULL; }
 

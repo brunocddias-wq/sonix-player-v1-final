@@ -1710,7 +1710,32 @@ static void test_spawn_daemon_releases_card_descriptors(void) {
 	rmdir(root);
 }
 
+static void test_carplay_hold(void) {
+	assert(!g_carplay_hold && !g_carplay_restore);
+	worker_running = true;
+	for (int enabled = 0; enabled <= 1; enabled++) {
+		queue_head = queue_count = 0;
+		g_enabled = enabled;
+		bluetooth_carplay_hold(true);
+		bluetooth_carplay_hold(true);
+		assert(!bluetooth_get_enabled());
+		bluetooth_notify_resume();
+		bluetooth_set_enabled_transient(true);
+		assert(!bluetooth_get_enabled() && queue_count == enabled);
+		if (enabled) assert(queue[0].type == JOB_POWER && queue[0].arg_int == 0);
+		bluetooth_carplay_hold(false);
+		bluetooth_carplay_hold(false);
+		assert(bluetooth_get_enabled() == enabled && queue_count == enabled * 2);
+		if (enabled) assert(queue[1].type == JOB_POWER && queue[1].arg_int == 1);
+		assert(!g_carplay_hold && !g_carplay_restore);
+	}
+	queue_head = queue_count = 0;
+	g_enabled = g_busy = worker_running = false;
+	puts("PASS temporary CarPlay park and restore");
+}
+
 int main(void) {
+	test_carplay_hold();
 	car_restart = fake_car_restart; // never the real one here, see the stubs at the top
 	test_rx_request_queue();
 	test_a2dp_directions();

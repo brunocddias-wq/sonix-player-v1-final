@@ -1183,7 +1183,7 @@ SAVER_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(SAVER_SRC)) \
 
 # The Calculator and Notes pages on the same renderer, at both panel sizes:
 # every key, every row and every note inside the panel they are drawn on.
-TOOLS_SRC = $(ROOT)/tests/ui/test_tools_pages.c $(ROOT)/src/gui/wireless/carplay.c $(ROOT)/src/system/net/carplay.c \
+TOOLS_SRC = $(ROOT)/tests/ui/test_tools_pages.c $(ROOT)/src/gui/wireless/carplay.c $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/audio/decimate.c \
             $(ROOT)/src/gui/calculator/calculator.c $(ROOT)/src/gui/calculator/calcmodel.c \
             $(ROOT)/src/gui/games/games.c $(ROOT)/src/gui/games/snake.c \
             $(ROOT)/src/gui/games/game2048.c $(ROOT)/src/gui/games/dino.c \
@@ -2183,5 +2183,5 @@ carplay: $(BUILD)/test_carplay_ui
 	python3 test_carplay.py
 
 $(BUILD)/test_carplay_ui: test_carplay_ui.c $(ROOT)/src/gui/wireless/carplay.c \
-                        $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/net/carplay.h $(UI_LVGL_OBJ)
-	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ $< $(ROOT)/src/system/net/carplay.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)
+                        $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/net/carplay.h $(ROOT)/src/system/audio/decimate.c $(ROOT)/src/system/net/carplay_page.h $(ROOT)/src/system/net/carplay_icon.h $(UI_LVGL_OBJ)
+	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ $< $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/audio/decimate.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)

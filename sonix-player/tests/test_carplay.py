@@ -13,7 +13,7 @@ root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     so = tmp + "/lab.so"
     subprocess.run(["gcc", "-shared", "-fPIC", "-pthread", "-Wall", "-Wextra", "-Werror",
-                    "-I.", "src/system/net/carplay.c", "-xc", "-", "-o", so],
+                    f'-DCARPLAY_PAIR_FILE="{tmp}/pair"', "-I.", "src/system/net/carplay.c", "src/system/audio/decimate.c", "-xc", "-", "-o", so],
                    input=b'''#include <stdint.h>
 #define DR_FLAC_IMPLEMENTATION
 #include "src/system/decode/dr_flac.h"
@@ -48,7 +48,8 @@ int decode(const char *file, int16_t *out) {
 
         def read(self, size):
             self.info = struct.unpack("<IIII", self.response.read(16))
-            return self.response.read(size)
+            rate, _, reason, _ = self.info
+            return self.response.read(3840 if not reason and rate in (48000, 96000) else size)
 
         def close(self):
             self.response.close()
@@ -80,12 +81,33 @@ int decode(const char *file, int16_t *out) {
             assert stream.info == (44100, 16, 0, 882)
             for _ in range(4):
                 stream.read(3528)
-        lab.carplay_feed(b"/mnt/sd_0/tone.flac", decoded, 882, 2, 16, 48000)
+        lab.carplay_feed(b"/mnt/sd_0/tone.flac", decoded, 882, 2, 16, 32000)
         for _ in range(3):
             assert stream.read(3528) == bytes(3528)
-        assert stream.info == (48000, 16, 2, 0)
+        assert stream.info == (32000, 16, 2, 0)
         stream.close()
-        print("PASS synthetic 16/44.1 FLAC via dr_flac, card aliases, 48 kHz rejection")
+        print("PASS synthetic 16/44.1 FLAC via dr_flac, card aliases, unsupported rate rejection")
+        stream = Stream()
+        for rate in [96000, 48000, 88200, 44100]:
+            frames = rate // 50
+            # 32-bit left-aligned input. Ensure the local buffer is untouched.
+            tone32 = (c.c_int32 * (2*frames))(*(int(2**29*math.sin(2*math.pi*500*(i//2)/rate))
+                                                  for i in range(frames*2)))
+            before = bytes(tone32)
+            lab.carplay_feed(b"/mnt/sd_0/test.flac", tone32, frames, 2, 32, rate)
+            for _ in range(6):
+                payload = stream.read(3528)
+                if stream.info == (rate, 32, 0, frames):
+                    break
+            assert stream.info == (rate, 32, 0, frames)
+            assert before == bytes(tone32)
+            left = memoryview(payload).cast('h')[::2]
+            assert len(left) == (960 if rate in (48000, 96000) else 882)
+            assert 8000 < max(left) < 8400
+            left = left[50:]  # Ignore FIR startup.
+            assert 8 <= sum(left[i]<0<=left[i+1] for i in range(len(left)-1)) <= 11
+        stream.close()
+        print("PASS 96/48, 88.2/44.1 and 32-bit input unchanged")
         for attempt in range(2):
             stream = Stream()
             for freq in [440, 880, 440, 660]:
@@ -119,6 +141,13 @@ int decode(const char *file, int16_t *out) {
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-proxy-server"])
                 page = browser.new_page(locale="pt-BR")
+                external = []
+                def local_only(route):
+                    if urllib.parse.urlsplit(route.request.url).netloc == u.netloc:
+                        return route.continue_()
+                    external.append(route.request.url)
+                    route.abort()
+                page.route("**/*", local_only)
                 page.goto(url.value.decode())
                 page.locator("#test").click()
                 page.wait_for_function("document.querySelector('#status').innerText.includes('Reproduzindo')", timeout=4000)
@@ -131,9 +160,43 @@ int decode(const char *file, int16_t *out) {
                     time.sleep(4096/44100)
                 assert 'Reproduzindo' in page.locator("#status").inner_text()
                 print(page.locator("#data").inner_text())
+                high = (c.c_int32 * 19200)(*(int(2**29*math.sin(2*math.pi*500*(i//2)/96000)) for i in range(19200)))
+                for _ in range(12):
+                    lab.carplay_feed(b"/mnt/sd_0/test.flac", high, 9600, 2, 32, 96000)
+                    time.sleep(.1)
+                assert "96000 Hz / 32 bit" in page.locator("#data").inner_text()
+                assert "Reproduzindo" in page.locator("#status").inner_text()
                 page.wait_for_function("document.querySelector('#status').innerText.includes('Sem PCM')")
+                # Force a stream replacement. Recovery must reuse the unlocked context.
+                page.evaluate("window.savedCtx=current.ctx;window.savedSession=current")
+                probe = Stream()
+                probe.close()
+                page.wait_for_function("current && current!==window.savedSession && current.ctx===window.savedCtx && !current.ctrl.signal.aborted && document.querySelector('#status').innerText.includes('Sem PCM')", timeout=8000)
+                page.evaluate("current.ctx.suspend()")
+                page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+                page.wait_for_function("current.ctx.state==='running'")
                 page.locator("#play").click()
                 assert 'Reproduzir' in page.locator("#play").inner_text()
+                assert page.url.endswith('/app/')
+                assert get('/app/icon.png').read().startswith(b'\x89PNG')
+                page.reload()
+                lab.carplay_pin.restype = c.c_char_p
+                page.fill('#pin', lab.carplay_pin().decode())
+                page.click('#pair button')
+                page.wait_for_function("!document.querySelector('#play').disabled")
+                lab.carplay_stop()
+                assert lab.carplay_start(u.hostname.encode(), url, len(url))
+                assert urllib.parse.urlsplit(url.value.decode()).netloc == u.netloc
+                get(u.path+'live.pcm', 404).close()
+                page.reload()
+                page.wait_for_function("!document.querySelector('#play').disabled")
+                lab.carplay_stop()
+                assert lab.carplay_forget()
+                assert lab.carplay_start(u.hostname.encode(), url, len(url))
+                page.reload()
+                page.wait_for_selector('#pin')
+                print("PASS pairing, restart, stale QR rejection and revocation")
+                assert not external, external
                 browser.close()
                 print("PASS browser V1 tone, decoded FLAC, Web Audio output, pause and stop")
     finally:
