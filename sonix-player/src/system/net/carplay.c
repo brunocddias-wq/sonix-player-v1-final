@@ -231,7 +231,7 @@ static void session(int fd, const char *req) {
 		if (close(file) || n != 32) goto denied;
 		attempts = 0;
 		snprintf(reply, sizeof reply, "HTTP/1.1 200 OK\r\n" COMMON "Content-Type: text/plain\r\n"
-			"Set-Cookie: sonix_car=%s; Path=/app/; Max-Age=2592000; HttpOnly; SameSite=Strict\r\n\r\n", key);
+			"Set-Cookie: sonix_car=%s; Path=/app/; Max-Age=31536000; HttpOnly; SameSite=Strict\r\n\r\n", key);
 		send_bytes(fd, reply, strlen(reply));
 	}
 	send_bytes(fd, token, 32);

@@ -149,29 +149,26 @@ int decode(const char *file, int16_t *out) {
                     route.abort()
                 page.route("**/*", local_only)
                 page.goto(url.value.decode())
-                page.locator("#test").click()
-                page.wait_for_function("document.querySelector('#status').innerText.includes('Reproduzindo')", timeout=4000)
-                print(page.locator("#data").inner_text())
-                page.wait_for_function("document.querySelector('#status').innerText.includes('concluído')")
+                assert page.locator('#test').count() == 0
+                assert page.title() == "Sonix CarPlay"
                 page.locator("#play").click()
-                page.wait_for_function("document.querySelector('#status').innerText.includes('Sem PCM')")
+                page.wait_for_function("document.querySelector('#status').innerText.includes('Conectado')")
                 for i in range(16):
                     lab.carplay_feed(b"/data/mnt/sd_0/tone.flac", decoded, 4096, 2, 16, 44100)
                     time.sleep(4096/44100)
                 assert 'Reproduzindo' in page.locator("#status").inner_text()
-                print(page.locator("#data").inner_text())
                 high = (c.c_int32 * 19200)(*(int(2**29*math.sin(2*math.pi*500*(i//2)/96000)) for i in range(19200)))
                 for _ in range(12):
                     lab.carplay_feed(b"/mnt/sd_0/test.flac", high, 9600, 2, 32, 96000)
                     time.sleep(.1)
-                assert "96000 Hz / 32 bit" in page.locator("#data").inner_text()
+                assert page.evaluate("current.rate===96000 && current.bits===32")
                 assert "Reproduzindo" in page.locator("#status").inner_text()
-                page.wait_for_function("document.querySelector('#status').innerText.includes('Sem PCM')")
+                page.wait_for_function("document.querySelector('#status').innerText.includes('Conectado')")
                 # Force a stream replacement. Recovery must reuse the unlocked context.
                 page.evaluate("window.savedCtx=current.ctx;window.savedSession=current")
                 probe = Stream()
                 probe.close()
-                page.wait_for_function("current && current!==window.savedSession && current.ctx===window.savedCtx && !current.ctrl.signal.aborted && document.querySelector('#status').innerText.includes('Sem PCM')", timeout=8000)
+                page.wait_for_function("current && current!==window.savedSession && current.ctx===window.savedCtx && !current.ctrl.signal.aborted && document.querySelector('#status').innerText.includes('Conectado')", timeout=8000)
                 page.evaluate("current.ctx.suspend()")
                 page.evaluate("window.dispatchEvent(new Event('pageshow'))")
                 page.wait_for_function("current.ctx.state==='running'")
@@ -179,17 +176,39 @@ int decode(const char *file, int16_t *out) {
                 assert 'Reproduzir' in page.locator("#play").inner_text()
                 assert page.url.endswith('/app/')
                 assert get('/app/icon.png').read().startswith(b'\x89PNG')
-                page.reload()
+                shortcut = page.url
+                browser.close()
+                def standalone():
+                    app = pw.chromium.launch_persistent_context(
+                        tmp+'/app', executable_path="/usr/bin/chromium", args=["--no-proxy-server"],
+                        locale="pt-BR", is_mobile=True, viewport={"width":390,"height":844})
+                    app.route("**/*", local_only)
+                    app.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+                    tab = app.new_page()
+                    tab.goto(shortcut)
+                    return app, tab
+                browser, page = standalone()
                 lab.carplay_pin.restype = c.c_char_p
                 page.fill('#pin', lab.carplay_pin().decode())
                 page.click('#pair button')
                 page.wait_for_function("!document.querySelector('#play').disabled")
+                assert browser.cookies()[0]['httpOnly']
+                browser.close()
                 lab.carplay_stop()
                 assert lab.carplay_start(u.hostname.encode(), url, len(url))
                 assert urllib.parse.urlsplit(url.value.decode()).netloc == u.netloc
                 get(u.path+'live.pcm', 404).close()
-                page.reload()
+                browser, page = standalone()
                 page.wait_for_function("!document.querySelector('#play').disabled")
+                assert page.is_hidden('#pair')
+                assert page.url == shortcut
+                page.locator('#play').click()
+                page.wait_for_function("document.querySelector('#status').innerText.includes('Conectado')")
+                lab.carplay_stop()
+                assert lab.carplay_start(u.hostname.encode(), url, len(url))
+                page.wait_for_function("p=>base===p && current && current.rate===44100",
+                                       arg=urllib.parse.urlsplit(url.value.decode()).path, timeout=10000)
+                page.locator('#play').click()
                 lab.carplay_stop()
                 assert lab.carplay_forget()
                 assert lab.carplay_start(u.hostname.encode(), url, len(url))
@@ -198,7 +217,7 @@ int decode(const char *file, int16_t *out) {
                 print("PASS pairing, restart, stale QR rejection and revocation")
                 assert not external, external
                 browser.close()
-                print("PASS browser V1 tone, decoded FLAC, Web Audio output, pause and stop")
+                print("PASS standalone cold start, browser, decoded FLAC, Web Audio output, pause and stop")
     finally:
         lab.carplay_stop()
     assert lab.carplay_start(u.hostname.encode(), url, len(url))
