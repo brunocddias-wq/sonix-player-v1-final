@@ -50,7 +50,8 @@ status)
 	if [ -f "$D/ready" ] && pidalive "$D/ap.pid" && pidalive "$D/dhcp.pid"; then say AP_READY; else say INACTIVE; fi
 	exit 0;;
 info)
-	say "$SSID"; key; exit 0;;
+	psk=$(key) || exit 1
+	say "$SSID"; say "Sonix$psk"; exit 0;;
 stop)
 	do_stop; say STOPPED; exit 0;;
 start) ;;
