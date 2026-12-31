@@ -265,6 +265,7 @@ static void main_menu_refresh_tiles(void) {
 	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
 	int style = compact ? home_style() : 0;
 	bool large = main_menu_large();
+	bool native_label = large && tokyo && !config_get("ui", "icon_set", "")[0];
 	lv_obj_set_scrollable(menu_grid, false);
 	if (style) arrange_home(style);
 	if (!lv_obj_is_scrollable(menu_grid)) lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
@@ -303,7 +304,6 @@ static void main_menu_refresh_tiles(void) {
 		if (i == 3 && books) source = tokyo ? &icon_files_book : &icon_menu_books;
 		// Slot 3's pre-rendered art is the Audiobooks drawing; the DAC that
 		// holds the slot now draws its own source, scaled like Browse's.
-		bool native_label = large && tokyo && !config_get("ui", "icon_set", "")[0];
 		if ((icons_only || native_label) && !(i == 0 && browse) && i != 3) {
 			// Use art pre-rasterized at the final pixel size, not stretched
 			// toolbar glyphs or colored art filtered for a second time.
@@ -329,6 +329,16 @@ static void main_menu_refresh_tiles(void) {
 										 theme()->text_primary, false);
 		}
 		gridpage_set_tile_orientation(menu_grid, i, horizontal);
+		// Keep Settings discoverable even with a wider face or a narrow
+		// horizontal tile. Use a full localized synonym, never an ellipsis.
+		if (compact && i == 5 && !icons_only) {
+			lv_obj_t *label = lv_obj_get_child(tile, -1);
+			lv_point_t size;
+			lv_text_get_size(&size, tr("settings"), lv_obj_get_style_text_font(label, 0),
+				lv_obj_get_style_text_letter_space(label, 0), 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			gridpage_set_tile_caption(menu_grid, i, size.x > lv_obj_get_width(label) ?
+				"home_settings_short" : "settings");
+		}
 
 		lv_obj_set_style_border_width(tile, 0, 0);
 		if (style == 5 && theme_get_kind() == THEME_KIND_DARK) {
