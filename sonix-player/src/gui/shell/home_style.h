@@ -6,7 +6,7 @@
 // and the Music long press are all bound to the original six objects.
 static inline int home_style(void) {
 	long style = config_get_int("ui", "home_style", 0);
-	return style >= 1 && style <= 4 ? (int)style : 0;
+	return style >= 1 && style <= 6 ? (int)style : 0;
 }
 
 static inline const char *home_order(const char *s) {

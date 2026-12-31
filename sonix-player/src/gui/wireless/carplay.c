@@ -36,7 +36,7 @@ static atomic_int ap_state = AP_IDLE;
 static pthread_mutex_t ap_lock = PTHREAD_MUTEX_INITIALIZER;
 static bool ap_wifi_was_on;
 static lv_timer_t *ap_timer;
-static char ap_join[96], ap_ssid[33], ap_psk[64], car_page_url[96], ap_error[32];
+static char ap_join[128], ap_ssid[33], ap_psk[64], car_page_url[96], ap_error[32];
 static bool qr_shows_page;
 
 static bool own_wifi(void) { return config_get_int("carplay", "own_wifi", 1) != 0; }
@@ -71,8 +71,8 @@ static bool ap_script(const char *arg, char *first, size_t first_size, char *sec
 	int n = 0;
 	while (f && fgets(line, sizeof line, f)) {
 		line[strcspn(line, "\r\n")] = 0;
-		if (n == 0 && first) snprintf(first, first_size, "%s", line);
-		if (n == 1 && second) snprintf(second, second_size, "%s", line);
+		if (n == 0 && first) snprintf(first, first_size, "%.*s", (int)first_size - 1, line);
+		if (n == 1 && second) snprintf(second, second_size, "%.*s", (int)second_size - 1, line);
 		n++;
 	}
 	if (f) fclose(f);
@@ -298,14 +298,14 @@ void carplay_page_init(gui_config_t *cfg) {
 	lv_obj_set_scrollable(car_box, false);
 	lv_obj_set_style_bg_color(car_box, lv_color_white(), 0);
 	lv_obj_set_style_bg_opa(car_box, LV_OPA_COVER, 0);
-	lv_obj_add_flag(car_box, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_set_clickable(car_box, true);
 	lv_obj_add_event_cb(car_box, qr_clicked, LV_EVENT_CLICKED, NULL);
 	car_qr = lv_qrcode_create(car_box);
 	lv_qrcode_set_size(car_qr, 135);
 	lv_qrcode_set_dark_color(car_qr, lv_color_black());
 	lv_qrcode_set_light_color(car_qr, lv_color_white());
 	lv_obj_center(car_qr);
-	lv_obj_remove_flag(car_qr, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_set_clickable(car_qr, false);
 	car_url = lv_label_create(container);
 	lv_obj_set_width(car_url, lv_pct(100));
 	lv_obj_add_style(car_url, &theme_style_text, 0);

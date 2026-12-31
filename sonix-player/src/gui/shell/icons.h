@@ -260,6 +260,7 @@ extern lv_image_dsc_t icon_menu_bluetooth;
 extern lv_image_dsc_t icon_menu_airplay;
 extern lv_image_dsc_t icon_menu_wifi_transfer;
 extern const lv_image_dsc_t icon_carplay;
+extern const lv_image_dsc_t icon_carplay_row;
 extern lv_image_dsc_t icon_menu_sonixlink;
 extern lv_image_dsc_t icon_menu_dlna;
 extern lv_image_dsc_t icon_menu_tidal;

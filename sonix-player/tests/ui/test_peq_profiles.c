@@ -1,8 +1,10 @@
-// The real PEQ page and profile engine on the V1 renderer. Check the profile
-// pills in every shipped language/theme, that a Control Centre switch
+// The real PEQ page and profile engine on the V1 renderer. Check the switch rows
+// in every shipped language/theme, that a Control Centre switch
 // refreshes both the main page and an open band editor underneath it, and the
 // keypad a band's frequency, gain and Q are typed on.
 #include <assert.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,13 +82,6 @@ static lv_obj_t *find_label(lv_obj_t *obj, const char *text) {
 	}
 	return NULL;
 }
-static lv_obj_t *profile_button(int profile) {
-	char text[64];
-	snprintf(text, sizeof(text), tr("peq_profile_name"), profile);
-	lv_obj_t *label = find_label(peqpage_screen(), text);
-	assert(label);
-	return lv_obj_get_parent(label);
-}
 static lv_obj_t *switch_for_label(lv_obj_t *screen, const char *text) {
 	lv_obj_t *label = find_label(screen, text);
 	assert(label);
@@ -103,23 +98,29 @@ static void set_switch(lv_obj_t *sw, bool checked) {
 	else { lv_obj_remove_state(sw, LV_STATE_CHECKED); }
 	lv_obj_send_event(sw, LV_EVENT_VALUE_CHANGED, NULL);
 }
-static void check_pills(void) {
+static void check_switches(void) {
 	lv_obj_update_layout(peqpage_screen());
-	for (int i = 1; i <= PEQ_PROFILE_COUNT; i++) {
-		lv_obj_t *btn = profile_button(i);
-		lv_obj_t *label = lv_obj_get_child(btn, 0);
+	const char *keys[] = {"on", "peq_off_on_boot"};
+	for (int i = 0; i < 2; i++) {
+		lv_obj_t *label = find_label(peqpage_screen(), tr(keys[i]));
+		assert(label);
+		lv_obj_t *btn = lv_obj_get_parent(label);
+		lv_obj_t *sw = switch_for_label(peqpage_screen(), tr(keys[i]));
+		assert(sw && lv_obj_is_clickable(sw));
 		lv_area_t b, l;
 		lv_obj_get_coords(btn, &b);
 		lv_obj_get_coords(label, &l);
 		assert(b.x1 >= 0 && b.y1 >= 0 && b.x2 < bp_screen_w() && b.y2 < bp_screen_h());
 		assert(l.x1 >= b.x1 && l.x2 <= b.x2 && l.y1 >= b.y1 && l.y2 <= b.y2);
 		assert(lv_obj_get_width(btn) >= 36 && lv_obj_get_height(btn) >= 36);
-		lv_color_t bg = lv_obj_get_style_bg_color(btn, LV_PART_MAIN);
+		// The glass pane is translucent white over a dark base.
+		lv_color_t bg = lv_color_mix(lv_obj_get_style_bg_color(btn, 0), theme()->screen_bg,
+									 lv_obj_get_style_bg_opa(btn, 0));
 		lv_color_t fg = lv_obj_get_style_text_color(label, LV_PART_MAIN);
 		assert(!lv_color_eq(bg, fg));
 	}
 }
-static void check_languages(const char *dir) {
+static void check_languages(const char *dir, gui_config_t *cfg) {
 	DIR *d = opendir(dir);
 	assert(d);
 	struct dirent *ent;
@@ -129,21 +130,32 @@ static void check_languages(const char *dir) {
 		if (len < 5 || strcmp(ent->d_name + len - 4, ".ini") != 0) { continue; }
 		char language[128];
 		snprintf(language, sizeof(language), "%.*s", (int)(len - 4), ent->d_name);
+		// Captions are localized at page creation. Start each renderer clean.
+		pid_t child = fork();
+		assert(child >= 0);
+		if (child) {
+			int status;
+			assert(waitpid(child, &status, 0) == child);
+			assert(WIFEXITED(status) && !WEXITSTATUS(status));
+			languages++;
+			continue;
+		}
 		assert(lang_set(language));
+		peqpage_init(cfg);
+		lv_screen_load(peqpage_screen());
 		assert(strcmp(tr("peq_profile"), "peq_profile") != 0);
 		assert(strcmp(tr("peq_auto_level"), "peq_auto_level") != 0);
 		assert(strstr(tr("peq_profile_name"), "%d") != NULL);
 		lv_obj_send_event(peqpage_screen(), LV_EVENT_REFRESH, NULL);
 		for (int kind = 0; kind < THEME_KIND_COUNT; kind++) {
 			theme_set_kind((theme_kind_t)kind);
-			check_pills();
+			check_switches();
 		}
-		languages++;
+		_exit(0);
 	}
 	closedir(d);
 	assert(languages == 11);
 	assert(lang_set("English"));
-	lv_obj_send_event(peqpage_screen(), LV_EVENT_REFRESH, NULL);
 }
 static bool has_checked(lv_obj_t *obj) {
 	if (lv_obj_check_type(obj, &lv_switch_class) && lv_obj_has_state(obj, LV_STATE_CHECKED)) { return true; }
@@ -427,7 +439,7 @@ static void check_entry(void) {
 		for (uint32_t i = 0; i < lv_obj_get_child_count(entry_pad); i++) {
 			lv_obj_t *child = lv_obj_get_child(entry_pad, i), *caption = lv_obj_get_child(child, 0);
 			if (!lv_obj_check_type(caption, &lv_label_class)) { continue; }
-			assert(!lv_color_eq(lv_obj_get_style_bg_color(child, LV_PART_MAIN), lv_obj_get_style_text_color(caption, LV_PART_MAIN)));
+			assert(!lv_color_eq(lv_color_mix(lv_obj_get_style_bg_color(child, 0), theme()->screen_bg, lv_obj_get_style_bg_opa(child, 0)), lv_obj_get_style_text_color(caption, LV_PART_MAIN)));
 		}
 		tap(cancel_key());
 	}
@@ -449,9 +461,10 @@ int main(int argc, char **argv) {
 	gui_config_t cfg = {bp_screen_w(), bp_screen_h(), bp_padding(), bp_status_bar_h(), dir};
 	lv_display_create(cfg.screen_width, cfg.screen_height);
 	theme_init();
+	check_languages(argv[1], &cfg);
 	peqpage_init(&cfg);
 	lv_screen_load(peqpage_screen());
-	check_languages(argv[1]);
+
 
 	// Automatic Level is a persistent global switch, not one of the two PEQ
 	// profile states. It remains independently operable while PEQ is off.
@@ -462,22 +475,26 @@ int main(int argc, char **argv) {
 	set_switch(automatic_switch, true);
 	assert(eq_get_auto_level());
 
-	// Profile 1 on, Profile 2 off. The pills select; they do not enable PEQ.
+	// Profile 1 on, Profile 2 off. The quick control selects; they do not enable PEQ.
 	peq_set_enabled(true);
 	peq_band_t band;
 	peq_get_band(0, &band);
 	band.on = true; band.freq = 100; band.gain_tenths = 60;
 	peq_set_band(0, &band);
 	peq_set_preamp(-60);
-	lv_obj_send_event(profile_button(2), LV_EVENT_CLICKED, NULL);
+	assert(peq_next_profile() == 2);
+	lv_obj_send_event(peqpage_screen(), LV_EVENT_REFRESH, NULL);
 	assert(peq_get_profile() == 2 && !peq_get_enabled());
 	assert(!lv_obj_has_state(switch_for_label(peqpage_screen(), tr("on")), LV_STATE_CHECKED));
 	assert(peq_get_preamp() == 0);
 	back_drag = true;
-	lv_obj_send_event(profile_button(1), LV_EVENT_CLICKED, NULL);
-	assert(peq_get_profile() == 2);
+	lv_obj_t *band_row = find_label(peqpage_screen(), "Band 1");
+	assert(band_row);
+	lv_obj_send_event(lv_obj_get_parent(band_row), LV_EVENT_CLICKED, NULL);
+	assert(lv_screen_active() == peqpage_screen() && peq_get_profile() == 2);
 	back_drag = false;
-	lv_obj_send_event(profile_button(1), LV_EVENT_CLICKED, NULL);
+	assert(peq_next_profile() == 1);
+	lv_obj_send_event(peqpage_screen(), LV_EVENT_REFRESH, NULL);
 	assert(peq_get_profile() == 1 && peq_get_enabled() && peq_get_preamp() == -60);
 	assert(lv_obj_has_state(switch_for_label(peqpage_screen(), tr("on")), LV_STATE_CHECKED));
 	assert(preset_reload);
@@ -530,7 +547,7 @@ int main(int argc, char **argv) {
 	assert((int)lv_obj_get_scroll_y(page_list) == remembered_scroll);
 
 	check_entry();
-	printf("peq UI: profile pills fit 11 languages / 5 themes; selection, refresh and scoped reset passed\n");
+	printf("peq UI: switch rows fit 11 languages / all themes; selection, refresh and scoped reset passed\n");
 	printf("peq UI: frequency (Hz and kHz), gain and Q typed on the keypad, clamped, cancelled; keys fit the panel\n");
 	lv_deinit();
 	return 0;

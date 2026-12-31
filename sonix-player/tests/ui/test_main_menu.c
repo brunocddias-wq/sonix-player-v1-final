@@ -726,7 +726,7 @@ int main(int argc, char **argv) {
 	lv_obj_t *grid = lv_obj_get_child(main_menu_screen, 0);
 	check_grid(grid, saved_icons_only);
 	if (bp_is_tempotec_v1()) {
-		for (int style=1; style<=4; style++) {
+		for (int style=1; style<=6; style++) {
 			config_set_int("ui", "home_style", style);
 			config_set("ui", "home_order", "543210");
 			config_set_int("ui", "home_hidden", 34);

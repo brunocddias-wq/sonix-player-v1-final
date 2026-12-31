@@ -605,23 +605,19 @@ static void test_receiver_card(void) {
 	np_card = np_title = np_artist = np_transport = NULL;
 }
 
-// Bluetooth and airplane mode end the stream, so over the receiver they say why
-// instead of doing it -- playing, or with the page open waiting for a phone.
+// Explicit radio-off ends the receiver exactly once, even while waiting.
 static void test_radios_held_by_receiver(void) {
-	popups = 0;
-	receiver_active = false;
-	session_in_use = false;
-	assert(!radios_held_by_receiver() && popups == 0);
-
-	receiver_active = true;
-	assert(radios_held_by_receiver() && popups == 1);
-	assert(!strcmp(popup_seen, "btreceiver_radios_held"));
-	receiver_active = false;
-
-	// The page open and nothing connected yet: still the receiver's radio.
-	session_in_use = true;
-	assert(radios_held_by_receiver() && popups == 2);
-	session_in_use = false;
+	for (int state = 0; state < 4; state++) {
+		popups = session_ends = 0;
+		popup_seen = NULL;
+		receiver_active = state & 1;
+		session_in_use = state & 2;
+		assert(!radios_held_by_receiver());
+		assert(!receiver_active && !session_in_use);
+		assert(!radios_held_by_receiver());
+		assert(session_ends == (state != 0));
+		assert(popups == 0 && popup_seen == NULL);
+	}
 }
 
 static void answer_and_run_async(bool yes) {
@@ -874,13 +870,15 @@ static void test_background_receiver_navigation_and_stop(void) {
 	confirm_ok(confirm_ok_user);
 	assert(session_ends == 1 && !receiver_active && !session_in_use);
 
-	// The radios say what to do instead of offering to cut the stream.
+	// Direct radio-off also ends a background session without a second prompt.
 	reset_navigation();
 	background_on = true;
 	receiver_active = true;
 	session_in_use = true;
-	assert(radios_held_by_receiver());
-	assert(popup_seen != NULL && !strcmp(popup_seen, "btreceiver_stop_from_card"));
+	popup_seen = NULL;
+	assert(!radios_held_by_receiver());
+	assert(session_ends == 1 && !receiver_active && !session_in_use);
+	assert(!popup_seen && !confirm_calls);
 
 	reset_navigation();
 	btreceiverpage_screen = NULL;

@@ -384,6 +384,7 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 			gridpage_classic_icon(page->labels[i], &icon);
 		}
 		int icon_size = tokyo ? (compact_grid() ? 22 : 42) : (compact_grid() ? COMPACT_TILE_ICON_MAX : 0);
+		if (compact_grid() && icon == &icon_carplay) icon_size = 16;
 		// Liquid Glass turns the tinted glyph into an iOS-style app badge inside
 		// gridpage_set_tile_icon_style, so every page gets the same treatment.
 		gridpage_set_tile_icon_style(page->grid, i, icon, icon_size, tokyo, theme_semantic_color(tone), false);

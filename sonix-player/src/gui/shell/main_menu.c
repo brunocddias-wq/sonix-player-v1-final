@@ -154,10 +154,10 @@ static void arrange_home(int style) {
 	unsigned hide = home_hidden();
 	int count = 6;
 	for (int i = 0; i < 5; i++) count -= (hide >> i) & 1;
-	int cols = style == 3 ? 1 : style == 4 ? 3 : 2;
+	int cols = (style == 3 || style >= 5) ? 1 : style == 4 ? 3 : 2;
 	cols = LV_MIN(cols, count);
 	int rows = (count + cols - 1) / cols;
-	int gap = style == 3 ? 3 : 6;
+	int gap = style == 5 ? 1 : style == 3 ? 3 : 6;
 	int width = lv_obj_get_content_width(menu_grid);
 	int height = lv_obj_get_content_height(menu_grid);
 	int w = (width - gap * (cols - 1)) / cols;
@@ -173,14 +173,9 @@ static void arrange_home(int style) {
 		int row = slot / cols, col = slot % cols;
 		int x = col * (w + gap), y = row * (h + gap);
 		int tw = slot == count - 1 && !col ? width : w;
-		if (style == 2 && cols == 2 && tw != width) {
-			int delta = row % 2 ? -11 : 11;
-			tw += col ? -delta : delta;
-			if (col) x += delta;
-		}
 		lv_obj_set_pos(tile, x, y);
 		lv_obj_set_size(tile, tw, h);
-		lv_obj_set_style_radius(tile, style == 1 ? 19 : style == 2 ? 25 : style == 3 ? 5 : 12, 0);
+		lv_obj_set_style_radius(tile, style == 1 ? 19 : style == 2 ? 25 : style == 3 ? 5 : style == 5 ? 0 : style == 6 ? 16 : 12, 0);
 		slot++;
 	}
 	lv_obj_update_layout(menu_grid);
@@ -255,11 +250,11 @@ static void main_menu_refresh_tiles(void) {
 	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
 	int style = compact ? home_style() : 0;
 	if (style) arrange_home(style);
-	bool horizontal = style ? style == 3 && !icons_only : compact && tokyo && !icons_only;
+	bool horizontal = style ? (style == 3 || style >= 5) && !icons_only : compact && tokyo && !icons_only;
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
 		int icon_size = tokyo ? (compact ? 22 : 46) : (compact ? 46 : 0);
-		if (style) icon_size = style == 3 ? 20 : style == 4 ? 34 : 28;
+		if (style) icon_size = style >= 5 ? 22 : style == 3 ? 20 : style == 4 ? 34 : 28;
 		if (icons_only) {
 			// Leave breathing room inside the tile. Size both the image's
 			// drawing and its flex layout box.
@@ -307,6 +302,14 @@ static void main_menu_refresh_tiles(void) {
 		gridpage_set_tile_orientation(menu_grid, i, horizontal);
 
 		lv_obj_set_style_border_width(tile, 0, 0);
+		if (style == 5 && theme_get_kind() == THEME_KIND_DARK) {
+			lv_obj_set_style_bg_color(tile, lv_color_hex(0x1c2026), 0);
+			lv_obj_set_style_border_side(tile, LV_BORDER_SIDE_BOTTOM, 0);
+			lv_obj_set_style_border_color(tile, lv_color_hex(0x404753), 0);
+			lv_obj_set_style_border_width(tile, 1, 0);
+		} else if (style == 6 && theme_get_kind() == THEME_KIND_TOKYO_NIGHT) {
+			lv_obj_set_style_bg_color(tile, lv_color_hex(0x173d49), 0);
+		}
 		if (tokyo && !theme_is_liquid_glass()) {
 			lv_obj_set_style_outline_width(tile, 0, 0);
 		} else {
@@ -327,8 +330,8 @@ static void main_menu_layout_tokyo_home(bool force) {
 	int line_height = lv_font_get_line_height(&font_ui_14);
 	int footer_height = LV_MAX(42, line_height * 2 + 8);
 	int style = home_style();
-	bool above = style == 1 || style == 4;
-	if (above) footer_height = LV_MAX(footer_height, style == 1 ? 60 : 78);
+	bool above = style == 1 || style == 4 || style == 6;
+	if (above) footer_height = LV_MAX(footer_height, style == 6 ? 49 : style == 1 ? 60 : 78);
 	int footer_y = above ? (int)menu_cfg->top_bar_height + (int)menu_cfg->padding : (int)menu_cfg->screen_height - (int)menu_cfg->padding - footer_height;
 	bool needs_reflow = force || (int)lv_obj_get_height(mini_player) != footer_height ||
 			(int)lv_obj_get_y(mini_player) != footer_y;
@@ -498,6 +501,13 @@ static void main_menu_refresh_theme(void) {
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
 	bool prototype_layout = compact && (tokyo || home_style());
+	for (int i = 0; i < 6; i++) {
+		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
+		if (!lv_obj_is_ignore_layout(tile)) continue;
+		lv_obj_remove_local_style_prop(tile, LV_STYLE_BG_COLOR, 0);
+		lv_obj_remove_local_style_prop(tile, LV_STYLE_BORDER_SIDE, 0);
+		lv_obj_remove_local_style_prop(tile, LV_STYLE_BORDER_COLOR, 0);
+	}
 	if (!home_style()) {
 		for (int i = 0; i < 6; i++) {
 			lv_obj_t *tile = lv_obj_get_child(menu_grid, i);

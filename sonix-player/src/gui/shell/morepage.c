@@ -71,7 +71,7 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 		*icon = &icon_airplay_quick;
 		*tone = THEME_SEMANTIC_CYAN;
 	} else if (strcmp(label, "carplay") == 0) {
-		*icon = &icon_carplay;
+		*icon = &icon_carplay_row;
 		*tone = THEME_SEMANTIC_GREEN;
 	} else if (strcmp(label, "transfer") == 0) {
 		*icon = &icon_wifi_transfer_quick;

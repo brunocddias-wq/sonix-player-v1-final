@@ -1,6 +1,7 @@
 ![Sonix Player for TempoTec Variations V1 cycling through the Tokyo Night, Amber on Black and OLED main menus](screenshots/readme-banner.gif)
 
-**[Sonix 1.8.7](https://github.com/brunocddias-wq/sonix-player-v1-final/releases/tag/1.8.7)** · [CarPlay offline — Wi-Fi do V1 / V1 Wi-Fi (PT-BR + EN)](docs/carplay-1.8.7.md) · [Download v1.upt](https://github.com/brunocddias-wq/sonix-player-v1-final/releases/latest/download/v1.upt)
+**[Sonix 1.9.0](https://github.com/brunocddias-wq/sonix-player-v1-final/releases/tag/1.9.0)** · [CarPlay offline — Wi-Fi do V1 / V1 Wi-Fi (PT-BR + EN)](docs/carplay-1.8.7.md) · [Download v1.upt](https://github.com/brunocddias-wq/sonix-player-v1-final/releases/latest/download/v1.upt)
+[Personalização / Personalization](docs/appearance-1.9.0.md)
 
 This repository is originally a **TempoTec Variations V1** community port of the original **[Sonix Player](https://github.com/Jepl4r/sonix-player)** project by **[Jepl4r](https://github.com/Jepl4r)** (now **[Tartarus](https://github.com/Tartarus6)**) made for the Hiby R1 & the HiBy R3 Pro II, before it became much more than just a simple *port*, it's almost a brand new firmware and is basically Sonix but on *steroids*,perfectly optimized for v1's small little screen,with tons of features, you wouldn't have suspected your DAP could have!
 
