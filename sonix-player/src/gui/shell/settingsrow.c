@@ -233,8 +233,10 @@ lv_obj_t *settingsrow_page(lv_obj_t *screen, gui_config_t *cfg, const char *titl
 
 	settingsrow_title(screen, cfg, title);
 
-	int top = settingsrow_content_top(cfg);
+	return settingsrow_body(screen, cfg, settingsrow_content_top(cfg));
+}
 
+lv_obj_t *settingsrow_body(lv_obj_t *screen, gui_config_t *cfg, int top) {
 	lv_obj_t *container = lv_obj_create(screen);
 	lv_obj_set_size(container, lv_pct(100), cfg->screen_height - top);
 	lv_obj_align(container, LV_ALIGN_TOP_LEFT, 0, top);

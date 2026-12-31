@@ -34,8 +34,8 @@
 #include "src/system/device/system.h"
 
 lv_obj_t *appearance_screen;
-static lv_event_cb_t profiles_open;
-void appearance_profiles_entry(lv_event_cb_t cb) { profiles_open = cb; }
+static void (*profiles_attach)(lv_obj_t *);
+void appearance_profiles_entry(void (*attach)(lv_obj_t *)) { profiles_attach = attach; }
 
 static lv_obj_t *theme_buttons[THEME_KIND_CUSTOM + 1];
 static lv_obj_t *custom_tokyo_switch;
@@ -1173,10 +1173,6 @@ static void build_theme_previews(lv_obj_t *container, bool compact) {
 void appearance_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
 	lv_obj_t *container = settingsrow_page(appearance_screen, cfg, "appearance");
-	if (profiles_open) {
-		lv_obj_t *entry = settingsrow_add(container, "profiles_title", NULL, profiles_open, NULL);
-		settingsrow_add_icon(entry, &icon_ebook_theme, THEME_SEMANTIC_CYAN);
-	}
 
 	// The theme card: the option's name on top, the choices below.
 	lv_obj_t *card = lv_obj_create(container);
@@ -1600,6 +1596,7 @@ void appearance_init(gui_config_t *cfg) {
 	// up, and one whose card has been pulled out is gone from the row. The
 	// two card-content rows re-read their names the same way, because the
 	// pages they open change them.
+	if (profiles_attach) profiles_attach(container);
 	lv_obj_add_event_cb(appearance_screen, font_pills_reload_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(appearance_screen, boot_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(appearance_screen, custom_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);

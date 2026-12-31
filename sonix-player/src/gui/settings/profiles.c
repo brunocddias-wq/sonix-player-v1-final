@@ -4,9 +4,7 @@
 #include "appearance.h"
 #include "settings.h"
 #include "screensaver.h"
-#include "ccsettings.h"
-#include "glassbgpage.h"
-#include "iconsetpage.h"
+#include "src/system/device/power.h"
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/glassbg.h"
@@ -35,9 +33,11 @@ static const char *const names[] = {"Orbit", "Prisma", "Studio", "Mono", "Slate"
 static const char *const slots[] = {"look1","look2","look3","look4","look5","look6","look_previous","look_original"};
 static const char *const tiles[] = {"music","streaming","audiobooks","dac","more","settings"};
 static gui_config_t *config;
-static lv_obj_t *screen, *list, *preview, *picks[6], *actions[6], *visibility[6], *up[6];
+static lv_obj_t *individual, *tabs[2], *list, *preview, *picks[6], *actions[6], *visibility[6], *up[6];
 static lv_obj_t *apply_label, *undo_row, *original_row, *save_row;
 static int choice;
+static bool adjusting;
+static lv_obj_t *edit_hint;
 
 static look_t current(void) {
 	look_t a = {.v = {home_style(),theme_get_kind(),theme_get_accent()+1,
@@ -172,6 +172,12 @@ static const char *const layouts[] = {"musicsettings_layout_standard","musicsett
 	"musicsettings_layout_aam","musicsettings_layout_vinyl","musicsettings_layout_sticker"};
 
 static void paint(void) {
+	for (int i=0;i<2;i++) {
+		bool selected = i == (int)adjusting;
+		lv_obj_set_style_bg_color(tabs[i],selected?theme()->accent:theme_now_playing_fill(),0);
+		lv_obj_set_style_text_color(lv_obj_get_child(tabs[i],0),selected?theme_on_accent():theme()->text_primary,0);
+	}
+	lv_obj_set_hidden(edit_hint,home_style()!=0);
 	look_t a;
 	bool saved=read_slot(choice,&a);
 	if (!saved) a=preset(choice);
@@ -218,6 +224,7 @@ static void paint(void) {
 	const char *order=home_order(config_get("ui","home_order",""));
 	for (int j=0;j<6;j++) {
 		int id=order[j]-'0';
+		lv_obj_set_hidden(lv_obj_get_parent(actions[j]),!home_style());
 		lv_label_set_text(actions[j],tr(tiles[id]));
 		lv_obj_set_hidden(visibility[j],id==5);
 		lv_label_set_text(lv_obj_get_child(visibility[j],0),tr((home_hidden()>>id)&1?"profiles_show":"profiles_hide"));
@@ -271,12 +278,7 @@ static void edit_cb(lv_event_t *e) {
 	char order[7];
 	strcpy(order,home_order(config_get("ui","home_order","")));
 	int id=order[j]-'0';
-	if (!home_style()) {
-		look_t before=current();
-		if (!config_get("look_original","v1",NULL) && !store(7,&before)) return;
-		if (!store(6,&before)) return;
-		config_set_int("ui","home_style",1);
-	}
+	if (!home_style()) return;
 	if (k>=6 && j>0) {
 		order[j]=order[j-1];
 		order[j-1]='0'+id;
@@ -289,7 +291,7 @@ static void edit_cb(lv_event_t *e) {
 
 static void saver_cb(lv_event_t *e) {
 	(void)e;
-	if (screensaver_get_enabled()) screensaver_show();
+	if (screensaver_get_enabled()) { power_notify_activity(); screensaver_show(); }
 	else switch_screen(settings_display_screen());
 }
 
@@ -319,6 +321,7 @@ static lv_obj_t *button(lv_obj_t *parent,int w,int x,const char *name,lv_event_c
 	lv_obj_add_style(b,&theme_style_card,0);
 	lv_obj_set_style_pad_all(b,0,0);
 	lv_obj_set_style_radius(b,12,0);
+	lv_obj_set_style_bg_grad_dir(b,LV_GRAD_DIR_NONE,0);
 	lv_obj_set_style_bg_opa(b,LV_OPA_COVER,0);
 	lv_obj_set_style_bg_color(b,theme_now_playing_fill(),0);
 	lv_obj_set_style_bg_color(b,theme()->accent,LV_STATE_PRESSED);
@@ -331,22 +334,37 @@ static lv_obj_t *button(lv_obj_t *parent,int w,int x,const char *name,lv_event_c
 	return b;
 }
 
-static void loaded(lv_event_t *e) {
-	(void)e;
+static void tab_cb(lv_event_t *e) {
+	if (switcher_back_drag_active()) return;
+	adjusting=lv_event_get_user_data(e)!=NULL;
+	lv_obj_set_hidden(list,adjusting);
+	lv_obj_set_hidden(individual,!adjusting);
 	paint();
 }
 
-static void build(void) {
-	screen=lv_obj_create(NULL);
-	list=settingsrow_page(screen,config,"profiles_title");
-	switcher_attach_back_gesture(screen);
-	lv_obj_set_style_pad_row(list,6,0);
-	int width=config->screen_width-2*config->padding;
+// Create the extra controls only when Appearance is first visited.
+static void loaded(lv_event_t *e) {
+	(void)e;
+	if (list) { paint(); return; }
+	const int width=config->screen_width-2*config->padding;
+	const int top=settingsrow_content_top(config);
+	const int body=top+43;
+	lv_obj_set_y(individual,body);
+	lv_obj_set_height(individual,config->screen_height-body);
+	lv_obj_set_hidden(individual,true);
+	list=settingsrow_body(appearance_screen,config,body);
+	lv_obj_set_style_pad_top(list,3,0);
+	lv_obj_set_style_pad_row(list,4,0);
+	lv_obj_t *bar=box(appearance_screen,width,39);
+	lv_obj_set_pos(bar,config->padding,top);
+	tabs[0]=button(bar,width/2-2,0,tr("profiles_tab"),tab_cb,0);
+	tabs[1]=button(bar,width/2-2,width/2+2,tr("profiles_adjust"),tab_cb,1);
+	choice=home_style()?home_style()-1:0;
 	for (int i=0;i<6;i+=3) {
 		lv_obj_t *row=box(list,width,39);
 		for (int j=0;j<3;j++) picks[i+j]=button(row,width/3-4,j*(width/3+2),names[i+j],select_cb,i+j);
 	}
-	lv_obj_t *card=box(list,width,72);
+	lv_obj_t *card=box(list,width,70);
 	preview=box(card,54,70);
 	lv_obj_set_style_radius(preview,8,0);
 	lv_obj_set_style_bg_opa(preview,LV_OPA_COVER,0);
@@ -369,12 +387,11 @@ static void build(void) {
 	lv_obj_set_style_text_color(apply_label,theme_on_accent(),0);
 	undo_row=settingsrow_action(list,"profiles_undo",apply_cb,(void *)6);
 	save_row=settingsrow_action(list,"profiles_save",save_cb,NULL);
-	settingsrow_action(list,"profiles_test",saver_cb,NULL);
-	settingsrow_add(list,"screensaver",NULL,switch_screen_cb,settings_display_screen());
-	settingsrow_add(list,"appearance_glass_background",NULL,switch_screen_cb,glassbgpage_screen);
-	settingsrow_add(list,"appearance_icon_set",NULL,switch_screen_cb,iconsetpage_screen);
-	settingsrow_add(list,"control_centre",NULL,switch_screen_cb,ccsettings_screen);
+	settingsrow_add(individual,"screensaver",NULL,switch_screen_cb,settings_display_screen());
+	settingsrow_action(individual,"profiles_test",saver_cb,NULL);
 	label(list,tr("profiles_icons"),width,0,0);
+	edit_hint=label(list,tr("profiles_hint"),width,0,0);
+	lv_label_set_long_mode(edit_hint,LV_LABEL_LONG_WRAP);
 	for (int i=0;i<6;i++) {
 		lv_obj_t *row=box(list,width,40);
 		actions[i]=label(row,"",width-124,0,9);
@@ -383,19 +400,15 @@ static void build(void) {
 	}
 	original_row=settingsrow_action(list,"profiles_original",apply_cb,(void *)7);
 	settingsrow_action(list,"profiles_reset",reset_cb,NULL);
-	lv_obj_add_event_cb(screen,loaded,LV_EVENT_SCREEN_LOADED,NULL);
+	paint();
 }
 
-static void open_cb(lv_event_t *e) {
-	(void)e;
-	if (!screen) build();
-	choice=home_style()?home_style()-1:0;
-	lv_obj_scroll_to_y(list,0,LV_ANIM_OFF);
-	paint();
-	switch_screen(screen);
+static void attach(lv_obj_t *container) {
+	individual=container;
+	lv_obj_add_event_cb(appearance_screen,loaded,LV_EVENT_SCREEN_LOAD_START,NULL);
 }
 
 void profiles_init(gui_config_t *cfg) {
 	config=cfg;
-	appearance_profiles_entry(open_cb);
+	appearance_profiles_entry(attach);
 }

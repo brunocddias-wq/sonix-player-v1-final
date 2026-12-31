@@ -29,6 +29,8 @@ int settingsrow_content_top(gui_config_t *cfg);
 
 // Builds the page scaffolding (title + column container) and returns the
 // container the rows go into.
+// A second scroll body for a tabbed settings page, sharing its title and back button.
+lv_obj_t *settingsrow_body(lv_obj_t *screen, gui_config_t *cfg, int top);
 lv_obj_t *settingsrow_page(lv_obj_t *screen, gui_config_t *cfg, const char *title);
 
 // Marks a root menu (the Settings list) as edge-free under Liquid Glass: its
