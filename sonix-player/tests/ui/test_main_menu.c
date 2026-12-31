@@ -141,7 +141,9 @@ static void check_custom_theme(void) {
 
 const char *storage_sd_root(void) { return NULL; }
 
-lv_obj_t *streaming_screen, *wireless_screen;
+lv_obj_t *streaming_screen, *wireless_screen, *dachub_screen;
+void foryou_open(lv_obj_t *anchor) { (void)anchor; }
+void foryou_surprise(void) {}
 lv_obj_t *audiobooks_screen, *morepage_screen, *settings_screen, *player_screen;
 lv_obj_t *ebookpage_screen, *browser_screen, *musicsettings_screen;
 
@@ -601,7 +603,8 @@ static void check_grid(lv_obj_t *grid, bool icons_only) {
 		int previous_size = theme_is_oled() ? LV_MAX(1, available * 80 / 100) : available;
 		int expected_size = LV_MAX(1, (previous_size * 95 + 50) / 100);
 		assert(long_side == expected_size);
-		check_native_icon(icon, (int)i, expected_size);
+		if (i == 3) assert(lv_image_get_src(icon) != NULL);
+		else check_native_icon(icon, i == 2 ? 3 : (int)i, expected_size);
 		lv_area_t t, image;
 		lv_obj_get_coords(tile, &t);
 		lv_obj_get_coords(icon, &image);
@@ -653,7 +656,11 @@ static void check_strip_text_lines(lv_obj_t *strip, int expected_lines, const ch
 	assert(icon && copy);
 	lv_label_t *title = (lv_label_t *)lv_obj_get_child(copy, 0);
 	lv_obj_t *subtitle = lv_obj_get_child(copy, 1);
-	assert(strcmp(lv_label_get_text((lv_obj_t *)title), first_line) == 0);
+	const char *shown = lv_label_get_text((lv_obj_t *)title);
+	size_t n = strlen(shown);
+	// LV_LABEL_LONG_DOT replaces the tail of long translations in place.
+	assert(!strcmp(shown, first_line) || (n > 6 && !strcmp(shown+n-3,"...") &&
+		!strncmp(shown, first_line, n-3)));
 	lv_obj_update_layout(strip);
 
 	int line_height = (int)lv_font_get_line_height(lv_obj_get_style_text_font((lv_obj_t *)title, 0));
@@ -706,6 +713,7 @@ int main(int argc, char **argv) {
 	music_screen = lv_obj_create(NULL);
 	streaming_screen = lv_obj_create(NULL);
 	wireless_screen = lv_obj_create(NULL);
+	dachub_screen = lv_obj_create(NULL);
 	audiobooks_screen = lv_obj_create(NULL);
 	ebookpage_screen = lv_obj_create(NULL);
 	browser_screen = lv_obj_create(NULL);
@@ -717,6 +725,31 @@ int main(int argc, char **argv) {
 	lv_screen_load(main_menu_screen);
 	lv_obj_t *grid = lv_obj_get_child(main_menu_screen, 0);
 	check_grid(grid, saved_icons_only);
+	if (bp_is_tempotec_v1()) {
+		for (int style=1; style<=4; style++) {
+			config_set_int("ui", "home_style", style);
+			config_set("ui", "home_order", "543210");
+			config_set_int("ui", "home_hidden", 34);
+			theme_repaint();
+			lv_obj_update_layout(main_menu_screen);
+			assert(lv_obj_is_hidden(lv_obj_get_child(grid,1)));
+			assert(!lv_obj_is_hidden(lv_obj_get_child(grid,5)));
+			assert(lv_obj_get_y(lv_obj_get_child(grid,5)) < lv_obj_get_y(lv_obj_get_child(grid,0)));
+			for (int i=0; i<6; i++) {
+				if (i==1) continue;
+				lv_area_t r;
+				lv_obj_get_coords(lv_obj_get_child(grid,i),&r);
+				assert(r.x1>=0 && r.y1>=0 && r.x2<240 && r.y2<320);
+			}
+		}
+		config_set("ui","home_order","000000");
+		config_set_int("ui","home_hidden",0);
+		theme_repaint();
+		assert(lv_obj_get_y(lv_obj_get_child(grid,0)) < lv_obj_get_y(lv_obj_get_child(grid,5)));
+		config_set_int("ui","home_style",0);
+		theme_repaint();
+		check_grid(grid, saved_icons_only);
+	}
 
 	/* The compact home footer (Tokyo Night / Amber / OLED only): the placeholder
 	 * line must be centred on the glyph beside it, and a playing track must keep
@@ -730,7 +763,7 @@ int main(int argc, char **argv) {
 		}
 		memset(&strip_state, 0, sizeof(strip_state));
 		lv_obj_send_event(main_menu_screen, LV_EVENT_SCREEN_LOADED, NULL);
-		check_strip_text_lines(strip, 1, tr("player_no_track_loaded"));
+		check_strip_text_lines(strip, 1, tr("foryou_home_hint"));
 
 		snprintf(strip_state.current_file, sizeof(strip_state.current_file), "/music/a.flac");
 		snprintf(strip_state.metadata.title, sizeof(strip_state.metadata.title), "Good Light");
@@ -745,11 +778,11 @@ int main(int argc, char **argv) {
 		 * later text-size change must not leave it stacked again. */
 		memset(&strip_state, 0, sizeof(strip_state));
 		lv_obj_send_event(main_menu_screen, LV_EVENT_SCREEN_LOADED, NULL);
-		check_strip_text_lines(strip, 1, tr("player_no_track_loaded"));
+		check_strip_text_lines(strip, 1, tr("foryou_home_hint"));
 		fonts_set_text_size(FONTS_TEXT_LARGE);
-		check_strip_text_lines(strip, 1, tr("player_no_track_loaded"));
+		check_strip_text_lines(strip, 1, tr("foryou_home_hint"));
 		fonts_set_text_size(FONTS_TEXT_NORMAL);
-		check_strip_text_lines(strip, 1, tr("player_no_track_loaded"));
+		check_strip_text_lines(strip, 1, tr("foryou_home_hint"));
 	}
 	theme_set_kind(THEME_KIND_DARK);
 
@@ -786,7 +819,7 @@ int main(int argc, char **argv) {
 	assert(find_label(glassbgpage_screen, tr("glassbg_default")));
 
 	assert(!main_menu_books());
-	assert(find_label(lv_obj_get_child(grid, 3), tr("audiobooks")));
+	assert(find_label(lv_obj_get_child(grid, 2), tr("audiobooks")));
 	// Which edge each sheet is pulled from is a choice, and the old arrangement is
 	// the default: nothing moves under anyone's thumb because of an update.
 	assert(!gestures_stock());
@@ -809,19 +842,9 @@ int main(int argc, char **argv) {
 	assert(gestures_swipe_up_home());
 	assert(config_get_bool("ui", "swipe_up_home", false));
 
-	lv_obj_t *books_label = find_label(appearance_screen, tr("appearance_home_books"));
-	assert(books_label);
-	lv_obj_t *books_toggle = child_of_type(lv_obj_get_parent(books_label), &lv_switch_class);
-	assert(!lv_obj_has_state(books_toggle, LV_STATE_CHECKED));
-	lv_obj_set_state(books_toggle, LV_STATE_CHECKED, true);
-	lv_obj_send_event(books_toggle, LV_EVENT_VALUE_CHANGED, NULL);
-	assert(main_menu_books());
-	assert(find_label(lv_obj_get_child(grid, 3), tr("books")));
-	assert(config_get_bool("ui", "home_books", false));
-	lv_obj_set_state(books_toggle, LV_STATE_CHECKED, false);
-	lv_obj_send_event(books_toggle, LV_EVENT_VALUE_CHANGED, NULL);
+	// V1 Final moved the books shortcut into More and put DAC on Home.
+	assert(find_label(lv_obj_get_child(grid, 3), tr("dac")));
 	assert(!main_menu_books());
-	assert(find_label(lv_obj_get_child(grid, 3), tr("audiobooks")));
 
 	assert(!main_menu_browse());
 	assert(find_label(lv_obj_get_child(grid, 0), tr("music")));
@@ -1153,8 +1176,8 @@ int main(int argc, char **argv) {
 	assert(strcmp(lv_label_get_text(music_label), tr("music")) == 0);
 	assert(lang_set("English"));
 	assert(strcmp(lv_label_get_text(music_label), tr("music")) == 0);
-	lv_obj_t *destinations[] = {music_screen, streaming_screen, wireless_screen,
-		audiobooks_screen, morepage_screen, settings_screen};
+	lv_obj_t *destinations[] = {music_screen, streaming_screen, audiobooks_screen,
+		dachub_screen, morepage_screen, settings_screen};
 	for (int i = 0; i < 6; i++) {
 		lv_obj_send_event(lv_obj_get_child(grid, i), LV_EVENT_CLICKED, NULL);
 		assert(lv_screen_active() == destinations[i]);

@@ -1,4 +1,8 @@
 #include "player.h"
+#include "src/gui/shell/home_style.h"
+#include "src/gui/shell/quickpanel.h"
+#include "src/gui/settings/screensaver.h"
+#include "src/system/audio/visualizer.h"
 
 #include <pthread.h>
 #include <stdint.h>
@@ -6549,6 +6553,60 @@ static void xfade_handoff_hook_cb(void) { gui_post(xfade_handoff_async, NULL); }
 // Reads the current device state and reconciles the UI against it. This is the
 // single point that keeps the play/pause button and the progress bar from
 // going stale once a track finishes on its own.
+// The player and saver are mutually exclusive on the GUI thread. Hand
+// the display consumer back to the saver without disabling its capture.
+// These three bars are bass/mid/treble energy, not separate L/R channels.
+static lv_obj_t *meter_bars[3];
+static bool meter_active;
+static int meter_height[3];
+static uint32_t meter_tick;
+
+static void meter_stop(void) {
+	if (!meter_active) return;
+	meter_active = false;
+	for (int i = 0; i < 3; i++) lv_obj_set_hidden(meter_bars[i], true);
+	if (!screensaver_is_visible()) visualizer_enable(VISUALIZER_SCREENSAVER, false);
+}
+
+static void meter_update(void) {
+	if (!layout_studio_now || !progress_running || !sheet_open || !power_screen_is_on() ||
+			lyrics_on_screen() || screensaver_is_visible() || quickpanel_is_open()) {
+		meter_stop();
+		return;
+	}
+	if (lv_tick_elaps(meter_tick) < 110) return;
+	meter_tick = lv_tick_get();
+	if (!meter_active) {
+		if (home_style() != 3) return;
+		for (int i = 0; i < 3; i++) {
+			if (!meter_bars[i]) {
+				meter_bars[i] = lv_obj_create(studio_box);
+				lv_obj_remove_style_all(meter_bars[i]);
+				lv_obj_set_clickable(meter_bars[i], false);
+				lv_obj_set_scrollable(meter_bars[i], false);
+				lv_obj_set_style_bg_opa(meter_bars[i], LV_OPA_COVER, 0);
+				lv_obj_set_style_radius(meter_bars[i], 2, 0);
+				lv_obj_set_width(meter_bars[i], 4);
+			}
+			lv_obj_set_style_bg_color(meter_bars[i], theme()->accent, 0);
+			lv_obj_set_hidden(meter_bars[i], false);
+			meter_height[i] = -1;
+		}
+		visualizer_enable(VISUALIZER_SCREENSAVER, true);
+		meter_active = true;
+	}
+	float levels[3];
+	visualizer_motion_levels(levels);
+	int top, size = studio_cover_geometry(&top);
+	for (int i = 0; i < 3; i++) {
+		int h = 2 + (int)(levels[i] * 44);
+		if (meter_height[i] == h) continue;
+		meter_height[i] = h;
+		lv_obj_set_height(meter_bars[i], h);
+		lv_obj_set_pos(meter_bars[i], 16 + i * 7, top + size / 2 + 23 - h);
+	}
+}
+
 static void update_progress(void) {
 	if (device_state_take_crossfade_handoff()) {
 		refresh_now_playing();
@@ -6610,6 +6668,7 @@ static void update_progress(void) {
 	progress_anchor_secs = state.progress_current_secs;
 	progress_anchor_tick = lv_tick_get();
 	progress_running = state.status == AUDIO_STATUS_PLAYING && state.progress_total_secs > 0;
+	if (!progress_running) meter_stop();
 	if (smooth_timer) {
 		if (progress_running) {
 			lv_timer_resume(smooth_timer);
@@ -7186,6 +7245,7 @@ static void progress_slider_event_cb(lv_event_t *e) {
 	if (code == LV_EVENT_PRESSED) {
 		lv_timer_pause(progress_slider_timer); // the poll must not fight the finger
 		if (smooth_timer) {
+			meter_stop();
 			lv_timer_pause(smooth_timer); // nor the smoothing, which would drag it back
 		}
 		// Album Art Max has no clocks on the page: they come up over the
@@ -7247,6 +7307,7 @@ static void progress_slider_event_cb(lv_event_t *e) {
 // last drawn rather than against what was last computed, so a tick that changes
 // nothing costs nothing.
 static void smooth_timer_cb(lv_timer_t *timer) {
+	if (layout_studio_now || meter_active) meter_update();
 	(void)timer;
 	if (!progress_running || view_length <= 0.1) {
 		return;
@@ -7715,6 +7776,7 @@ void player_sheet_close(bool animate) {
 	if (lyrics_offset_editing) popover_close();
 	bool was_open = sheet_open;
 	sheet_open = false;
+	meter_stop();
 	player_status_background_apply();
 	player_status_color_apply();
 	back_btn_player_ink_inset(0); // the chevron back in the middle of its slot

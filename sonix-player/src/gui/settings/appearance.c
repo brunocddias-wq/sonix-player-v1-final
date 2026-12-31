@@ -1,4 +1,5 @@
 #include "appearance.h"
+#include "profiles.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -33,6 +34,8 @@
 #include "src/system/device/system.h"
 
 lv_obj_t *appearance_screen;
+static lv_event_cb_t profiles_open;
+void appearance_profiles_entry(lv_event_cb_t cb) { profiles_open = cb; }
 
 static lv_obj_t *theme_buttons[THEME_KIND_CUSTOM + 1];
 static lv_obj_t *custom_tokyo_switch;
@@ -61,7 +64,6 @@ static lv_obj_t *glass_dim_note;
 static lv_obj_t *glass_artwork_card, *glass_artwork_toggle, *glass_artwork_note;
 static lv_obj_t *main_menu_icons_toggle;
 static lv_obj_t *main_menu_icons_card, *main_menu_icon_scale_value, *main_menu_icon_scale_slider;
-static lv_obj_t *main_menu_books_toggle;
 static lv_obj_t *main_menu_browse_toggle;
 static lv_obj_t *stock_gestures_toggle;
 static lv_obj_t *swipe_up_home_toggle;
@@ -161,10 +163,6 @@ static void swipe_up_home_cb(lv_event_t *e) {
 	gestures_set_swipe_up_home(lv_obj_has_state(swipe_up_home_toggle, LV_STATE_CHECKED));
 }
 
-static void main_menu_books_cb(lv_event_t *e) {
-	(void)e;
-	main_menu_set_books(lv_obj_has_state(main_menu_books_toggle, LV_STATE_CHECKED));
-}
 
 static void main_menu_browse_cb(lv_event_t *e) {
 	(void)e;
@@ -1175,6 +1173,10 @@ static void build_theme_previews(lv_obj_t *container, bool compact) {
 void appearance_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
 	lv_obj_t *container = settingsrow_page(appearance_screen, cfg, "appearance");
+	if (profiles_open) {
+		lv_obj_t *entry = settingsrow_add(container, "profiles_title", NULL, profiles_open, NULL);
+		settingsrow_add_icon(entry, &icon_ebook_theme, THEME_SEMANTIC_CYAN);
+	}
 
 	// The theme card: the option's name on top, the choices below.
 	lv_obj_t *card = lv_obj_create(container);
@@ -1602,4 +1604,18 @@ void appearance_init(gui_config_t *cfg) {
 	lv_obj_add_event_cb(appearance_screen, boot_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(appearance_screen, custom_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(appearance_screen, card_rows_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
+}
+
+void appearance_sync_profile(void) {
+	lv_obj_set_state(tint_toggle, LV_STATE_CHECKED, theme_dynamic_tint());
+	lv_obj_set_state(borders_toggle, LV_STATE_CHECKED, theme_glass_borders_hidden());
+	lv_obj_set_state(glass_artwork_toggle, LV_STATE_CHECKED, glassbg_artwork_enabled());
+	lv_obj_set_state(main_menu_icons_toggle, LV_STATE_CHECKED, main_menu_icons_only());
+	settingsrow_toggle_slider_expanded(main_menu_icons_card, main_menu_icons_only());
+	lv_slider_set_value(main_menu_icon_scale_slider, (main_menu_icon_scale() - MAIN_MENU_ICON_SCALE_MIN) /
+						MAIN_MENU_ICON_SCALE_STEP, LV_ANIM_OFF);
+	main_menu_icon_scale_show();
+	refresh_buttons();
+	refresh_text_size_pills();
+	refresh_font_pills();
 }

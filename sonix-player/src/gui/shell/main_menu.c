@@ -1,3 +1,4 @@
+#include "home_style.h"
 #include "main_menu.h"
 
 #include <stdint.h>
@@ -146,7 +147,44 @@ static lv_color_t home_tinted_ink(void) {
 // under the status bar, and the six cards share the height the header took.
 #define HOME_HEADER_HEIGHT 62
 
-static bool home_header_shown(void) { return !theme_is_oled(); }
+static bool home_header_shown(void) { return !theme_is_oled() && !home_style(); }
+
+static void arrange_home(int style) {
+	const char *order = home_order(config_get("ui", "home_order", ""));
+	unsigned hide = home_hidden();
+	int count = 6;
+	for (int i = 0; i < 5; i++) count -= (hide >> i) & 1;
+	int cols = style == 3 ? 1 : style == 4 ? 3 : 2;
+	cols = LV_MIN(cols, count);
+	int rows = (count + cols - 1) / cols;
+	int gap = style == 3 ? 3 : 6;
+	int width = lv_obj_get_content_width(menu_grid);
+	int height = lv_obj_get_content_height(menu_grid);
+	int w = (width - gap * (cols - 1)) / cols;
+	int h = (height - gap * (rows - 1)) / rows;
+	int slot = 0;
+	for (int j = 0; j < 6; j++) {
+		int id = order[j] - '0';
+		lv_obj_t *tile = lv_obj_get_child(menu_grid, id);
+		bool hidden = (hide >> id) & 1;
+		lv_obj_set_hidden(tile, hidden);
+		lv_obj_set_ignore_layout(tile, true);
+		if (hidden) continue;
+		int row = slot / cols, col = slot % cols;
+		int x = col * (w + gap), y = row * (h + gap);
+		int tw = slot == count - 1 && !col ? width : w;
+		if (style == 2 && cols == 2 && tw != width) {
+			int delta = row % 2 ? -11 : 11;
+			tw += col ? -delta : delta;
+			if (col) x += delta;
+		}
+		lv_obj_set_pos(tile, x, y);
+		lv_obj_set_size(tile, tw, h);
+		lv_obj_set_style_radius(tile, style == 1 ? 19 : style == 2 ? 25 : style == 3 ? 5 : 12, 0);
+		slot++;
+	}
+	lv_obj_update_layout(menu_grid);
+}
 
 bool main_menu_icons_only(void) { return config_get_bool("ui", "main_menu_icons_only", false); }
 int main_menu_icon_scale(void) {
@@ -215,10 +253,13 @@ static void main_menu_refresh_tiles(void) {
 					 browse ? "music_browse" : "music");
 	(void)books;
 	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
-	bool horizontal = compact && tokyo && !icons_only;
+	int style = compact ? home_style() : 0;
+	if (style) arrange_home(style);
+	bool horizontal = style ? style == 3 && !icons_only : compact && tokyo && !icons_only;
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
 		int icon_size = tokyo ? (compact ? 22 : 46) : (compact ? 46 : 0);
+		if (style) icon_size = style == 3 ? 20 : style == 4 ? 34 : 28;
 		if (icons_only) {
 			// Leave breathing room inside the tile. Size both the image's
 			// drawing and its flex layout box.
@@ -279,13 +320,16 @@ static void main_menu_refresh_tiles(void) {
 // inside the card, including after a font-size or theme change.
 static void main_menu_layout_tokyo_home(bool force) {
 	if (!menu_grid || !menu_cfg || !mini_player || !mini_player_copy ||
-			!bp_is_tempotec_v1() || !theme_uses_function_glyphs()) {
+			!bp_is_tempotec_v1() || (!theme_uses_function_glyphs() && !home_style())) {
 		return;
 	}
 
 	int line_height = lv_font_get_line_height(&font_ui_14);
 	int footer_height = LV_MAX(42, line_height * 2 + 8);
-	int footer_y = (int)menu_cfg->screen_height - (int)menu_cfg->padding - footer_height;
+	int style = home_style();
+	bool above = style == 1 || style == 4;
+	if (above) footer_height = LV_MAX(footer_height, style == 1 ? 60 : 78);
+	int footer_y = above ? (int)menu_cfg->top_bar_height + (int)menu_cfg->padding : (int)menu_cfg->screen_height - (int)menu_cfg->padding - footer_height;
 	bool needs_reflow = force || (int)lv_obj_get_height(mini_player) != footer_height ||
 			(int)lv_obj_get_y(mini_player) != footer_y;
 	if (!needs_reflow) {
@@ -307,6 +351,10 @@ static void main_menu_layout_tokyo_home(bool force) {
 
 	int bottom = (int)menu_cfg->padding + footer_height + 1;
 	int top = (int)menu_cfg->top_bar_height + (home_header_shown() ? HOME_HEADER_HEIGHT : 0);
+	if (above) {
+		top = footer_y + footer_height;
+		bottom = 0;
+	}
 	gridpage_set_layout(menu_grid, menu_cfg, top, bottom, menu_cfg->padding, 6, 2, 3);
 	main_menu_refresh_tiles();
 }
@@ -449,7 +497,16 @@ static void main_menu_refresh_theme(void) {
 
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
-	bool prototype_layout = compact && tokyo;
+	bool prototype_layout = compact && (tokyo || home_style());
+	if (!home_style()) {
+		for (int i = 0; i < 6; i++) {
+			lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
+			if (!lv_obj_is_ignore_layout(tile)) continue;
+			lv_obj_set_ignore_layout(tile, false);
+			lv_obj_set_hidden(tile, false);
+			lv_obj_set_style_radius(tile, bp_tile_radius(), 0);
+		}
+	}
 
 	if (prototype_layout) {
 		lv_obj_set_hidden(home_header, !home_header_shown());
@@ -646,6 +703,7 @@ void main_menu_init(gui_config_t *cfg) {
 	lv_obj_set_style_pad_all(copy, 0, 0);
 	lv_obj_set_style_pad_gap(copy, 0, 0);
 	lv_obj_set_scrollable(copy, false);
+	lv_obj_set_clickable(copy, false);
 	lv_obj_set_flex_flow(copy, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(copy, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_flex_grow(copy, 0);

@@ -6,6 +6,7 @@
 #include "lvgl/lvgl.h"
 
 extern lv_obj_t *settings_screen;
+lv_obj_t *settings_display_screen(void);
 
 void settings_init(gui_config_t *cfg);
 

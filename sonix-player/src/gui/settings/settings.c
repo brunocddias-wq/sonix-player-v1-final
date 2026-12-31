@@ -62,6 +62,7 @@ static void headset_toggled_cb(lv_event_t *e) {
 // ---------------------------------------------------------------------------
 
 static lv_obj_t *screensettings_screen;
+lv_obj_t *settings_display_screen(void) { return screensettings_screen; }
 static lv_obj_t *othersettings_screen;
 static lv_obj_t *brightness_slider;
 static lv_obj_t *brightness_value;
@@ -405,6 +406,7 @@ static void volume_voltage_jack_cb(lv_event_t *e) {
 // after the GUI is built -- so the slider syncs itself every time the page
 // comes up.
 static void screensettings_loaded_cb(lv_event_t *e) {
+	screensaver_refresh();
 	(void)e;
 	long max = power_get_max_brightness();
 	if (max <= 0) {

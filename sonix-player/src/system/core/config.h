@@ -36,6 +36,9 @@ void config_set_bool(const char *section, const char *key, bool value);
 // Writes the file if anything changed since the last save. Returns false when
 // the file could not be written (read-only filesystem, no space).
 bool config_save(void);
+// Coalesce synchronous UI setters into a single atomic INI replacement.
+void config_batch_begin(void);
+bool config_batch_end(void);
 
 // Where the settings are being kept, or NULL if config_init() was never called.
 const char *config_path(void);

@@ -17,6 +17,7 @@
 #include "src/gui/wireless/airplay.h"
 #include "src/gui/bluetooth/airpodspage.h"
 #include "src/gui/settings/appearance.h"
+#include "src/gui/settings/profiles.h"
 #include "src/gui/settings/iconsetpage.h"
 #include "src/gui/settings/themefilepage.h"
 #include "src/gui/bluetooth/btaudio.h"
@@ -883,6 +884,7 @@ void gui_init(gui_config_t *cfg) {
 	processespage_init(cfg); // the processes page the devoptions entry opens
 	// after devoptions: the system entry opens the page that can unlock it
 	systempage_init(cfg);
+	profiles_init(cfg);
 	appearance_init(cfg);
 	bootpicpage_init(cfg); // after appearance: its Custom pill opens this page
 	glassbgpage_init(cfg); // after appearance: its glass Background row opens this page

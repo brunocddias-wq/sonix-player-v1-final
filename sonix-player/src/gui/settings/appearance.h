@@ -15,5 +15,6 @@
 extern lv_obj_t *appearance_screen;
 
 void appearance_init(gui_config_t *cfg);
+void appearance_sync_profile(void);
 
 #endif /* APPEARANCE_H */

@@ -300,4 +300,11 @@ bool config_store_save(config_store_t *store) {
 	return true;
 }
 
-bool config_save(void) { return config_store_save(&g_main); }
+static _Thread_local unsigned batch_depth;
+void config_batch_begin(void) { batch_depth++; }
+bool config_batch_end(void) {
+	if (!batch_depth) return false;
+	batch_depth--;
+	return config_save();
+}
+bool config_save(void) { return batch_depth || config_store_save(&g_main); }
