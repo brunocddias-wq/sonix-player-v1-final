@@ -726,6 +726,35 @@ int main(int argc, char **argv) {
 	lv_obj_t *grid = lv_obj_get_child(main_menu_screen, 0);
 	check_grid(grid, saved_icons_only);
 	if (bp_is_tempotec_v1()) {
+		assert(main_menu_large());
+		for (int style = 0; style <= 6; style++) {
+			config_set_int("ui", "home_style", style);
+			theme_repaint();
+			lv_obj_update_layout(grid);
+			bool list = style == 3 || style >= 5;
+			for (int i = 0; i < 6; i++) {
+				lv_obj_t *tile = lv_obj_get_child(grid, i);
+				assert(lv_obj_get_height(tile) >= 42);
+				assert(lv_obj_get_width(tile) >= (list ? 220 : 70));
+				if (!saved_icons_only) {
+					lv_obj_t *caption = child_of_type(tile, &lv_label_class);
+					assert(lv_obj_get_style_text_font(caption, 0) == (list ? &font_ui_20 : &font_ui_16));
+				}
+			}
+			if (list) {
+				assert(lv_obj_get_scroll_bottom(grid) > 0);
+				lv_obj_scroll_to_view(lv_obj_get_child(grid, 5), LV_ANIM_OFF);
+				lv_obj_update_layout(grid);
+				assert(lv_obj_get_scroll_y(grid) > 0);
+			}
+			theme_kind_t palette = theme_get_kind();
+			main_menu_set_large(false);
+			assert(config_init(config) && !main_menu_large());
+			assert(theme_get_kind() == palette && !lv_obj_is_scrollable(grid));
+			assert(lv_obj_get_scroll_y(grid) == 0);
+			main_menu_set_large(true);
+			assert(config_init(config) && main_menu_large());
+		}
 		for (int style=1; style<=6; style++) {
 			config_set_int("ui", "home_style", style);
 			config_set("ui", "home_order", "543210");

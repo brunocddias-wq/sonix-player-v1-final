@@ -147,6 +147,9 @@ static lv_color_t home_tinted_ink(void) {
 // under the status bar, and the six cards share the height the header took.
 #define HOME_HEADER_HEIGHT 62
 
+// Independent accessibility preference, intentionally outside the profile slots.
+bool main_menu_large(void) { return bp_is_tempotec_v1() && config_get_bool("ui", "large_menu", true); }
+
 static bool home_header_shown(void) { return !theme_is_oled() && !home_style(); }
 
 static void arrange_home(int style) {
@@ -154,14 +157,26 @@ static void arrange_home(int style) {
 	unsigned hide = home_hidden();
 	int count = 6;
 	for (int i = 0; i < 5; i++) count -= (hide >> i) & 1;
-	int cols = (style == 3 || style >= 5) ? 1 : style == 4 ? 3 : 2;
+	bool large = main_menu_large();
+	int cols = (style == 3 || style >= 5) ? 1 : style == 4 && (!large || main_menu_icons_only()) ? 3 : 2;
 	cols = LV_MIN(cols, count);
 	int rows = (count + cols - 1) / cols;
 	int gap = style == 5 ? 1 : style == 3 ? 3 : 6;
+	if (large && cols == 1) gap = LV_MIN(gap, 2);
 	int width = lv_obj_get_content_width(menu_grid);
 	int height = lv_obj_get_content_height(menu_grid);
 	int w = (width - gap * (cols - 1)) / cols;
 	int h = (height - gap * (rows - 1)) / rows;
+	// A list may extend past the live strip. Keep full-height hit targets,
+	// let LVGL scroll them and preserve the existing object/focus order.
+	if (large && (style == 3 || style >= 5)) {
+		int visible = LV_MIN(rows, 5);
+		h = LV_MAX((height - gap * (visible - 1)) / visible, LV_MAX(42, lv_font_get_line_height(&font_ui_20) + 12));
+		if (rows * h + gap * (rows - 1) > height) {
+			lv_obj_set_scroll_dir(menu_grid, LV_DIR_VER);
+			lv_obj_set_scrollable(menu_grid, true);
+		}
+	}
 	int slot = 0;
 	for (int j = 0; j < 6; j++) {
 		int id = order[j] - '0';
@@ -249,12 +264,25 @@ static void main_menu_refresh_tiles(void) {
 	(void)books;
 	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
 	int style = compact ? home_style() : 0;
+	bool large = main_menu_large();
+	lv_obj_set_scrollable(menu_grid, false);
 	if (style) arrange_home(style);
-	bool horizontal = style ? (style == 3 || style >= 5) && !icons_only : compact && tokyo && !icons_only;
+	if (!lv_obj_is_scrollable(menu_grid)) lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
+	bool horizontal = style ? (style == 3 || style >= 5) && !icons_only : !large && compact && tokyo && !icons_only;
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
 		int icon_size = tokyo ? (compact ? 22 : 46) : (compact ? 46 : 0);
 		if (style) icon_size = style >= 5 ? 22 : style == 3 ? 20 : style == 4 ? 34 : 28;
+		if (compact) {
+			lv_obj_t *caption = lv_obj_get_child(tile, -1);
+			const lv_font_t *face = large ? (horizontal ? &font_ui_20 : &font_ui_16) : bp_tile_label_font();
+			lv_obj_set_style_text_font(caption, face, 0);
+			lv_obj_set_height(caption, lv_font_get_line_height(face));
+			if (large) {
+				int space = lv_obj_get_height(tile) - lv_font_get_line_height(face) - 9;
+				icon_size = horizontal ? 32 : LV_CLAMP(18, space, 46);
+			}
+		}
 		if (icons_only) {
 			// Leave breathing room inside the tile. Size both the image's
 			// drawing and its flex layout box.
@@ -275,12 +303,13 @@ static void main_menu_refresh_tiles(void) {
 		if (i == 3 && books) source = tokyo ? &icon_files_book : &icon_menu_books;
 		// Slot 3's pre-rendered art is the Audiobooks drawing; the DAC that
 		// holds the slot now draws its own source, scaled like Browse's.
-		if (icons_only && !(i == 0 && browse) && i != 3) {
+		bool native_label = large && tokyo && !config_get("ui", "icon_set", "")[0];
+		if ((icons_only || native_label) && !(i == 0 && browse) && i != 3) {
 			// Use art pre-rasterized at the final pixel size, not stretched
 			// toolbar glyphs or colored art filtered for a second time.
 			// Matching source/layout sizes also avoids LVGL's fractional image
 			// transform and its extra edge interpolation. Other menus and the
-			// labeled layout continue to use their original sources and sizes.
+			// compact layout continue to use their original sources and sizes.
 			// Slot 2 shows Audiobooks now, whose pre-rendered art is slot 3's.
 			const lv_image_dsc_t *native = main_menu_icon_native(i == 2 ? 3 : i, tokyo, icon_size);
 			if (native) {
@@ -331,7 +360,7 @@ static void main_menu_layout_tokyo_home(bool force) {
 	int footer_height = LV_MAX(42, line_height * 2 + 8);
 	int style = home_style();
 	bool above = style == 1 || style == 4 || style == 6;
-	if (above) footer_height = LV_MAX(footer_height, style == 6 ? 49 : style == 1 ? 60 : 78);
+	if (above && !main_menu_large()) footer_height = LV_MAX(footer_height, style == 6 ? 49 : style == 1 ? 60 : 78);
 	int footer_y = above ? (int)menu_cfg->top_bar_height + (int)menu_cfg->padding : (int)menu_cfg->screen_height - (int)menu_cfg->padding - footer_height;
 	bool needs_reflow = force || (int)lv_obj_get_height(mini_player) != footer_height ||
 			(int)lv_obj_get_y(mini_player) != footer_y;
@@ -353,7 +382,7 @@ static void main_menu_layout_tokyo_home(bool force) {
 	lv_obj_set_height(mini_player_subtitle, line_height);
 
 	int bottom = (int)menu_cfg->padding + footer_height + 1;
-	int top = (int)menu_cfg->top_bar_height + (home_header_shown() ? HOME_HEADER_HEIGHT : 0);
+	int top = (int)menu_cfg->top_bar_height + (home_header_shown() ? (main_menu_large() ? 40 : HOME_HEADER_HEIGHT) : 0);
 	if (above) {
 		top = footer_y + footer_height;
 		bottom = 0;
@@ -501,6 +530,11 @@ static void main_menu_refresh_theme(void) {
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
 	bool prototype_layout = compact && (tokyo || home_style());
+	static int previous_style;
+	if (previous_style != home_style()) {
+		lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
+		previous_style = home_style();
+	}
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
 		if (!lv_obj_is_ignore_layout(tile)) continue;
@@ -520,7 +554,7 @@ static void main_menu_refresh_theme(void) {
 
 	if (prototype_layout) {
 		lv_obj_set_hidden(home_header, !home_header_shown());
-		lv_obj_set_hidden(home_note, !home_header_shown());
+		lv_obj_set_hidden(home_note, main_menu_large() || !home_header_shown());
 		// "Your music, ready when you are." follows the accent under Liquid
 		// Glass + Dynamic tint, like the live artist line; dim otherwise.
 		lv_obj_set_style_text_color(home_note, home_tinted_ink(), 0);
@@ -560,6 +594,13 @@ static void main_menu_refresh_theme(void) {
 	}
 
 	main_menu_refresh_now_playing();
+}
+
+void main_menu_set_large(bool enabled) {
+	if (main_menu_large() == enabled) return;
+	config_set_bool("ui", "large_menu", enabled);
+	config_save();
+	main_menu_refresh_theme();
 }
 
 void main_menu_set_icons_only(bool enabled) {

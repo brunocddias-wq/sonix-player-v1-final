@@ -305,7 +305,19 @@ static void font_pills_reload_cb(lv_event_t *e) {
 // Paints the active theme choice. Dark and Light keep their original filled
 // accent treatment; the blue-, amber- and true-black palettes use the quieter
 // outlined selected pill that suits their compact V1 appearance card.
+static lv_obj_t *menu_sizes[2];
+static void refresh_menu_size(void) {
+	bool large = main_menu_large();
+	for (int i = 0; i < 2; i++) settingsrow_pill_active(menu_sizes[i], large == (i == 0));
+}
+
+static void menu_size_cb(lv_event_t *e) {
+	main_menu_set_large((intptr_t)lv_event_get_user_data(e) == 0);
+	refresh_menu_size();
+}
+
 static void refresh_buttons(void) {
+	refresh_menu_size();
 	theme_kind_t active_kind = theme_get_kind();
 	for (int i = 0; i <= THEME_KIND_CUSTOM; i++) {
 		lv_obj_t *button = theme_buttons[i];
@@ -1215,6 +1227,18 @@ void appearance_init(gui_config_t *cfg) {
 	theme_buttons[THEME_KIND_LIQUID_GLASS] =
 		make_theme_choice(row, "appearance_liquid_glass", THEME_KIND_LIQUID_GLASS, compact);
 	theme_buttons[THEME_KIND_CUSTOM] = make_theme_choice(row, "appearance_custom", THEME_KIND_CUSTOM, compact);
+
+	if (compact) {
+		lv_obj_t *sizes;
+		settingsrow_pills(container, "home_menu_size", &sizes);
+		menu_sizes[0] = settingsrow_pill(sizes, "home_menu_large", 0, menu_size_cb);
+		menu_sizes[1] = settingsrow_pill(sizes, "home_menu_compact", 1, menu_size_cb);
+		for (int i = 0; i < 2; i++) {
+			lv_obj_set_style_text_font(lv_obj_get_child(menu_sizes[i], 0), &font_ui_16, 0);
+			lv_obj_set_height(menu_sizes[i], 42);
+		}
+		refresh_menu_size();
+	}
 
 	// Which Themes/*.ini file Custom wears, the way Boot picture names its
 	// picture: a row into a page that lists the card's files. A pill per
