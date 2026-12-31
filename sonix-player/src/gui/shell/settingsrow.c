@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "settingsrow.h"
 
 // LVGL 9.2 made lv_event_t opaque and moved its fields here. This file swaps
@@ -424,6 +425,7 @@ static void settingsrow_register_refresh(void) {
 
 // A row's real width is known only after the column layout has placed it, not
 // while it is being built.
+static int row_profile;
 static void fit_row(lv_obj_t *row) {
 	if (!row || lv_obj_get_child_count(row) == 0) {
 		return;
@@ -458,7 +460,7 @@ static void fit_row(lv_obj_t *row) {
 	avail -= leading_width;
 
 	lv_obj_t *caption = settingsrow_caption(row);
-	bool captioned = caption && compact_rows() && theme_uses_function_glyphs();
+	bool captioned = caption && compact_rows() && theme_uses_function_glyphs() && row_profile != 4;
 	if (caption) {
 		lv_obj_set_hidden(caption, !captioned);
 	}
@@ -469,7 +471,8 @@ static void fit_row(lv_obj_t *row) {
 		// such as "Remote · controls" then lines up with the icon and chevron
 		// instead of sitting high above them.
 		int32_t text_width = LV_MAX(1, avail);
-		int32_t name_h = lv_font_get_line_height(&font_ui_18);
+		const lv_font_t *heading = row_profile == 3 || row_profile == 6 ? &font_ui_20_bold : &font_ui_18;
+		int32_t name_h = lv_font_get_line_height(heading);
 		int32_t caption_h = caption_wrapped_height(caption, text_width);
 		int32_t stack_h = name_h + 7 + caption_h;
 
@@ -486,7 +489,7 @@ static void fit_row(lv_obj_t *row) {
 		int32_t content_h = lv_obj_get_content_height(row);
 		int32_t top = LV_MAX(4, (content_h - stack_h) / 2);
 
-		lv_obj_set_style_text_font(label, &font_ui_18, 0);
+		lv_obj_set_style_text_font(label, heading, 0);
 		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
 		lv_obj_set_style_text_line_space(label, 0, 0);
 		lv_obj_set_width(label, text_width);
@@ -705,12 +708,14 @@ static void settingsrow_update_edges(lv_obj_t *row, bool flat) {
 }
 
 static void settingsrow_refresh_theme(void) {
+	row_profile = compact_rows() ? profile_style() : 0;
 	for (int i = 0; i < built_slider_count; i++) {
 		theme_apply_slider_knob(built_sliders[i]);
 	}
 
 	bool function_glyphs = theme_uses_function_glyphs();
 	for (int i = 0; i < built_card_count; i++) {
+		if (compact_rows()) lv_obj_set_style_radius(built_cards[i], profile_radius(row_profile, bp_tile_radius()), 0);
 		settingsrow_card_edges(built_cards[i], settingsrow_edges_flat(built_cards[i]));
 	}
 	for (int i = 0; i < leading_icon_count; i++) {
@@ -723,6 +728,17 @@ static void settingsrow_refresh_theme(void) {
 		// theme. Option cards set their own edge styles and should keep them.
 		if (lv_obj_check_type(row, &lv_button_class)) {
 			settingsrow_update_edges(row, settingsrow_edges_flat(row));
+			if (compact_rows()) {
+				lv_obj_set_style_radius(row, profile_radius(row_profile, bp_tile_radius()), 0);
+				if (row_profile == 3 || row_profile == 5) {
+					lv_obj_set_style_border_side(row, row_profile == 3 ? LV_BORDER_SIDE_LEFT : LV_BORDER_SIDE_BOTTOM, 0);
+					lv_obj_set_style_border_color(row, row_profile == 3 ? theme()->accent : lv_color_hex(0x404753), 0);
+					lv_obj_set_style_border_width(row, row_profile == 3 ? 2 : 1, 0);
+				} else {
+					lv_obj_remove_local_style_prop(row, LV_STYLE_BORDER_SIDE, 0);
+					lv_obj_remove_local_style_prop(row, LV_STYLE_BORDER_COLOR, 0);
+				}
+			}
 		}
 		bool accent = leading_icons[i].accent;
 		lv_obj_set_hidden(icon, !function_glyphs && !accent);

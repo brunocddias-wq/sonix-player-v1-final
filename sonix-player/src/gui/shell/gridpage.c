@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "gridpage.h"
 
 #include "lvgl/lvgl.h"
@@ -374,7 +375,8 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 	}
 
 	bool tokyo = theme_uses_function_glyphs();
-	bool horizontal = tokyo && compact_grid();
+	int style = compact_grid() ? profile_style() : 0;
+	bool horizontal = tokyo && compact_grid() && style != 1 && style != 4;
 	for (int i = 0; i < page->count; i++) {
 		const lv_image_dsc_t *icon = page->normal_icons[i];
 		theme_semantic_t tone = THEME_SEMANTIC_BLUE;
@@ -384,6 +386,8 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 			gridpage_classic_icon(page->labels[i], &icon);
 		}
 		int icon_size = tokyo ? (compact_grid() ? 22 : 42) : (compact_grid() ? COMPACT_TILE_ICON_MAX : 0);
+		if ((style == 1 || style == 4) && lv_obj_get_height(lv_obj_get_child(page->grid, i)) >= 66)
+			icon_size = style == 1 ? 30 : 26;
 		if (compact_grid() && icon == &icon_carplay) icon_size = 16;
 		// Liquid Glass turns the tinted glyph into an iOS-style app badge inside
 		// gridpage_set_tile_icon_style, so every page gets the same treatment.
@@ -392,6 +396,7 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 
 		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
 		if (tile) {
+			lv_obj_set_style_radius(tile, profile_radius(style, bp_tile_radius()), 0);
 			// Tokyo Night tiles are separated by gaps and fill, not keylines.
 			// Clear both border and focus-outline styles; a zero-opacity line
 			// still reads as a card edge on the V1's small panel. Liquid Glass

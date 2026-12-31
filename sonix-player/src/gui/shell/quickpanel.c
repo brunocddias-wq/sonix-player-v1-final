@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "quickpanel.h"
 
 #include <stdio.h>
@@ -3583,6 +3584,11 @@ static lv_obj_t *make_level_row(lv_obj_t **icon_out, lv_obj_t **slider_out) {
 static void panel_glass_frost_apply(void) {
 	if (!panel) {
 		return;
+	}
+	if (qp_compact) {
+		int r = profile_radius(profile_style(), 12);
+		if (controls_card) lv_obj_set_style_radius(controls_card, r, 0);
+		if (np_card) lv_obj_set_style_radius(np_card, r, 0);
 	}
 	if (theme_is_liquid_glass()) {
 		lv_obj_set_style_bg_opa(panel, LV_OPA_COVER, 0);

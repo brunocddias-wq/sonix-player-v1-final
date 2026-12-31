@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "music.h"
 
 #include <stdint.h>
@@ -807,7 +808,7 @@ static void music_recent_refresh(void) {
 }
 
 static void music_update_visibility(void) {
-	bool tokyo_v1 = bp_is_tempotec_v1() && theme_uses_function_glyphs();
+	bool tokyo_v1 = bp_is_tempotec_v1() && profile_list_menu();
 	bool empty_library = !library_scan_running() && library_track_count() == 0;
 	if (tokyo_v1 && tokyo_music_panel) {
 		lv_obj_set_hidden(tile_grid, true);
@@ -834,12 +835,14 @@ static void music_refresh_theme(void) {
 		// compact_search_in_corner().
 		settingsrow_title_corner_slots(music_title, music_cfg, 3);
 	}
+	int style = profile_style();
 	lv_color_t browse_fill = theme_now_playing_fill();
 	for (int i = 0; i < TOKYO_BROWSE_COUNT; i++) {
 		if (browse_tiles[i].button) {
 			lv_obj_set_style_bg_color(browse_tiles[i].button, browse_fill, 0);
 			lv_obj_set_style_bg_opa(browse_tiles[i].button, LV_OPA_COVER, 0);
 			theme_glass_pane(browse_tiles[i].button);
+			lv_obj_set_style_radius(browse_tiles[i].button, profile_radius(style, theme_is_liquid_glass() ? 16 : bp_tile_radius()), 0);
 		}
 		if (browse_tiles[i].icon) {
 			lv_obj_set_style_image_recolor(browse_tiles[i].icon, theme_semantic_color(browse_tiles[i].tone), 0);

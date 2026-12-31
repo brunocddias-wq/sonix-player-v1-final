@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "streaming.h"
 #include "src/gui/wireless/listentogether.h"
 
@@ -74,7 +75,7 @@ static void streaming_list_build(gui_config_t *cfg) {
 }
 
 static void streaming_refresh_theme(void) {
-	bool tokyo_v1 = bp_is_tempotec_v1() && theme_uses_function_glyphs();
+	bool tokyo_v1 = bp_is_tempotec_v1() && profile_list_menu();
 	if (streaming_grid) {
 		lv_obj_set_hidden(streaming_grid, tokyo_v1);
 	}

@@ -4,7 +4,7 @@ Na versão 1.9.0, abra Aparência → Personalizar. / On 1.9.0, open Appearance 
 
 ## Português
 
-Na candidata 1.9.1, abra Configurações → Aparência. A aba **Ajustes** reúne temas, cores, fontes, ícones e as demais preferências individuais. Na aba **Perfis**, toque em Orbit, Prisma, Studio, Mono, Slate ou Pearl. A miniatura mostra a organização do início. Toque em Aplicar para trocar. A instalação mantém sua aparência atual.
+Na candidata 1.9.0 Rev2, abra Configurações → Aparência. A aba **Ajustes** reúne temas, cores, fontes, ícones e as demais preferências individuais. Na aba **Perfis**, toque em Orbit, Prisma, Studio, Mono, Slate ou Pearl. A miniatura mostra a organização do início. Toque em Aplicar para trocar. A instalação mantém sua aparência atual.
 
 - Orbit e Prisma usam Liquid Glass. Para um fundo fixo, coloque um JPG ou PNG em Wallpaper na raiz do cartão, escolha a imagem e desligue o fundo da capa. Recomendamos 240 × 320, com nome curto. Evite fotos progressivas grandes no V1.
 - Studio mostra atividade em três bandas durante a reprodução. Mono privilegia a capa. Slate usa linhas em grafite e Pearl, cartões em azul petróleo.
@@ -16,7 +16,7 @@ Na candidata 1.9.1, abra Configurações → Aparência. A aba **Ajustes** reún
 
 ## English
 
-In candidate 1.9.1 open Settings → Appearance. **Fine-tune** contains themes, colours, fonts, icons and other individual settings. In **Profiles**, select Orbit, Prisma, Studio, Mono, Slate or Pearl to preview the home layout, then tap Apply. Updating retains your existing appearance.
+In candidate 1.9.0 Rev2 open Settings → Appearance. **Fine-tune** contains themes, colours, fonts, icons and other individual settings. In **Profiles**, select Orbit, Prisma, Studio, Mono, Slate or Pearl to preview the home layout, then tap Apply. Updating retains your existing appearance.
 
 - Orbit and Prisma use Liquid Glass. For a fixed background put a JPG or PNG in the card's Wallpaper folder, select it and turn off the album artwork background. Prefer a short filename and 240 × 320 pixels. Avoid large progressive photos on the V1.
 - Studio shows three bands of audio activity. Mono highlights the cover. Slate uses graphite rows and Pearl uses teal cards.

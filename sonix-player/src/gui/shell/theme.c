@@ -1,3 +1,4 @@
+#include "src/gui/shell/profile_style.h"
 #include "theme.h"
 
 #include "src/gui/shell/glassbg.h"
@@ -491,6 +492,20 @@ static lv_color_t tint_with(lv_color_t c, lv_color_t accent, float strength) {
 static void rebuild_active(void) {
 	theme_palette_t *base = selected_palette();
 
+	// Keep the built-in palettes immutable. An individual theme switch always
+	// takes precedence over the material supplied by a matching preset.
+	static theme_palette_t material;
+	int style = profile_style();
+	if (style == 5 || style == 6) {
+		material = *base;
+		material.screen_bg = lv_color_hex(style == 5 ? 0x101215 : 0x09232e);
+		material.panel = lv_color_hex(style == 5 ? 0x14171c : 0x102f3a);
+		material.surface = lv_color_hex(style == 5 ? 0x1c2026 : 0x173d49);
+		material.surface_pressed = lv_color_hex(style == 5 ? 0x384250 : 0x245767);
+		material.text_primary = lv_color_hex(style == 5 ? 0xf0f2f6 : 0xe3f4fa);
+		material.text_secondary = lv_color_hex(style == 5 ? 0xb2bcc8 : 0xb7d0df);
+		base = &material;
+	}
 	if (!dynamic_tint) {
 		active = base;
 		return;
@@ -575,6 +590,13 @@ static void apply_palette(void) {
 
 	bool oled = selected_kind == THEME_KIND_OLED;
 	lv_color_t pressed = oled ? lv_color_make(OLED_PRESSED_LEVEL, OLED_PRESSED_LEVEL, OLED_PRESSED_LEVEL) : active->surface_pressed;
+	int style = profile_style();
+	if (style) lv_style_set_radius(&theme_style_card, profile_radius(style, 0));
+	if (style == 2) {
+		lv_style_set_bg_color(&theme_style_card, lv_color_hex(0x123b48));
+		lv_style_set_bg_opa(&theme_style_card, LV_OPA_70);
+		lv_style_set_bg_grad_dir(&theme_style_card, LV_GRAD_DIR_NONE);
+	}
 	lv_style_set_bg_color(&theme_style_card_pressed, pressed);
 	lv_style_set_bg_opa(&theme_style_card_pressed, glass ? THEME_GLASS_CARD_PRESSED_OPA : LV_OPA_COVER);
 	if (glass) {
@@ -1545,6 +1567,10 @@ void theme_set_kind(theme_kind_t kind) {
 		return;
 	}
 	if (selected_kind == kind) {
+		// Two profiles can use the same base theme with different surfaces.
+		rebuild_active();
+		apply_palette();
+		refresh_all();
 		return;
 	}
 
