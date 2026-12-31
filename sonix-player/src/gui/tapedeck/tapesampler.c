@@ -597,6 +597,8 @@ void tapesampler_build(lv_obj_t *parent, lv_obj_t **out_pads, lv_obj_t **out_kit
 	lv_label_set_long_mode(mix_note, LV_LABEL_LONG_CLIP);
 	for (int i = 0; i < TAPE_PAD_COUNT; i += 4) {
 		lv_obj_t *row = stack(surface, LV_FLEX_FLOW_ROW, bp_pick(39, 60), 4, false);
+		// Keep the horizontal rim inset. The 39px V1 pad needs the full row height.
+		if (bp_is_tempotec_v1()) lv_obj_set_style_pad_ver(row, 0, 0);
 		for (int p = i; p < i + 4; p++) {
 			lv_obj_t *pad = row_key(row, "", NULL, 0);
 			pad_buttons[p] = pad;

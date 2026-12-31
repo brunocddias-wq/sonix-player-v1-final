@@ -1185,7 +1185,8 @@ static void check_more_page(gui_config_t *cfg, const char *tag) {
 	assert(has_entry(shown, tr("notes")));
 	// The DAC moved to Home. Check the actual More tile and its target.
 	lv_obj_t *car = entry_with_label(shown, tr("carplay"));
-	assert(car && entry_icon_source(car) == &icon_carplay);
+	assert(car && entry_icon_source(car) == (tiles ? &icon_carplay : &icon_carplay_row));
+	assert(entry_icon_source(car)->header.w == (tiles ? 16 : 18));
 	lv_obj_send_event(car, LV_EVENT_CLICKED, NULL);
 	assert(lv_screen_active() == carplay_screen);
 	lv_obj_t *toggle = find_class(carplay_screen, &lv_switch_class);
