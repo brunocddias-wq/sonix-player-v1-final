@@ -1182,64 +1182,77 @@ static void build_theme_previews(lv_obj_t *container, bool compact) {
 	appearance_preview_refresh();
 }
 
+void appearance_section(lv_obj_t *parent, const char *key) {
+	lv_obj_t *heading = lv_label_create(parent);
+	lv_obj_add_style(heading, &theme_style_text, 0);
+	lv_obj_set_style_text_font(heading, &font_ui_16, 0);
+	lv_obj_set_style_pad_top(heading, 5, 0);
+	lv_label_set_text(heading, tr(key));
+}
+
 void appearance_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
-	lv_obj_t *container = settingsrow_page(appearance_screen, cfg, "appearance");
+	// When profiles own the entry point, keep the editors on their own
+	// screen so both the back key and the swipe use normal page history.
+	lv_obj_t *page = profiles_attach ? lv_obj_create(NULL) : appearance_screen;
+	lv_obj_t *container = settingsrow_page(page, cfg, profiles_attach ? "looks_tools" : "appearance");
+	if (!profiles_attach) {
+		// The theme card: the option's name on top, the choices below.
+		lv_obj_t *card = lv_obj_create(container);
+		lv_obj_set_width(card, lv_pct(100));
+		lv_obj_set_height(card, LV_SIZE_CONTENT);
+		lv_obj_add_style(card, &theme_style_card, 0);
+		lv_obj_set_style_radius(card, compact ? 10 : 12, 0);
+		lv_obj_set_style_border_width(card, 0, 0);
+		lv_obj_set_style_shadow_width(card, 0, 0);
+		lv_obj_set_style_pad_all(card, compact ? 8 : 20, 0);
+		lv_obj_set_style_pad_gap(card, compact ? 8 : 18, 0);
+		lv_obj_set_scrollable(card, false);
+		lv_obj_set_event_bubble(card, true);
+		lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+		lv_obj_set_flex_align(card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
-	// The theme card: the option's name on top, the choices below.
-	lv_obj_t *card = lv_obj_create(container);
-	lv_obj_set_width(card, lv_pct(100));
-	lv_obj_set_height(card, LV_SIZE_CONTENT);
-	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, compact ? 10 : 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
-	lv_obj_set_style_shadow_width(card, 0, 0);
-	lv_obj_set_style_pad_all(card, compact ? 8 : 20, 0);
-	lv_obj_set_style_pad_gap(card, compact ? 8 : 18, 0);
-	lv_obj_set_scrollable(card, false);
-	lv_obj_set_event_bubble(card, true);
-	lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
-	lv_obj_set_flex_align(card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+		lv_obj_t *name = lv_label_create(card);
+		lv_label_set_text(name, tr("appearance_theme"));
+		lv_obj_add_style(name, &theme_style_text, 0);
+		lv_obj_set_style_text_font(name, compact ? &font_ui_18 : &font_ui_24, 0);
 
-	lv_obj_t *name = lv_label_create(card);
-	lv_label_set_text(name, tr("appearance_theme"));
-	lv_obj_add_style(name, &theme_style_text, 0);
-	lv_obj_set_style_text_font(name, compact ? &font_ui_18 : &font_ui_24, 0);
+		lv_obj_t *row = lv_obj_create(card);
+		lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
+		lv_obj_set_style_bg_opa(row, 0, 0);
+		lv_obj_set_style_border_width(row, 0, 0);
+		lv_obj_set_style_pad_all(row, 0, 0);
+		lv_obj_set_style_pad_gap(row, compact ? 4 : 14, 0);
+		lv_obj_set_scrollable(row, false);
+		lv_obj_set_event_bubble(row, true);
+		lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW_WRAP);
+		lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
 
-	lv_obj_t *row = lv_obj_create(card);
-	lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
-	lv_obj_set_style_bg_opa(row, 0, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
-	lv_obj_set_style_pad_all(row, 0, 0);
-	lv_obj_set_style_pad_gap(row, compact ? 4 : 14, 0);
-	lv_obj_set_scrollable(row, false);
-	lv_obj_set_event_bubble(row, true);
-	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW_WRAP);
-	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+		theme_buttons[THEME_KIND_DARK] = make_theme_choice(row, "appearance_dark", THEME_KIND_DARK, compact);
+		theme_buttons[THEME_KIND_LIGHT] = make_theme_choice(row, "appearance_light", THEME_KIND_LIGHT, compact);
+		theme_buttons[THEME_KIND_TOKYO_NIGHT] =
+			make_theme_choice(row, "appearance_tokyo_night", THEME_KIND_TOKYO_NIGHT, compact);
+		theme_buttons[THEME_KIND_AMBER_ON_BLACK] = make_theme_choice(row,
+			compact ? "appearance_amber_short" : "appearance_amber_on_black", THEME_KIND_AMBER_ON_BLACK, compact);
+		theme_buttons[THEME_KIND_OLED] = make_theme_choice(row, "appearance_oled", THEME_KIND_OLED, compact);
+		theme_buttons[THEME_KIND_LIQUID_GLASS] =
+			make_theme_choice(row, "appearance_liquid_glass", THEME_KIND_LIQUID_GLASS, compact);
+		theme_buttons[THEME_KIND_CUSTOM] = make_theme_choice(row, "appearance_custom", THEME_KIND_CUSTOM, compact);
 
-	theme_buttons[THEME_KIND_DARK] = make_theme_choice(row, "appearance_dark", THEME_KIND_DARK, compact);
-	theme_buttons[THEME_KIND_LIGHT] = make_theme_choice(row, "appearance_light", THEME_KIND_LIGHT, compact);
-	theme_buttons[THEME_KIND_TOKYO_NIGHT] =
-		make_theme_choice(row, "appearance_tokyo_night", THEME_KIND_TOKYO_NIGHT, compact);
-	theme_buttons[THEME_KIND_AMBER_ON_BLACK] = make_theme_choice(row,
-		compact ? "appearance_amber_short" : "appearance_amber_on_black", THEME_KIND_AMBER_ON_BLACK, compact);
-	theme_buttons[THEME_KIND_OLED] = make_theme_choice(row, "appearance_oled", THEME_KIND_OLED, compact);
-	theme_buttons[THEME_KIND_LIQUID_GLASS] =
-		make_theme_choice(row, "appearance_liquid_glass", THEME_KIND_LIQUID_GLASS, compact);
-	theme_buttons[THEME_KIND_CUSTOM] = make_theme_choice(row, "appearance_custom", THEME_KIND_CUSTOM, compact);
-
-	if (compact) {
-		lv_obj_t *sizes;
-		settingsrow_pills(container, "home_menu_size", &sizes);
-		menu_sizes[0] = settingsrow_pill(sizes, "home_menu_large", 0, menu_size_cb);
-		menu_sizes[1] = settingsrow_pill(sizes, "home_menu_compact", 1, menu_size_cb);
-		for (int i = 0; i < 2; i++) {
-			lv_obj_set_style_text_font(lv_obj_get_child(menu_sizes[i], 0), &font_ui_16, 0);
-			lv_obj_set_height(menu_sizes[i], 42);
+		if (compact) {
+			lv_obj_t *sizes;
+			settingsrow_pills(container, "home_menu_size", &sizes);
+			menu_sizes[0] = settingsrow_pill(sizes, "home_menu_large", 0, menu_size_cb);
+			menu_sizes[1] = settingsrow_pill(sizes, "home_menu_compact", 1, menu_size_cb);
+			for (int i = 0; i < 2; i++) {
+				lv_obj_set_style_text_font(lv_obj_get_child(menu_sizes[i], 0), &font_ui_16, 0);
+				lv_obj_set_height(menu_sizes[i], 42);
+			}
+			refresh_menu_size();
 		}
-		refresh_menu_size();
-	}
 
+	}
+	if (profiles_attach) appearance_section(container, "looks_colors");
 	// Which Themes/*.ini file Custom wears, the way Boot picture names its
 	// picture: a row into a page that lists the card's files. A pill per
 	// file crowded the theme row the moment there was more than one, and a
@@ -1257,7 +1270,8 @@ void appearance_init(gui_config_t *cfg) {
 	// with the note it applies to and only changes what Custom dresses with,
 	// never which palette is selected.
 	custom_tokyo_switch = NULL;
-	settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
+	lv_obj_t *custom_layout = settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
+	if (compact) lv_obj_set_height(custom_layout, 76);
 	if (theme_custom_tokyo_layout()) {
 		lv_obj_add_state(custom_tokyo_switch, LV_STATE_CHECKED);
 	}
@@ -1417,6 +1431,7 @@ void appearance_init(gui_config_t *cfg) {
 	// centre from the status bar, Cover Flow up from the main menu -- is what this
 	// fork has always done, so it stays the default and nobody's gestures move
 	// because of an update. The stock arrangement is the TempoTec firmware's.
+	if (profiles_attach) appearance_section(container, "looks_nav");
 	settingsrow_toggle(container, "appearance_stock_gestures", &stock_gestures_toggle, stock_gestures_cb);
 	if (gestures_stock()) {
 		lv_obj_add_state(stock_gestures_toggle, LV_STATE_CHECKED);
@@ -1548,6 +1563,7 @@ void appearance_init(gui_config_t *cfg) {
 	// How big the text on every page is: secondary lines, notes, clocks and
 	// counters. See fonts.c for which sizes change and by how much.
 	lv_obj_t *text_size_pills;
+	if (profiles_attach) appearance_section(container, "looks_text");
 	settingsrow_pills(container, "appearance_text_size", &text_size_pills);
 	text_size_pill[FONTS_TEXT_SMALL] =
 		settingsrow_pill(text_size_pills, "appearance_text_small", FONTS_TEXT_SMALL, text_size_cb);
@@ -1621,10 +1637,10 @@ void appearance_init(gui_config_t *cfg) {
 	// two card-content rows re-read their names the same way, because the
 	// pages they open change them.
 	if (profiles_attach) profiles_attach(container);
-	lv_obj_add_event_cb(appearance_screen, font_pills_reload_cb, LV_EVENT_SCREEN_LOADED, NULL);
-	lv_obj_add_event_cb(appearance_screen, boot_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
-	lv_obj_add_event_cb(appearance_screen, custom_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
-	lv_obj_add_event_cb(appearance_screen, card_rows_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(page, font_pills_reload_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(page, boot_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(page, custom_card_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(page, card_rows_refresh_cb, LV_EVENT_SCREEN_LOADED, NULL);
 }
 
 void appearance_sync_profile(void) {
