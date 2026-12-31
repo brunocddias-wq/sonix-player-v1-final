@@ -1635,7 +1635,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 	const links = document.querySelectorAll("[data-site-link]");
 	if (!links.length) return;
 	const useHostedSite = () => links.forEach((link) => {
-		link.href = "https://mr-f0xx.github.io/sonix-player-tempotec-v1/";
+		link.href = "https://brunocddias-wq.github.io/sonix-player-v1-final/";
 	});
 	fetch("../index.html", { cache: "no-store" })
 		.then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))

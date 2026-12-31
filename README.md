@@ -7,8 +7,9 @@ This repository is originally a **TempoTec Variations V1** community port of the
 
 The firmware builder starts with an official V1 1.3 update package, replaces the stock music player and its interface with Sonix, then repackages the update as `v1.upt`.
 
-You can now try Sonix in the **[Tempotec V1](https://mr-f0xx.github.io/sonix-player-tempotec-v1/emulator/)** browser emulator I made (PC & Mobile compatible)
-Also created a Sonix V1's **[webpage.](https://mr-f0xx.github.io/sonix-player-tempotec-v1/)**
+Try the **[TempoTec V1 emulator and workbench](https://brunocddias-wq.github.io/sonix-player-v1-final/emulator/)** on desktop or mobile, or visit the **[Sonix Final website](https://brunocddias-wq.github.io/sonix-player-v1-final/)**. In **Firmware Builds**, choose **Boot latest** to return to the published build after testing a different version.
+
+The V1 emulator and showcase originated in [mr-f0xx’s V1 port](https://github.com/mr-f0xx/sonix-player-tempotec-v1).
 
 The web workbench also has a [Live USB tab](tools/v1-emulator/README.md#live-usb-connect-a-physical-v1) for editing PEQ presets, Tape Deck kits, and playlists on a physical V1 and downloading its debug log.
 
@@ -260,7 +261,7 @@ This fork builds on the upstream [Sonix Player](https://github.com/Jepl4r/sonix-
 - 🖼️ **2×2 album & browser cover grids** - browse albums by cover art four at a time, and optionally show folder artwork (**Browse folder covers**) or a 2×2 cover grid for folders and tracks (**Browse cover grid**) inside `Music` under **Settings → Music → Library**.
 - 📺 **DLNA casting** - cast local tracks from the V1 to TVs and speakers on the same Wi-Fi, alongside acting as a DLNA renderer. Pick a target from the cast overlay on **Wireless → DLNA** or cast in one tap from the Now Playing menu (**Cast to a DLNA renderer**); streams are served directly from microSD with HTTP byte-range seeking, renderer-matched DLNA profiles, and automatic FLAC-to-WAV fallback for TVs that refuse native FLAC.
 - 🎬 **MPEG-1 video player** - open a `.mpg`, `.mpeg`, `.mpe`, `.mpv` or `.m1v` file in **Files** and watch it on the V1 itself. The X1600 has no hardware H.264/HEVC decoder, so MPEG-1 video with MP2 audio is decoded in software and blitted straight to the framebuffer, rotated to the panel and played landscape by default. A scrub bar on the panel edge appears with the remaining time, play/pause state and dragging to seek, then hides after three seconds; tap the picture to pause, double-tap to switch between landscape and portrait, and use the side keys for **Next/Previous ±30 s** and play/pause, with the volume keys keeping their usual job. Audio is clocked from ALSA, so a slow decode drops frames instead of letting the sound drift. The emulator workbench's **Video** tab carries ffmpeg presets that turn any file into a V1-friendly `.mpg` (320×240, 24 fps, moderate bitrate).
-- 🔧 **Live USB workbench** - connect a physical V1 to a desktop or Android browser over **WebUSB** (with **ADB** on under Settings → Developer options) and work on the card directly from the [workbench](https://mr-f0xx.github.io/sonix-player-tempotec-v1/)'s **Live USB** tab: draw a **PEQ** curve with draggable bands or import/export an APO preset, lay WAVs out across the **Tape Deck**'s sixteen pads into a new `Drum Kits/` folder, edit and reorder **M3U** playlists, and download the player's debug log. Saves always use a new name, so an existing preset, kit or playlist is never replaced by accident, and nothing is uploaded to a server. See the [Live USB guide](tools/v1-emulator/README.md#live-usb-connect-a-physical-v1).
+- 🔧 **Live USB workbench** - connect a physical V1 to a desktop or Android browser over **WebUSB** (with **ADB** on under Settings → Developer options) and work on the card directly from the [workbench](https://brunocddias-wq.github.io/sonix-player-v1-final/emulator/)'s **Live USB** tab: draw a **PEQ** curve with draggable bands or import/export an APO preset, lay WAVs out across the **Tape Deck**'s sixteen pads into a new `Drum Kits/` folder, edit and reorder **M3U** playlists, and download the player's debug log. Saves always use a new name, so an existing preset, kit or playlist is never replaced by accident, and nothing is uploaded to a server. See the [Live USB guide](tools/v1-emulator/README.md#live-usb-connect-a-physical-v1).
 - 🎧 **Listen Together** - open **Streaming → Listen Together** on two V1s on the same Wi-Fi. Tap **Start Hosting** on the one playing music and **Join Stream** on the other to listen in sync.
 - 📼 **Tape Deck** - the optional [More → Tape Deck](docs/tape-deck.md) sampler has 16 pads for factory drums or your own WAVs. Trim and slice samples, play chromatic 16-Levels with linear/cubic resampling, and use choke groups. Overdub a one-bar loop, save the editable sequence or record the stereo mix to microSD with live filter, echo and drive. Add a compatible capture input to record WAV voice memos.
 - 🔁 **A-B loop and Now Playing actions** - mark two points in the track menu to repeat a passage on a seekable track; both marks appear on the progress bar. Hold the album sleeve for half a second to open the playback queue directly without opening the menu, use **Back** to return to the previous screen, cast the current track over DLNA, or — with **Allow deleting tracks** enabled — **Delete track** from microSD after confirmation.
@@ -272,7 +273,7 @@ This fork builds on the upstream [Sonix Player](https://github.com/Jepl4r/sonix-
 - 🔋 **Battery profiler and charge history** - in [Settings → System → Battery profiler](docs/battery-profiler.md), check voltage and estimated runtime or compare estimated draw against a saved baseline. Charge history shows when the battery reached its target or was unplugged, and how long the player has been on since.
 - 💾 **SD card health benchmark** - [Settings → System → SD card health](docs/sd-card-health.md) runs a five-second, read-only 4K sequential/random read test with sparse beginning/middle/end probes, reporting MB/s, IOPS, slow blocks and read errors before a cheap, worn or counterfeit card starts corrupting music. It runs off the UI thread, writes nothing, and refuses to start during USB sharing.
 - 🔌 **Themed charging screen** - the off-state battery screen uses your theme and checks for a connected cable even when the 80% charge limit has paused charging.
-- 🖥️ **V1 browser emulator** - [try Sonix on a phone or computer](https://mr-f0xx.github.io/sonix-player-tempotec-v1/) without flashing a player. Use the touchscreen and side buttons, or load your own music onto the virtual microSD. It follows the latest published web firmware. To test your changes, drop the `sonix-v1-web-wasm` Actions artifact ZIP for your commit into **Firmware Builds**, or use **Rebuild & boot local** in the native bridge. See the [emulator guide](tools/v1-emulator/README.md#testing-a-firmware-change). A **Video** tab also carries copyable ffmpeg presets for the MPEG-1 video player above, so a file dropped onto the card plays on the V1 rather than only on a computer.
+- 🖥️ **V1 browser emulator** - [try Sonix on a phone or computer](https://brunocddias-wq.github.io/sonix-player-v1-final/emulator/) without flashing a player. Use the touchscreen and side buttons, or load your own music onto the virtual microSD. It follows the latest published web firmware. To test your changes, drop the `sonix-v1-web-wasm` Actions artifact ZIP for your commit into **Firmware Builds**, or use **Rebuild & boot local** in the native bridge. See the [emulator guide](tools/v1-emulator/README.md#testing-a-firmware-change). A **Video** tab also carries copyable ffmpeg presets for the MPEG-1 video player above, so a file dropped onto the card plays on the V1 rather than only on a computer.
 - 🔗 **Fork QR code** - scan the code under **Settings → System → About → Forked by** to open this repository on your phone. The V1 can display the code offline.
 - 🐾 **Music pet** - a Pikachu that grows from the music you hear. See [Music pet](#music-pet).
 - 🧮 **Calculator and Notes** - a pocket calculator and text notes from the card, both under More.
@@ -364,7 +365,7 @@ plays, which is what makes it fast enough to be worth watching.
 
 ### Turning a file into something the V1 plays
 
-The **[workbench](https://mr-f0xx.github.io/sonix-player-tempotec-v1/)** has a
+The **[workbench](https://brunocddias-wq.github.io/sonix-player-v1-final/emulator/)** has a
 **Video** tab with copyable ffmpeg presets. The recommended one renders at the
 panel's native **320×240** landscape, 24 fps, MPEG-1 video with MP2 audio:
 
@@ -407,7 +408,7 @@ refuses to play.
   the audio device to be released, because the player opens ALSA itself.
 
 > The video player needs the real framebuffer, so it runs on the V1 and not in the
-> [browser emulator](https://mr-f0xx.github.io/sonix-player-tempotec-v1/) or the
+> [browser emulator](https://brunocddias-wq.github.io/sonix-player-v1-final/emulator/) or the
 > desktop build, where the display hooks report that direct video is
 > unsupported. The **Video** tab's converter is the part of it that works there,
 > and it is worth using: it is what produces a file the player can actually read.
