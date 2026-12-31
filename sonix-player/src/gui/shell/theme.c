@@ -489,6 +489,7 @@ static lv_color_t tint_with(lv_color_t c, lv_color_t accent, float strength) {
 }
 
 // Points `active` at the chosen preset, or at a tinted copy of it.
+static bool graphite;
 static void rebuild_active(void) {
 	theme_palette_t *base = selected_palette();
 
@@ -496,7 +497,18 @@ static void rebuild_active(void) {
 	// takes precedence over the material supplied by a matching preset.
 	static theme_palette_t material;
 	int style = profile_style();
-	if (style == 5 || style == 6) {
+	graphite = style == 7;
+	if (graphite) {
+		material = *base;
+		material.screen_bg = lv_color_hex(0x161616);
+		material.panel = lv_color_hex(0x212121);
+		material.cover_bg = lv_color_hex(0x242424);
+		material.surface = lv_color_hex(0x343434);
+		material.surface_pressed = lv_color_hex(0x545454);
+		material.text_primary = lv_color_white();
+		material.text_secondary = lv_color_hex(0xd4d4d4);
+		base = &material;
+	} else if (style == 5 || style == 6) {
 		material = *base;
 		material.screen_bg = lv_color_hex(style == 5 ? 0x101215 : 0x09232e);
 		material.panel = lv_color_hex(style == 5 ? 0x14171c : 0x102f3a);
@@ -1233,6 +1245,7 @@ void theme_set_custom_tokyo_layout(bool on) {
 }
 
 bool theme_uses_function_glyphs(void) {
+	if (graphite) return true;
 	if (icon_glyph_mode && icon_glyph_mode()) {
 		return true;
 	}
@@ -1262,6 +1275,7 @@ lv_color_t theme_semantic_color(theme_semantic_t role) {
 			return from_set;
 		}
 	}
+	if (graphite) return role == THEME_SEMANTIC_MUTED ? active->text_secondary : active->text_primary;
 	// Liquid Glass colours its app badges and status marks with the iOS system
 	// palette (dark variant): a distinct hue per role, fixed rather than borrowed
 	// from the accent, the way app icons keep their own colours under any tint.

@@ -7,17 +7,17 @@
 static inline int profile_style(void) {
 	static const theme_kind_t base[] = {THEME_KIND_DARK, THEME_KIND_LIQUID_GLASS,
 		THEME_KIND_LIQUID_GLASS, THEME_KIND_AMBER_ON_BLACK, THEME_KIND_OLED,
-		THEME_KIND_DARK, THEME_KIND_TOKYO_NIGHT};
+		THEME_KIND_DARK, THEME_KIND_TOKYO_NIGHT, THEME_KIND_DARK};
 	int id = home_style();
 	return id && theme_get_kind() == base[id] ? id : 0;
 }
 
 static inline int profile_radius(int style, int fallback) {
-	static const unsigned char radius[] = {0, 18, 22, 4, 2, 0, 16};
+	static const unsigned char radius[] = {0, 18, 22, 4, 2, 0, 16, 9};
 	return style ? radius[style] : fallback;
 }
 
 static inline bool profile_list_menu(void) {
 	int id = profile_style();
-	return id != 1 && id != 4 && theme_uses_function_glyphs();
+	return id != 1 && id != 4 && id != 7 && theme_uses_function_glyphs();
 }

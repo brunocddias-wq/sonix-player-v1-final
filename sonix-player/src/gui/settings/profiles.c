@@ -23,17 +23,21 @@
 
 enum { STYLE, PALETTE, ACCENT, RGB, TINT, ART, DIM, BORDERLESS, ICONS, SCALE, HIDE,
 	SIZE, PLAYER, COVER, SAVER, SOURCE, FRAME, VIZ, EFFECT, FULL, ARROW, BOTH, RAIL, PAIR, N };
-static const int maximum[N] = {6,6,THEME_ACCENT_COUNT,0xffffff,1,1,90,1,1,110,31,
+static const int maximum[N] = {7,6,THEME_ACCENT_COUNT,0xffffff,1,1,90,1,1,110,31,
 	2,7,1,1,2,1,1,2,1,1,1,2,2};
 typedef struct {
 	int v[N];
 	char order[7], face[128], icons[128], paper[128], file[128];
 } look_t;
 static const char *const names[] = {"Orbit", "Prisma", "Studio", "Mono", "Slate", "Pearl"};
-static const char *const slots[] = {"look1","look2","look3","look4","look5","look6","look_previous","look_original"};
+enum { PROFILE_COUNT = 7, PREVIOUS = PROFILE_COUNT, ORIGINAL };
+static const char *profile_name(int index) {
+	return index == 6 ? tr("profiles_graphite") : names[index];
+}
+static const char *const slots[] = {"look1","look2","look3","look4","look5","look6","look7","look_previous","look_original"};
 static const char *const tiles[] = {"music","streaming","audiobooks","dac","more","settings"};
 static gui_config_t *config;
-static lv_obj_t *individual, *tabs[2], *list, *preview, *picks[6], *actions[6], *visibility[6], *up[6];
+static lv_obj_t *individual, *tabs[2], *list, *preview, *picks[7], *actions[6], *visibility[6], *up[6];
 static lv_obj_t *apply_label, *undo_row, *original_row, *save_row;
 static int choice;
 static bool adjusting;
@@ -57,14 +61,15 @@ static look_t current(void) {
 }
 
 static look_t preset(int i) {
-	static const int palettes[] = {THEME_KIND_LIQUID_GLASS,THEME_KIND_LIQUID_GLASS,THEME_KIND_AMBER_ON_BLACK,THEME_KIND_OLED,THEME_KIND_DARK,THEME_KIND_TOKYO_NIGHT};
-	static const int players[] = {PLAYER_LAYOUT_IMMERSIVE,PLAYER_LAYOUT_VINYL,PLAYER_LAYOUT_STUDIO,PLAYER_LAYOUT_POSTER,PLAYER_LAYOUT_STANDARD,PLAYER_LAYOUT_ALTERNATIVE};
+	static const int palettes[] = {THEME_KIND_LIQUID_GLASS,THEME_KIND_LIQUID_GLASS,THEME_KIND_AMBER_ON_BLACK,THEME_KIND_OLED,THEME_KIND_DARK,THEME_KIND_TOKYO_NIGHT,THEME_KIND_DARK};
+	static const int players[] = {PLAYER_LAYOUT_IMMERSIVE,PLAYER_LAYOUT_VINYL,PLAYER_LAYOUT_STUDIO,PLAYER_LAYOUT_POSTER,PLAYER_LAYOUT_STANDARD,PLAYER_LAYOUT_ALTERNATIVE,PLAYER_LAYOUT_STANDARD};
 	look_t a = {.v = {[STYLE]=i+1,[PALETTE]=palettes[i],[ACCENT]=1,[TINT]=i==1,
 		[ART]=i==1,[DIM]=70,[BORDERLESS]=i==1,[ICONS]=i==3 && !main_menu_large(),[SCALE]=i==3?75:100,
 		[PLAYER]=players[i],[COVER]=i==1,[SAVER]=1,[FRAME]=i==0,[VIZ]=i==1||i==2,
 		[EFFECT]=i==2?SCREENSAVER_VIZ_STYLE_LED:SCREENSAVER_VIZ_STYLE_NEON,[ARROW]=i!=3,
 		[BOTH]=i==1,[RAIL]=i==2?QP_LEVEL_VOLUME:QP_LEVEL_BRIGHTNESS},
 		.face="default",.order="012345"};
+	if (i==6) { a.v[ACCENT]=0; a.v[RGB]=0xe6e6e6; }
 	if (i==5) {
 		a.v[ACCENT]=0;
 		a.v[RGB]=0x86d9df;
@@ -181,7 +186,7 @@ static void paint(void) {
 	look_t a;
 	bool saved=read_slot(choice,&a);
 	if (!saved) a=preset(choice);
-	for (int i=0;i<6;i++) {
+	for (int i=0;i<PROFILE_COUNT;i++) {
 		lv_obj_set_style_bg_color(picks[i],i==choice?theme()->accent:theme_now_playing_fill(),0);
 		lv_obj_set_style_text_color(lv_obj_get_child(picks[i],0),i==choice?theme_on_accent():theme()->text_primary,0);
 	}
@@ -192,9 +197,10 @@ static void paint(void) {
 		lv_color_hex(ink[theme_id]):theme_accent_preset(a.v[ACCENT]-1);
 	lv_obj_set_style_bg_color(preview,lv_color_hex(bg[theme_id]),0);
 	bool top=style==1||style==4||style==6;
+	lv_obj_set_hidden(strip,style==7);
 	lv_obj_set_pos(strip,4,top?4:59);
 	lv_obj_set_style_bg_color(strip,accent,0);
-	int cols=(style==3||style>=5)?1:style==4?3:2, w=48/cols, h=54/(6/cols);
+	int cols=home_is_list(style)?1:style==4?3:2, w=48/cols, h=(style==7?63:54)/(6/cols);
 	int slot=0;
 	for (int i=0;i<6;i++) {
 		int id=a.order[i]-'0';
@@ -205,7 +211,7 @@ static void paint(void) {
 		int delta=0;
 		lv_obj_set_pos(mini[id],4+col*w+(col?delta:0),(top?14:4)+row*h);
 		lv_obj_set_size(mini[id],w-2+(col?-delta:delta),h-2);
-		lv_obj_set_style_radius(mini[id],(style==3||style>=5)?1:5,0);
+		lv_obj_set_style_radius(mini[id],home_is_list(style)?1:5,0);
 		lv_obj_set_style_bg_color(mini[id],lv_color_mix(accent,lv_color_hex(bg[theme_id]),180-id*18),0);
 		slot++;
 	}
@@ -217,9 +223,9 @@ static void paint(void) {
 		lv_obj_set_style_bg_color(up[i],theme_now_playing_fill(),0);
 		lv_obj_set_style_bg_color(visibility[i],theme_now_playing_fill(),0);
 	}
-	lv_label_set_text_fmt(apply_label,"%s  ·  %s",tr("profiles_apply"),names[choice]);
-	lv_obj_set_hidden(undo_row,!read_slot(6,&a));
-	lv_obj_set_hidden(original_row,!read_slot(7,&a));
+	lv_label_set_text_fmt(apply_label,"%s  ·  %s",tr("profiles_apply"),profile_name(choice));
+	lv_obj_set_hidden(undo_row,!read_slot(PREVIOUS,&a));
+	lv_obj_set_hidden(original_row,!read_slot(ORIGINAL,&a));
 	lv_obj_set_hidden(save_row,!home_style());
 	const char *order=home_order(config_get("ui","home_order",""));
 	for (int j=0;j<6;j++) {
@@ -242,12 +248,12 @@ static void apply_cb(lv_event_t *e) {
 	if (slot<0) slot=choice;
 	look_t next, old=current();
 	if (!read_slot(slot,&next)) {
-		if (slot>=6) return;
+		if (slot>=PROFILE_COUNT) return;
 		next=preset(slot);
 	}
 	config_batch_begin();
-	bool ok=config_get("look_original","v1",NULL) || store(7,&old);
-	if (ok && store(6,&old)) ok=install(&next);
+	bool ok=config_get("look_original","v1",NULL) || store(ORIGINAL,&old);
+	if (ok && store(PREVIOUS,&old)) ok=install(&next);
 	else ok=false;
 	bool written=config_batch_end();
 	if (home_style()) choice=home_style()-1;
@@ -360,9 +366,14 @@ static void loaded(lv_event_t *e) {
 	tabs[0]=button(bar,width/2-2,0,tr("profiles_tab"),tab_cb,0);
 	tabs[1]=button(bar,width/2-2,width/2+2,tr("profiles_adjust"),tab_cb,1);
 	choice=home_style()?home_style()-1:0;
-	for (int i=0;i<6;i+=3) {
+	for (int r=0;r<2;r++) {
 		lv_obj_t *row=box(list,width,39);
-		for (int j=0;j<3;j++) picks[i+j]=button(row,width/3-4,j*(width/3+2),names[i+j],select_cb,i+j);
+		int count=r?3:4, step=(width+4)/count;
+		for (int j=0;j<count;j++) {
+			int id=r*4+j;
+			picks[id]=button(row,step-4,j*step,profile_name(id),select_cb,id);
+			if (!r) lv_obj_set_style_text_font(lv_obj_get_child(picks[id],0),&font_ui_14,0);
+		}
 	}
 	lv_obj_t *card=box(list,width,70);
 	preview=box(card,54,70);
@@ -385,7 +396,7 @@ static void loaded(lv_event_t *e) {
 	apply_label=lv_obj_get_child(b,0);
 	lv_obj_add_style(b,&theme_style_accent_bg,0);
 	lv_obj_set_style_text_color(apply_label,theme_on_accent(),0);
-	undo_row=settingsrow_action(list,"profiles_undo",apply_cb,(void *)6);
+	undo_row=settingsrow_action(list,"profiles_undo",apply_cb,(void *)PREVIOUS);
 	save_row=settingsrow_action(list,"profiles_save",save_cb,NULL);
 	settingsrow_add(individual,"screensaver",NULL,switch_screen_cb,settings_display_screen());
 	settingsrow_action(individual,"profiles_test",saver_cb,NULL);
@@ -398,7 +409,7 @@ static void loaded(lv_event_t *e) {
 		visibility[i]=button(row,76,width-120,"",edit_cb,i);
 		up[i]=button(row,40,width-40,"↑",edit_cb,i+6);
 	}
-	original_row=settingsrow_action(list,"profiles_original",apply_cb,(void *)7);
+	original_row=settingsrow_action(list,"profiles_original",apply_cb,(void *)ORIGINAL);
 	settingsrow_action(list,"profiles_reset",reset_cb,NULL);
 	paint();
 }

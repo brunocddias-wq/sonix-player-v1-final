@@ -16,7 +16,7 @@ arc), costs one byte/pixel, and takes the theme color through LVGL recoloring.
 Dark/Light illustrations are resized once, directly from the original PNGs.
 
 The V1's glyphs can shrink with the mini-player's font-dependent height, hence
-all integer sizes 1..47. The maximum comes from its header-free OLED grid and
+all integer sizes 1..59. The maximum comes from its header-free grid and
 includes both requested reductions. The two regular-panel glyph sizes are
 138 (OLED) and 173 (other themes); colored art is 74 (V1) or 173 (regular).
 UI tests assert native-size coverage after theme and font reflows. The lookup
@@ -37,7 +37,7 @@ except ImportError as exc:
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "icons"
 OUTPUT = ROOT / "src" / "gui" / "shell" / "main_menu_icons.c"
-GLYPH_SIZES = (*range(1, 48), 138, 173)
+GLYPH_SIZES = (*range(1, 60), 138, 173)
 COLOR_SIZES = (74, 173)
 # Tile order: Music, Streaming, Wireless, Audiobooks, More, Settings.
 GLYPHS = (
@@ -111,14 +111,14 @@ def generate():
 		return NULL;
 	}
 	if (glyph) {
-		if (size >= 1 && size <= 47) {
+		if (size >= 1 && size <= 59) {
 			return &glyph_icons[size - 1][tile];
 		}
 		if (size == 138) {
-			return &glyph_icons[47][tile];
+			return &glyph_icons[59][tile];
 		}
 		if (size == 173) {
-			return &glyph_icons[48][tile];
+			return &glyph_icons[60][tile];
 		}
 	} else {
 		if (size == 74) {

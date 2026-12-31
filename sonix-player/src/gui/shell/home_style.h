@@ -6,7 +6,7 @@
 // and the Music long press are all bound to the original six objects.
 static inline int home_style(void) {
 	long style = config_get_int("ui", "home_style", 0);
-	return style >= 1 && style <= 6 ? (int)style : 0;
+	return style >= 1 && style <= 7 ? (int)style : 0;
 }
 
 static inline const char *home_order(const char *s) {
@@ -22,4 +22,8 @@ static inline const char *home_order(const char *s) {
 static inline unsigned home_hidden(void) {
 	// Settings must always remain reachable, including with a damaged INI.
 	return (unsigned)config_get_int("ui", "home_hidden", 0) & 31;
+}
+
+static inline bool home_is_list(int style) {
+	return style == 3 || style == 5 || style == 6;
 }

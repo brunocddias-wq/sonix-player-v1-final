@@ -40,9 +40,6 @@
 lv_obj_t *main_menu_screen;
 
 static lv_obj_t *menu_grid;
-static lv_obj_t *home_header;
-static lv_obj_t *home_title;
-static lv_obj_t *home_note;
 static lv_obj_t *mini_player;
 static lv_obj_t *mini_player_halo;
 static lv_obj_t *mini_player_icon;
@@ -135,7 +132,7 @@ static void set_label_if_changed(lv_obj_t *label, const char *text) {
 	}
 }
 
-// The home tagline and the live artist line wear the accent when Liquid Glass
+// The live artist line wears the accent when Liquid Glass
 // has Dynamic tint on -- the same opt-in tint the frost and rims borrow (see
 // glass_tint_on in theme.c). Off, or on any other theme, both keep the dim
 // secondary ink, so the default home is unchanged.
@@ -143,14 +140,8 @@ static lv_color_t home_tinted_ink(void) {
 	return (theme_is_liquid_glass() && theme_dynamic_tint()) ? theme()->accent : theme()->text_secondary;
 }
 
-// The V1 home's title and tagline. OLED leaves both out: its grid starts right
-// under the status bar, and the six cards share the height the header took.
-#define HOME_HEADER_HEIGHT 62
-
 // Independent accessibility preference, intentionally outside the profile slots.
 bool main_menu_large(void) { return bp_is_tempotec_v1() && config_get_bool("ui", "large_menu", true); }
-
-static bool home_header_shown(void) { return !theme_is_oled() && !home_style(); }
 
 static void arrange_home(int style) {
 	const char *order = home_order(config_get("ui", "home_order", ""));
@@ -158,10 +149,10 @@ static void arrange_home(int style) {
 	int count = 6;
 	for (int i = 0; i < 5; i++) count -= (hide >> i) & 1;
 	bool large = main_menu_large();
-	int cols = (style == 3 || style >= 5) ? 1 : style == 4 && (!large || main_menu_icons_only()) ? 3 : 2;
+	int cols = home_is_list(style) ? 1 : style == 4 && (!large || main_menu_icons_only()) ? 3 : 2;
 	cols = LV_MIN(cols, count);
 	int rows = (count + cols - 1) / cols;
-	int gap = style == 5 ? 1 : style == 3 ? 3 : 6;
+	int gap = style == 7 && large ? 4 : style == 5 ? 1 : style == 3 ? 3 : 6;
 	if (large && cols == 1) gap = LV_MIN(gap, 2);
 	int width = lv_obj_get_content_width(menu_grid);
 	int height = lv_obj_get_content_height(menu_grid);
@@ -169,7 +160,7 @@ static void arrange_home(int style) {
 	int h = (height - gap * (rows - 1)) / rows;
 	// A list may extend past the live strip. Keep full-height hit targets,
 	// let LVGL scroll them and preserve the existing object/focus order.
-	if (large && (style == 3 || style >= 5)) {
+	if (large && home_is_list(style)) {
 		int visible = LV_MIN(rows, 5);
 		h = LV_MAX((height - gap * (visible - 1)) / visible, LV_MAX(42, lv_font_get_line_height(&font_ui_20) + 12));
 		if (rows * h + gap * (rows - 1) > height) {
@@ -190,7 +181,7 @@ static void arrange_home(int style) {
 		int tw = slot == count - 1 && !col ? width : w;
 		lv_obj_set_pos(tile, x, y);
 		lv_obj_set_size(tile, tw, h);
-		lv_obj_set_style_radius(tile, style == 1 ? 19 : style == 2 ? 25 : style == 3 ? 5 : style == 5 ? 0 : style == 6 ? 16 : 12, 0);
+		lv_obj_set_style_radius(tile, style == 1 ? 19 : style == 2 ? 25 : style == 3 ? 5 : style == 5 ? 0 : style == 6 ? 16 : style == 7 ? 9 : 12, 0);
 		slot++;
 	}
 	lv_obj_update_layout(menu_grid);
@@ -269,11 +260,11 @@ static void main_menu_refresh_tiles(void) {
 	lv_obj_set_scrollable(menu_grid, false);
 	if (style) arrange_home(style);
 	if (!lv_obj_is_scrollable(menu_grid)) lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
-	bool horizontal = style ? (style == 3 || style >= 5) && !icons_only : !large && compact && tokyo && !icons_only;
+	bool horizontal = style ? home_is_list(style) && !icons_only : !large && compact && tokyo && !icons_only;
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
 		int icon_size = tokyo ? (compact ? 22 : 46) : (compact ? 46 : 0);
-		if (style) icon_size = style >= 5 ? 22 : style == 3 ? 20 : style == 4 ? 34 : 28;
+		if (style) icon_size = style == 7 ? 32 : style >= 5 ? 22 : style == 3 ? 20 : style == 4 ? 34 : 28;
 		if (compact) {
 			lv_obj_t *caption = lv_obj_get_child(tile, -1);
 			const lv_font_t *face = large ? (horizontal ? &font_ui_20 : &font_ui_16) : bp_tile_label_font();
@@ -321,7 +312,7 @@ static void main_menu_refresh_tiles(void) {
 			// Keep the decorative left-column glow only in the labeled layout.
 			// Liquid Glass suppresses it inside gridpage_set_tile_icon_style,
 			// where the tinted glyph becomes an iOS-style app badge instead.
-			bool glow = !icons_only && compact && (i % 2 == 0);
+			bool glow = style != 7 && !icons_only && compact && (i % 2 == 0);
 			gridpage_set_tile_icon_style(menu_grid, i, source, icon_size, true,
 										 theme_semantic_color(TOKYO_MENU_TONES[i]), glow);
 		} else {
@@ -361,7 +352,7 @@ static void main_menu_refresh_tiles(void) {
 // the text column from the row's content width keeps both glyphs and ellipses
 // inside the card, including after a font-size or theme change.
 static void main_menu_layout_tokyo_home(bool force) {
-	if (!menu_grid || !menu_cfg || !mini_player || !mini_player_copy ||
+	if (!menu_grid || !menu_cfg || !mini_player || !mini_player_copy || home_style() == 7 ||
 			!bp_is_tempotec_v1() || (!theme_uses_function_glyphs() && !home_style())) {
 		return;
 	}
@@ -392,7 +383,7 @@ static void main_menu_layout_tokyo_home(bool force) {
 	lv_obj_set_height(mini_player_subtitle, line_height);
 
 	int bottom = (int)menu_cfg->padding + footer_height + 1;
-	int top = (int)menu_cfg->top_bar_height + (home_header_shown() ? (main_menu_large() ? 40 : HOME_HEADER_HEIGHT) : 0);
+	int top = (int)menu_cfg->top_bar_height;
 	if (above) {
 		top = footer_y + footer_height;
 		bottom = 0;
@@ -539,7 +530,7 @@ static void main_menu_refresh_theme(void) {
 
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
-	bool prototype_layout = compact && (tokyo || home_style());
+	bool prototype_layout = compact && home_style() != 7 && (tokyo || home_style());
 	static int previous_style;
 	if (previous_style != home_style()) {
 		lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
@@ -563,24 +554,7 @@ static void main_menu_refresh_theme(void) {
 	}
 
 	if (prototype_layout) {
-		lv_obj_set_hidden(home_header, !home_header_shown());
-		lv_obj_set_hidden(home_note, main_menu_large() || !home_header_shown());
-		// "Your music, ready when you are." follows the accent under Liquid
-		// Glass + Dynamic tint, like the live artist line; dim otherwise.
-		lv_obj_set_style_text_color(home_note, home_tinted_ink(), 0);
 		lv_obj_set_hidden(mini_player, false);
-
-		// Status bar: y=0..24. The bold 36 px title row and single-line note
-		// lead into six horizontal icon-and-label cards; the mini-player sits below.
-		// OLED has no title row or note: the cards start under the status bar.
-		// The six existing tile objects are simply reflowed, not duplicated.
-		// The title rests directly on the Tokyo Night background; the tagline
-		// stays below it with a clear gap, and there is no divider.
-		lv_obj_set_style_bg_opa(home_header, LV_OPA_TRANSP, 0);
-		lv_obj_set_style_radius(home_header, 0, 0);
-		lv_obj_set_style_border_width(home_header, 0, 0);
-		lv_obj_set_style_text_font(home_title, &font_ui_20_bold, 0);
-
 		lv_color_t strip_fill = theme_now_playing_fill();
 		lv_obj_set_style_bg_color(mini_player, strip_fill, 0);
 		lv_obj_set_style_bg_opa(mini_player, LV_OPA_COVER, 0);
@@ -589,15 +563,11 @@ static void main_menu_refresh_theme(void) {
 		theme_glass_pane(mini_player);
 		main_menu_layout_tokyo_home(true);
 	} else {
-		lv_obj_set_hidden(home_header, true);
-		lv_obj_set_hidden(home_note, true);
 		lv_obj_set_hidden(mini_player, true);
-		gridpage_set_layout(menu_grid, menu_cfg, menu_cfg->top_bar_height, 0, menu_cfg->padding, compact ? 6 : 14, 2, 3);
+		bool wide = home_style() == 7 && main_menu_large();
+		gridpage_set_layout(menu_grid, menu_cfg, menu_cfg->top_bar_height, 0,
+			wide ? 3 : menu_cfg->padding, wide ? 4 : compact ? 6 : 14, 2, 3);
 		main_menu_refresh_tiles();
-		lv_obj_set_style_bg_opa(home_header, LV_OPA_TRANSP, 0);
-		lv_obj_set_style_radius(home_header, 0, 0);
-		lv_obj_set_style_text_font(home_title, &font_ui_16, 0);
-		lv_obj_set_style_border_width(home_header, 0, 0);
 		lv_obj_set_style_border_width(mini_player, 0, 0);
 		lv_obj_remove_local_style_prop(mini_player, LV_STYLE_OUTLINE_WIDTH, 0);
 		lv_obj_remove_local_style_prop(mini_player, LV_STYLE_BG_COLOR, 0);
@@ -686,37 +656,6 @@ void main_menu_init(gui_config_t *cfg) {
 	// arrangement chosen the handler stands down by itself (see gestures.h), so
 	// it can be attached either way and needs no rebuild when the setting moves.
 	coverflow_attach_edge(menu_grid, cfg);
-
-	// Tokyo Night's compact home chrome: the header, note and live mini-player
-	// are ordinary LVGL objects, and remain hidden in the unchanged Dark/Light
-	// home menu.
-	home_header = lv_obj_create(main_menu_screen);
-	lv_obj_remove_style_all(home_header);
-	lv_obj_set_size(home_header, cfg->screen_width, 36);
-	lv_obj_set_pos(home_header, 0, cfg->top_bar_height);
-	lv_obj_set_style_bg_opa(home_header, LV_OPA_TRANSP, 0);
-	lv_obj_set_style_pad_all(home_header, 0, 0);
-	lv_obj_set_style_pad_left(home_header, 6, 0);
-	lv_obj_set_style_pad_right(home_header, 6, 0);
-	lv_obj_set_style_border_width(home_header, 0, 0);
-	lv_obj_set_scrollable(home_header, false);
-	lv_obj_set_flex_flow(home_header, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(home_header, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-
-	home_title = lv_label_create(home_header);
-	lv_label_set_text(home_title, "Sonix Player");
-	lv_obj_add_style(home_title, &theme_style_text, 0);
-	lv_obj_set_style_text_font(home_title, &font_ui_16, 0);
-	lv_obj_set_flex_grow(home_title, 1);
-
-	home_note = lv_label_create(main_menu_screen);
-	lv_label_set_text(home_note, tr("main_menu_tagline"));
-	lv_label_set_long_mode(home_note, LV_LABEL_LONG_DOT);
-	lv_obj_set_width(home_note, cfg->screen_width - 2 * cfg->padding);
-	lv_obj_set_height(home_note, lv_font_get_line_height(&font_ui_14));
-	lv_obj_set_pos(home_note, cfg->padding, cfg->top_bar_height + 40);
-	lv_obj_add_style(home_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(home_note, &font_ui_14, 0);
 
 	mini_player = lv_btn_create(main_menu_screen);
 	lv_obj_set_size(mini_player, cfg->screen_width - 2 * cfg->padding, 38);

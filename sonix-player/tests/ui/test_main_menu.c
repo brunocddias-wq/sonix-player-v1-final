@@ -546,7 +546,7 @@ static void check_native_assets(void) {
 		for (int size = 1; size <= 173; size++) {
 			const lv_image_dsc_t *glyph = main_menu_icon_native(tile, true, size);
 			const lv_image_dsc_t *color = main_menu_icon_native(tile, false, size);
-			assert((glyph != NULL) == (size <= 47 || size == 138 || size == 173));
+			assert((glyph != NULL) == (size <= 59 || size == 138 || size == 173));
 			assert((color != NULL) == (size == 74 || size == 173));
 			const lv_image_dsc_t *sources[] = {glyph, color};
 			for (size_t i = 0; i < 2; i++) {
@@ -727,14 +727,19 @@ int main(int argc, char **argv) {
 	check_grid(grid, saved_icons_only);
 	if (bp_is_tempotec_v1()) {
 		assert(main_menu_large());
-		for (int style = 0; style <= 6; style++) {
+		for (int style = 0; style <= 7; style++) {
 			config_set_int("ui", "home_style", style);
 			theme_repaint();
 			lv_obj_update_layout(grid);
-			bool list = style == 3 || style >= 5;
+			bool list = style == 3 || style == 5 || style == 6;
 			for (int i = 0; i < 6; i++) {
 				lv_obj_t *tile = lv_obj_get_child(grid, i);
 				assert(lv_obj_get_height(tile) >= 42);
+				if (style == 7) {
+					assert(lv_obj_get_width(tile) == 115 && lv_obj_get_height(tile) == 94);
+					assert(lv_obj_get_x(tile) == (i%2)*119 && lv_obj_get_y(tile) == (i/2)*98);
+					assert(!lv_obj_is_scrollable(grid));
+				}
 				assert(lv_obj_get_width(tile) >= (list ? 220 : 70));
 				if (!saved_icons_only) {
 					lv_obj_t *caption = child_of_type(tile, &lv_label_class);
@@ -755,7 +760,7 @@ int main(int argc, char **argv) {
 			main_menu_set_large(true);
 			assert(config_init(config) && main_menu_large());
 		}
-		for (int style=1; style<=6; style++) {
+		for (int style=1; style<=7; style++) {
 			config_set_int("ui", "home_style", style);
 			config_set("ui", "home_order", "543210");
 			config_set_int("ui", "home_hidden", 34);
@@ -783,7 +788,7 @@ int main(int argc, char **argv) {
 	/* The compact home footer (Tokyo Night / Amber / OLED only): the placeholder
 	 * line must be centred on the glyph beside it, and a playing track must keep
 	 * its title-over-artist pair. */
-	lv_obj_t *strip = lv_obj_get_child(main_menu_screen, 3);
+	lv_obj_t *strip = lv_obj_get_child(main_menu_screen, 1);
 	for (int kind = 0; kind < THEME_KIND_COUNT; kind++) {
 		theme_set_kind((theme_kind_t)kind);
 		lv_obj_update_layout(main_menu_screen);
@@ -1136,8 +1141,8 @@ int main(int argc, char **argv) {
 			baseline[i] = tile_metrics(lv_obj_get_child(grid, i));
 		}
 		tile_metrics_t section_before = tile_metrics(lv_obj_get_child(section_grid, 0));
-		bool header_hidden = lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 1));
-		bool footer_hidden = lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 3));
+		assert(lv_obj_get_child_count(main_menu_screen) == 2);
+		bool footer_hidden = lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 1));
 
 		set_icons_only(true);
 		assert(config_init(config)); // a real save/reload, not just the in-memory flag
@@ -1145,8 +1150,8 @@ int main(int argc, char **argv) {
 		check_grid(grid, true);
 		check_grid(section_grid, false);
 		check_metrics(lv_obj_get_child(section_grid, 0), section_before);
-		assert(lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 1)) == header_hidden);
-		assert(lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 3)) == footer_hidden);
+		assert(lv_obj_get_child_count(main_menu_screen) == 2);
+		assert(lv_obj_is_hidden(lv_obj_get_child(main_menu_screen, 1)) == footer_hidden);
 		dump_menu_snapshot(kind);
 
 		lv_obj_send_event(lv_obj_get_child(accent_row, 3), LV_EVENT_CLICKED, NULL);
