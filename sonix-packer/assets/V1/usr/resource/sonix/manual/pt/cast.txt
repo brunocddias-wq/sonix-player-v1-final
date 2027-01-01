@@ -1,0 +1,14 @@
+PARA QUE SERVE
+Tocar no V1 o que está no celular ou em outro app, pela rede.
+
+AIRPLAY
+Conexões → AirPlay → ligue. Fica ligado mesmo depois de sair da tela; a música continua até um celular começar a enviar áudio. Mostra Aguardando uma conexão AirPlay. Nem todo firmware o inclui (a tela avisa).
+
+DLNA
+Conexões → DLNA → ligue. Use um app de DLNA no celular e envie faixas ao V1. Precisa de cartão microSD: a faixa recebida é gravada lá (Baixando a faixa... / Tocando do DLNA). Fica ligado ao sair da tela.
+
+LISTEN TOGETHER
+Em Streaming → Listen Together, um V1 vira anfitrião e outros na mesma rede local entram para ouvir junto; é preciso estar na mesma rede. Não funciona no emulador de navegador.
+
+REQUISITOS
+Wi-Fi conectado e os aparelhos na mesma rede. Redes de convidados às vezes isolam aparelhos.

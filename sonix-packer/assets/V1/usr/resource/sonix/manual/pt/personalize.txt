@@ -1,0 +1,18 @@
+PARA QUE SERVE
+Deixar a interface com a sua cara sem mexer no funcionamento.
+
+ONDE
+Configurações → Aparência.
+- Escolher aparência: 14 temas numa lista única (Escuro, Claro, Tokyo Night, Amber, OLED, Vidro líquido, Custom, Orbit, Prisma, Studio, Mono, Slate, Pearl, Grafite). Toque num tema para ver a prévia e aplicar.
+- Tamanho do menu: Grande (leitura e toque) ou Compacto (mais itens).
+- Personalização avançada: Combinar estilo permite misturar paleta, papel de parede, ícones, formato dos cartões e grade/lista de forma independente, com prévia. Restaurar padrão do tema desfaz as misturas. Também há cor de destaque, tom dinâmico, ocultar bordas, fundo, brilho, tela de boot, relógio, tamanho e fonte do texto, gestos e mais.
+- Ordem e visibilidade dos atalhos da Home, e só ícones.
+
+TEMA CUSTOM
+Copie o modelo para a pasta Themes do cartão, edite o .ini e selecione em Aparência → Custom.
+
+CONJUNTOS DE ÍCONES
+Podem ser carregados do cartão sem atualizar o firmware.
+
+LIMITES
+O papel de parede só aparece com a paleta Vidro líquido. Algumas telas atualizam o formato dos cartões ao serem reabertas.

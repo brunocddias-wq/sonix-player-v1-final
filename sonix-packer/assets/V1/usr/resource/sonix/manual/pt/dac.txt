@@ -1,0 +1,20 @@
+PARA QUE SERVE
+Usar o V1 como placa de som externa (DAC) de um computador, ou como receptor de áudio Bluetooth.
+
+DAC POR USB
+1. Abra Conexões → Via cabo (USB) e ligue o modo DAC.
+2. Conecte o V1 ao computador por USB. A tela mostra Aguardando o computador e, quando o som chega, Tocando do computador.
+3. Para sair, use Sair do modo DAC; o computador deixa de usar o V1 como placa de som.
+Há também o controle de carregamento por USB (ligado/desligado) e os ajustes de EQ, PEQ e ganho quando disponíveis.
+
+RECEPTOR BLUETOOTH
+1. Abra Conexões → Receptor Bluetooth (ou Bluetooth → Receptor).
+2. No celular ou computador, procure e conecte ao V1 e toque o áudio.
+3. A tela informa Aguardando áudio, Conectando e Tocando do aparelho conectado. Você pode escolher o codec quando houver mais de um.
+4. Para deixar tocando fora da tela, use Continuar tocando fora desta página: puxe a central de controle; toque no cartão do receptor para voltar e segure-o para parar.
+
+BLUETOOTH (FONES)
+Em Conexões → Bluetooth você liga o rádio, pareia e conecta fones. Se o receptor estiver ativo, ele mantém o Bluetooth ligado até você sair dele.
+
+LIMITES
+O receptor precisa de memória e do rádio Bluetooth livres; a tela avisa quando algo impede (por exemplo o stream não abriu).

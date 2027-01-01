@@ -1,0 +1,17 @@
+PARA QUE SERVE
+Seguir podcasts, ouvir episódios pela internet e baixá-los para ouvir sem Wi-Fi.
+
+COMO USAR
+- Abra Streaming → Podcasts. Meus podcasts mostra os que você segue; Em alta lista os populares; a busca encontra um podcast pelo nome.
+- Abra um podcast e toque em Seguir. Em cada episódio você pode baixar, marcar como ouvido ou não ouvido, e remover o download.
+- Segure um episódio para baixá-lo. Episódios baixados ficam no cartão e aparecem em No cartão, mesmo sem rede.
+- Você também pode copiar pastas de podcasts para a pasta Podcast do cartão.
+
+AJUSTES
+Na tela de Podcasts, Configurações do podcast permite escolher a ordem (mais ouvidos, A–Z, Z–A) e a região dos mais populares. Se você ainda não segue nenhum, a tela vazia explica como começar.
+
+EM REPRODUÇÃO
+Há a opção Parar no fim do episódio.
+
+LIMITES
+Precisa de Wi-Fi e de um relógio do aparelho correto (se estiver atrasado, a assinatura do diretório é recusada). Um episódio sem endereço de download não pode ser baixado.

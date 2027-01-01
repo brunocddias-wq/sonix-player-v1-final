@@ -1,0 +1,21 @@
+PARA QUE SERVE
+Tocar a música do seu servidor Jellyfin.
+
+COMO CONFIGURAR
+1. Em Configurações → Plugins, deixe Jellyfin ligado.
+2. Conecte o V1 ao Wi-Fi e abra Streaming → Jellyfin → Configurações do servidor.
+3. Informe o endereço (por exemplo http://192.168.1.50:8096). Se o servidor usa certificado autoassinado, ligue TLS autoassinado.
+4. Entre com Quick Connect (recomendado: aparece um código de 6 dígitos e um QR; aprove no celular ou computador) ou com usuário e senha.
+
+O QUE HÁ
+Pastas, Playlists, Artistas, Álbuns (A–Z ou recentes), Gêneros, Favoritos, Salvas (offline) e Busca.
+
+QUALIDADE
+Original (reprodução direta), MP3 320, MP3 192 ou Opus 128. Formatos que o V1 não toca caem para MP3 320.
+
+OFFLINE E CACHE
+- Segure uma faixa para salvá-la no cartão (Music/Jellyfin). Em álbum, playlist ou pasta use o botão de download para salvar tudo.
+- O cache temporário fica no cartão, com limite ajustável (512 MB a Ilimitado) e é limpo ao reiniciar.
+
+SEGURANÇA
+A senha é usada uma vez e não é gravada; só o token revogável é guardado se Lembrar sessão estiver ligado. Esquecer servidor encerra a sessão e apaga tudo.

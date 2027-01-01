@@ -1,0 +1,16 @@
+PARA QUE SERVE
+Conexões reúne tudo o que liga o V1 a outro aparelho, em um só lugar. Streaming continua separado e é só para serviços de conteúdo.
+
+O QUE HÁ AQUI
+- Via cabo (USB): o V1 vira placa de som do computador (DAC).
+- Bluetooth: fones e outros aparelhos; também o modo receptor.
+- Receptor Bluetooth: atalho direto para receber áudio do celular ou computador.
+- CarPlay: ouvir o V1 no celular pelo navegador, e CarPlay no iPhone.
+- AirPlay: tocar do celular no V1.
+- DLNA: enviar música ao V1 por apps compatíveis.
+- Transferência: copiar arquivos para o cartão pelo navegador.
+- SonixLink: controlar o V1 pelo app SonixLink.
+- Wi-Fi: redes e estado da conexão.
+
+DICA
+Os botões ? desta tela e das páginas internas abrem o capítulo certo deste manual.

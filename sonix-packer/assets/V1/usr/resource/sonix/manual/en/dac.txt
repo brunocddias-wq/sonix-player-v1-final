@@ -1,0 +1,20 @@
+WHAT IT IS FOR
+Using the V1 as a computer's external sound card (DAC), or as a Bluetooth audio receiver.
+
+USB DAC
+1. Open Connections → USB cable and turn DAC mode on.
+2. Connect the V1 to the computer by USB. The screen shows Waiting for the computer and, once sound arrives, Playing from the computer.
+3. To leave, use Leave DAC mode; the computer stops using the V1 as its sound card.
+There is also a USB charging switch (on/off) and the EQ, PEQ and gain settings when available.
+
+BLUETOOTH RECEIVER
+1. Open Connections → Bluetooth receiver (or Bluetooth → Receiver).
+2. On the phone or computer, find and connect to the V1 and play audio.
+3. The screen reports Waiting for audio, Connecting and Playing from the connected device. You can choose the codec when there is more than one.
+4. To keep it playing off the page, use Keep playing off this page: open the control centre; tap the receiver card to come back and hold it to stop.
+
+BLUETOOTH (HEADPHONES)
+In Connections → Bluetooth you switch the radio on, pair and connect headphones. If the receiver is active, it keeps Bluetooth on until you leave it.
+
+LIMITS
+The receiver needs free memory and the Bluetooth radio; the screen tells you when something blocks it (for example the stream could not open).

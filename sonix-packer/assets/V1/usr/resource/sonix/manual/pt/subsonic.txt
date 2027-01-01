@@ -1,0 +1,25 @@
+PARA QUE SERVE
+Tocar a música do seu próprio servidor. O V1 fala o protocolo Subsonic, então funciona com servidores como Navidrome e Gonic.
+
+COMO CONFIGURAR
+1. Conecte o V1 ao Wi-Fi.
+2. Abra Streaming → Subsonic → Configurações do servidor.
+3. Informe o endereço (por exemplo https://musica.exemplo.com ou http://192.168.1.20:4747), usuário e senha. Um prefixo como /gonic é aceito. Use endereço IPv4 ou nome DNS.
+4. Escolha Conectar / salvar. Depois navegue por Pastas de música ou Artistas e toque em uma faixa. As faixas da página atual (até 200) viram a fila.
+
+QUALIDADE
+- MP3 256 (padrão) ou 320.
+- Opus 256 ou 320 (saída a 48 kHz).
+- Original: o arquivo sem conversão, se for FLAC, MP3 ou Opus.
+O valor é um teto pedido ao servidor; o servidor precisa ter transcodificação habilitada.
+
+OUVIR SEM WI-FI
+Segure uma faixa e escolha Salvar esta faixa ou Salvar o álbum inteiro. Os arquivos vão para Music/Subsonic Downloads no cartão e tocam como qualquer música local. Um download roda por vez, em segundo plano. Cancele pela página de Downloads.
+
+SEGURANÇA
+- A senha só é guardada se você ligar Lembrar credenciais, sem criptografia, num arquivo privado do aparelho. Não compartilhe backups dele.
+- Prefira HTTPS. Certificado autoassinado só é aceito se você ativar essa opção.
+- Esquecer servidor apaga a conta da memória e do disco.
+
+LIMITES
+Formatos originais como WAV, AAC/ALAC, Vorbis, DSD e APE não tocam em modo Original; use transcodificação MP3/Opus. A fila não é restaurada depois de reiniciar.

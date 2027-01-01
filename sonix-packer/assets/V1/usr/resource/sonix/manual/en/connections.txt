@@ -1,0 +1,16 @@
+WHAT IT IS FOR
+Connections gathers everything that links the V1 to another device in one place. Streaming stays separate and is only for content services.
+
+WHAT IS HERE
+- USB cable: the V1 becomes the computer's sound card (DAC).
+- Bluetooth: headphones and other devices; also receiver mode.
+- Bluetooth receiver: direct shortcut to receive audio from a phone or computer.
+- CarPlay: listen to the V1 on your phone through the browser, and CarPlay on iPhone.
+- AirPlay: play from your phone on the V1.
+- DLNA: send music to the V1 from compatible apps.
+- Transfer: copy files to the card through the browser.
+- SonixLink: control the V1 from the SonixLink app.
+- Wi-Fi: networks and connection state.
+
+TIP
+The ? buttons on this screen and on its inner pages open the right chapter of this manual.

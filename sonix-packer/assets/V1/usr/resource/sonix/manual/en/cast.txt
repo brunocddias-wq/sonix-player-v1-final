@@ -1,0 +1,14 @@
+WHAT IT IS FOR
+Playing on the V1 what is on your phone or another app, over the network.
+
+AIRPLAY
+Connections → AirPlay → switch on. It stays on after you leave the screen; the music keeps going until a phone starts sending audio. It shows Waiting for an AirPlay connection. Not every firmware includes it (the screen says so).
+
+DLNA
+Connections → DLNA → switch on. Use a DLNA app on your phone and send tracks to the V1. It needs a microSD card: the received track is written there (Downloading the track... / Playing from DLNA). It stays on when you leave the screen.
+
+LISTEN TOGETHER
+In Streaming → Listen Together, one V1 becomes the host and others on the same local network join to listen together; you must be on the same network. It does not work in the browser emulator.
+
+REQUIREMENTS
+Wi-Fi connected and devices on the same network. Guest networks sometimes isolate devices.

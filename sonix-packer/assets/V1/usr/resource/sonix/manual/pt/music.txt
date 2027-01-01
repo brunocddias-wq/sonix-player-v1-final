@@ -1,0 +1,17 @@
+PARA QUE SERVE
+Tocar os arquivos do cartão microSD, organizados por álbum, artista, gênero e mais.
+
+COMO USAR
+- Toque em uma faixa ou álbum para tocar. O player completo (Tocando agora) abre ao tocar na barra de reprodução.
+- Em Configurações → Aparência, Navegar na tela inicial faz o bloco Música abrir a navegação por pastas, que mostra o cartão como ele é.
+- Segure uma faixa para ver as opções dela.
+
+FORMATOS
+FLAC, MP3, Opus, Ogg, M4A (ALAC/AAC), WAV, WavPack, APE, AIFF e DSD.
+
+BIBLIOTECA
+Use Configurações → Música → Escanear biblioteca de música quando copiar músicas novas para o cartão e elas não aparecerem. Se a opção Detectar mudanças estiver ligada, o V1 também confere o cartão quando uma transferência termina.
+
+LIMITES
+- Sem cartão microSD não há biblioteca local.
+- Arquivos muito danificados podem ser ignorados na varredura.

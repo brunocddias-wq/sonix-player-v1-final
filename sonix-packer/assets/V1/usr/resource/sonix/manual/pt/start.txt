@@ -1,0 +1,26 @@
+PARA QUE SERVE
+O Sonix Player é o player do TempoTec V1. Toca a música do cartão microSD, serviços de streaming, podcasts e audiolivros, e recebe áudio de outros aparelhos.
+
+TELA INICIAL
+Seis blocos: Música, Streaming, Audiobooks, Conexões, Mais e Configurações. Um toque abre o bloco. Você escolhe a ordem e quais atalhos aparecem em Configurações → Aparência → Personalização avançada.
+- Música: sua biblioteca do cartão.
+- Streaming: serviços de conteúdo (Subsonic/Navidrome, Jellyfin, Tidal, Qobuz, SoundCloud, rádio, podcasts).
+- Audiobooks: sua estante de audiolivros.
+- Conexões: tudo o que liga o V1 a outro aparelho (DAC USB, Bluetooth, Celular/CarPlay, AirPlay, DLNA, Transferência, SonixLink, Wi-Fi).
+- Mais: ferramentas e extras.
+- Configurações: ajustes do aparelho.
+
+NAVEGAR
+- A seta no canto superior esquerdo volta à tela anterior.
+- Em listas longas, arraste para rolar.
+- O botão ? que aparece em algumas telas abre o capítulo deste manual sobre aquela tela. Ao voltar, você retorna exatamente para onde estava.
+- Segurar o bloco Música toca uma fila surpresa da sua biblioteca.
+- A central de controle (atalhos rápidos e o que está tocando) abre por um gesto de deslizar a partir da borda; em Aparência, Gestos do firmware original troca a direção.
+
+TAMANHO DO MENU
+Em Configurações → Aparência → Tamanho do menu: Grande (mais fácil de ler e tocar) ou Compacto (mais itens por tela).
+
+ANTES DE COMEÇAR
+- Coloque suas músicas na pasta Music do cartão microSD.
+- Em Configurações → Música → Escanear biblioteca de música, escaneie a biblioteca para que as faixas apareçam.
+- Para usar streaming, Celular/CarPlay, AirPlay, DLNA ou Transferência, conecte o V1 ao Wi-Fi em Conexões → Wi-Fi.

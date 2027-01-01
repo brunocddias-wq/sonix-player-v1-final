@@ -1,0 +1,25 @@
+WHAT IT IS FOR
+Playing the music on your own server. The V1 speaks the Subsonic protocol, so it works with servers such as Navidrome and Gonic.
+
+HOW TO SET UP
+1. Connect the V1 to Wi-Fi.
+2. Open Streaming → Subsonic → Server settings.
+3. Enter the address (for example https://music.example.com or http://192.168.1.20:4747), user name and password. A prefix such as /gonic is accepted. Use an IPv4 address or a DNS name.
+4. Choose Connect / save. Then browse Music folders or Artists and tap a track. The tracks on the current page (up to 200) become the queue.
+
+QUALITY
+- MP3 256 (default) or 320.
+- Opus 256 or 320 (48 kHz output).
+- Raw: the original file, if it is FLAC, MP3 or Opus.
+The value is a ceiling requested from the server; the server needs transcoding enabled.
+
+LISTENING WITHOUT WI-FI
+Hold a track and choose Save this track or Save the whole album. Files go to Music/Subsonic Downloads on the card and play like any local music. One download runs at a time, in the background. Cancel it from the Downloads page.
+
+SECURITY
+- The password is only kept if you turn on Remember credentials, unencrypted, in a private file on the device. Do not share backups of it.
+- Prefer HTTPS. A self-signed certificate is only accepted if you enable that option.
+- Forget server removes the account from memory and disk.
+
+LIMITS
+Original formats such as WAV, AAC/ALAC, Vorbis, DSD and APE do not play in Raw mode; use MP3/Opus transcoding. The queue is not restored after a restart.

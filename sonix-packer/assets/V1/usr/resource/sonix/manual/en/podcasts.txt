@@ -1,0 +1,17 @@
+WHAT IT IS FOR
+Following podcasts, listening to episodes over the internet and downloading them to listen without Wi-Fi.
+
+HOW TO USE
+- Open Streaming → Podcasts. My podcasts shows the ones you follow; Trending lists popular ones; search finds a podcast by name.
+- Open a podcast and tap Follow. On each episode you can download, mark as listened or not listened, and delete the download.
+- Hold an episode to download it. Downloaded episodes live on the card and appear under On this card, even without a network.
+- You can also copy podcast folders into the Podcast folder on the card.
+
+SETTINGS
+On the Podcasts screen, Podcast settings lets you choose the order (most listened, A–Z, Z–A) and the trending region. If you do not follow any yet, the empty screen explains how to start.
+
+NOW PLAYING
+There is a Stop at end of episode option.
+
+LIMITS
+Needs Wi-Fi and a correct device clock (if it is behind, the directory signature is refused). An episode with no download address cannot be downloaded.

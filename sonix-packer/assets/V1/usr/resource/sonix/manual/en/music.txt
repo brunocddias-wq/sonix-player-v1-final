@@ -1,0 +1,18 @@
+WHAT IT IS FOR
+Playing the files on the microSD card, organized by album, artist, genre and more.
+
+HOW TO USE
+- Music opens the library views: For you, Stats, All tracks, Albums, Artists, Album artists and others.
+- Tap a track or album to play. The full player (Now Playing) opens from the playback bar.
+- In Settings → Appearance, Browse on the home screen makes the Music block open folder browsing, which shows the card as it is.
+- Hold a track to see its options.
+
+FORMATS
+FLAC, MP3, Opus, Ogg, M4A (ALAC/AAC), WAV, WavPack, APE, AIFF and DSD.
+
+LIBRARY
+Use Settings → Music → Scan music library when you copy new music to the card and it does not show up. If Detect changes is on, the V1 also checks the card when a transfer ends.
+
+LIMITS
+- Without a microSD card there is no local library.
+- Badly damaged files may be skipped by the scan.

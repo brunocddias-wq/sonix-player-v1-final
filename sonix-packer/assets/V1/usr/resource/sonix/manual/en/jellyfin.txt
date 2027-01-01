@@ -1,0 +1,21 @@
+WHAT IT IS FOR
+Playing the music on your Jellyfin server.
+
+HOW TO SET UP
+1. In Settings → Plugins, keep Jellyfin on.
+2. Connect the V1 to Wi-Fi and open Streaming → Jellyfin → Server settings.
+3. Enter the address (for example http://192.168.1.50:8096). If the server uses a self-signed certificate, turn on Self-signed TLS.
+4. Sign in with Quick Connect (recommended: a 6-digit code and a QR appear; approve on your phone or computer) or with user name and password.
+
+WHAT IS THERE
+Folders, Playlists, Artists, Albums (A–Z or recent), Genres, Favourites, Saved (offline) and Search.
+
+QUALITY
+Original (direct play), MP3 320, MP3 192 or Opus 128. Formats the V1 cannot play fall back to MP3 320.
+
+OFFLINE AND CACHE
+- Hold a track to save it on the card (Music/Jellyfin). In an album, playlist or folder use the download button to save everything.
+- The temporary cache lives on the card, with an adjustable limit (512 MB to Unlimited), and is cleared on restart.
+
+SECURITY
+The password is used once and not written down; only the revocable token is kept if Remember session is on. Forget server ends the session and deletes everything.
