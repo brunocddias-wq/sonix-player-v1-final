@@ -19,6 +19,7 @@
 #include "src/gui/settings/powersettings.h"
 #include "src/gui/shell/quickpanel.h"
 #include "src/gui/settings/remap.h"
+#include "src/gui/settings/volumesteprow.h"
 #include "src/gui/settings/screensaver.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
@@ -94,6 +95,8 @@ static const char *const viz_styles[] = {
 	[SCREENSAVER_VIZ_STYLE_NEON] = "screensaver_viz_neon",
 	[SCREENSAVER_VIZ_STYLE_LED] = "screensaver_viz_led",
 	[SCREENSAVER_VIZ_STYLE_FILAMENTS] = "screensaver_viz_filaments",
+	[SCREENSAVER_VIZ_STYLE_PULSE_LINES] = "screensaver_viz_pulse_lines",
+	[SCREENSAVER_VIZ_STYLE_TAPE_DECK] = "screensaver_viz_tape_deck",
 };
 static lv_obj_t *screensaver_viz_style_pills[sizeof(viz_styles) / sizeof(viz_styles[0])];
 static const struct {
@@ -622,17 +625,29 @@ static void build_screen_page(gui_config_t *cfg) {
 }
 
 // The developer options row is kept in a global because it appears and
-// disappears: it is always in the list, but only visible once unlocked.
+// disappears: it is always in the list, and shown only while developer mode
+// is enabled.
 static lv_obj_t *devoptions_row;
 
 void settings_refresh_devoptions(void) {
 	if (!devoptions_row) {
 		return;
 	}
-	if (systempage_devoptions_unlocked()) {
-		lv_obj_set_hidden(devoptions_row, false);
-	} else {
-		lv_obj_set_hidden(devoptions_row, true);
+	bool unlocked = systempage_devoptions_unlocked();
+	lv_obj_set_hidden(devoptions_row, !unlocked);
+	if (!unlocked) {
+		// Hiding the last row while the list is scrolled down can leave the
+		// viewport past the new bottom when returning from System. Pull it
+		// back inside the remaining rows.
+		lv_obj_t *container = lv_obj_get_parent(devoptions_row);
+		if (container && lv_obj_get_scroll_top(container) > 0) {
+			lv_obj_update_layout(container);
+			int32_t st = lv_obj_get_scroll_top(container);
+			int32_t sb = lv_obj_get_scroll_bottom(container);
+			if (sb < 0 && st > 0) {
+				lv_obj_scroll_by(container, 0, LV_MIN(st, -sb), LV_ANIM_OFF);
+			}
+		}
 	}
 }
 
@@ -714,6 +729,7 @@ static void build_other_page(gui_config_t *cfg) {
 	}
 
 	settingsrow_add(container, "remap_buttons", NULL, switch_screen_cb, remap_screen);
+	volumesteprow_build(container);
 	settingsrow_add(container, "control_centre", NULL, switch_screen_cb, ccsettings_screen);
 
 	// Which alphabets the keyboard can be laid out in, above the shape of the
@@ -833,9 +849,10 @@ void settings_init(gui_config_t *cfg) {
 	lv_obj_t *system_row = settingsrow_add(container, "system", NULL, switch_screen_cb, systempage_screen);
 	settingsrow_add_icon(system_row, &icon_music_settings, THEME_SEMANTIC_MUTED);
 	settingsrow_add_caption(system_row, "settings_system_detail");
-	// Hidden until the build number in System > Info is tapped five times.
-	// Built regardless, so unlocking is a visibility change rather than a
-	// rebuild of the page.
+	// Hidden while developer mode is off (toggled in System, or unlocked by
+	// tapping the build number in System > About five times). Built
+	// regardless, so toggling is a visibility change rather than a rebuild of
+	// the page.
 	devoptions_row = settingsrow_add(container, "developer_options", NULL, switch_screen_cb, devoptions_screen);
 	settingsrow_add_icon(devoptions_row, &icon_terminal, THEME_SEMANTIC_AMBER);
 	settings_refresh_devoptions();

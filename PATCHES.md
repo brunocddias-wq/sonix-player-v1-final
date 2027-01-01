@@ -5369,3 +5369,226 @@ can add more. Please compare the normal and low-latency profiles on the V1 at
 48 kHz and a higher sample rate, and report whether audio clicks or the player
 stutters. If low latency falls back, the DAC page says so and the log contains
 `usbdac: ... output buffer ...` plus the actual ALSA buffer/period line.
+
+## Low-latency USB DAC mode froze the player on a real V1 (issue #545)
+
+The hardware validation above came back, and it was not a click. With DAC mode
+and the Low latency switch both on before plugging into a computer, the player
+produced no sound, the interface froze, and the computer's music stopped; the
+log from the next boot showed the previous run had gone down right after
+`thread: usbdac runs at RT priority`. With Low latency off, DAC mode worked.
+
+The cause was the 20 ms buffer, not the scheduling. `audio.c` divides whatever
+buffer an external source asks for into four periods (`buffer_time / 4` in
+`open_pcm_device_now()`), so the 20 ms request became four 5 ms periods -- about
+240 frames at 48 kHz. That is far below any period this board is known to run:
+the standard DAC profile uses 80 ms / four 20 ms periods, and every other
+external source on the device stays at or above ~350-frame periods (tapepads
+32 ms, gearboy and flappy 46 ms). The AIC accepted the tiny period through
+`snd_pcm_hw_params_set_period_time_near()` but could not sustain it once the
+host streamed, so the output stalled. The USB-DAC worker then blocked forever in
+`snd_pcm_writei()` while holding `external_lock` -- which is why the interface
+froze (it waits on that lock) and the gadget stopped being drained (the host's
+music stopped), rather than the underrun click the original note predicted.
+
+The fix raises the profile's floor from 20 ms to 46 ms (`OUTPUT_MS_MIN`, which
+`OUTPUT_MS_LOW_LATENCY` mirrors). 46 ms keeps four ~11.5 ms periods -- at least
+~368 frames even at the gadget's lowest advertised rate of 32 kHz -- matching
+the gearboy/flappy buffer already proven on this hardware, while still cutting
+the standard 80 ms delay nearly in half. The manual `[usb] dac_output_ms`
+override is clamped to the same floor, so a saved 20 ms value can no longer
+reproduce the freeze. The real-time scheduling is unchanged: it matches local
+playback and was not the cause.
+
+`make -C sonix-player/tests usbdac-latency` now also asserts the floor: the
+low-latency buffer and the override floor must each keep a four-period split at
+or above ~350 frames at 32 kHz, and the profile must stay below the standard
+buffer. The old 20 ms value fails that guard (160 frames); 46 ms passes it
+(368 frames).
+
+**Still to measure on hardware.** 46 ms is chosen from the periods the device is
+already known to run, not from a fresh host-to-ear measurement. Please confirm
+on a V1 that Low latency now plays without freezing at 48 kHz and a higher rate,
+and report the audible delay versus the standard profile so the floor can be
+tightened further if the hardware allows it.
+
+## DSD over USB DAC and Subsonic raw streams (issue #554)
+
+A USB-DAC DoP stream is reported by UAC as ordinary PCM; the native-DSD flag
+alone therefore missed HiFier's DoP output, leaving the LED in the PCM color and
+allowing DSP to corrupt the payload. The USB-DAC worker now validates the
+alternating DoP marker bytes in both channels at its supported 176.4/352.8 kHz
+carrier rates before any DSP, then latches the stream as DSD until the USB format
+changes. It normalizes right-aligned 24-bit DoP in S32 to the left-aligned form
+consumed by the onboard DAC, then bypasses software volume, visualization and
+DSP so the DSD payload cannot be altered. It updates `usbdac_state_t`, so the
+LED uses steady white and the DAC page reports the inferred DSD multiplier and
+source rate (for example, `DSD128 5.6 MHz`) instead of the carrier rate.
+
+Raw Subsonic streaming and downloads previously rejected DSF/DFF by suffix,
+even though the local DSD decoder already understands both containers. The DSD
+reader now accepts a caller-owned forward byte source as well as a file, using
+only forward absolute reads/seeks compatible with the bounded stream bridge.
+The Subsonic raw queue, buffered decoder and download naming now pass DSF/DFF
+through without server transcoding or PCM conversion; DoP remains the native
+output when the selected route supports it. Other raw formats without a
+streaming decoder remain rejected, and the existing RAM bound is unchanged.
+
+`make -C sonix-player/tests dsd-stream test subsonicdl tags led-telemetry`
+passes. The new forward-readable DSF/DFF fixtures verify header parsing and
+bit-exact alternating DoP markers; Subsonic tests check DSF/DFF queue and
+download-path acceptance; LED telemetry checks the white DSD indication. The
+USB-DAC test also confirms DoP marker recognition and DSP bypass. Physical
+V1/HiFier and Navidrome testing is still needed to confirm behavior on the
+reported setup.
+
+## A hi-res FLAC that starts on its second word (issue #620)
+
+Play a 24-bit/96 kHz FLAC and it plays from the first note. Skip to another one,
+or to the same one again, and its opening half-second is not there: the Nothing
+track in the log begins with "When I was young…" on its first play and
+"-was young…" on every play after a skip. 24-bit/88.2 kHz and below never show
+it, a 88.2 kHz track in between clears it, and pausing before the skip avoids it
+altogether.
+
+The log rules out everything on the playback side that would normally be blamed
+for a quiet start. The 96 kHz stream is `RUNNING` with about 32 500 of its
+32 768 frames queued, the thread is at 5-12 % of the core, `0 write recoveries`,
+no underrun anywhere, and the position advances at the right speed from the
+first second. The DAC level is restored 73 ms after the hand-over, exactly as on
+the 44.1 kHz hand-overs that are fine. So the card is being fed, is consuming,
+and is not muted by anything the player can see: the sound it is being fed is
+what does not come out.
+
+What separates the working starts from the broken ones is how the PCM is
+obtained, not what is written into it:
+
+* a fresh `snd_pcm_open()` + `snd_pcm_hw_params()` — the first track of the
+  album, or any track started after a pause (a pause closes the device and the
+  skip then opens a fresh stream) — is clean at every rate;
+* a handle that was `snd_pcm_drop()`ped and `snd_pcm_prepare()`d and then fed
+  again — which is what `gapless_hold_after_skip()` hands the next track —
+  is deaf from 96 kHz up. Up to 88.2 kHz the same hand-over is fine, which is
+  why the fault had gone unnoticed since gapless was written;
+* a natural end, where nothing is stopped at all and the next track is written
+  behind the tail of the old one, is unaffected even at 96 kHz.
+
+The project already knew this card does not take a prepared-again stream well:
+the unpause path reopens the device from scratch, and says why — "drop-at-pause
+plus prepare-at-resume leaves this driver's stream in a bad state". A seek does
+the same drop-and-prepare, so a seek at 96 kHz was losing the same half-second
+after every jump; nobody notices a hole in a jump, which is why only the track
+changes were reported.
+
+The fix is to stop asking for it above that rate. `PCM_RESTART_MAX_RATE`
+(88.2 kHz) is the line, and `pcm_restart_in_place()` is the question asked at
+both places that restart a stream:
+
+* `gapless_hold_after_skip()` refuses to keep the PCM above it and leaves the
+  handle untouched, so the caller drops and closes it exactly as it does with
+  gapless off, and the next track opens a fresh stream. What that costs is the
+  device open and the route check — most of the gap gapless saves — at rates
+  where the hand-over was silent anyway. Nothing changes at or below 88.2 kHz,
+  and a natural-end hand-over is untouched at any rate, because it stops
+  nothing.
+* `seek_flush()` closes and reopens instead of preparing above it, for the same
+  reason and because a seek that leaves the card in the deaf state hands it on
+  to the tracks that follow. A seek is a jump, so the open costs nothing that
+  was not already gone. Its failure path stops the track rather than writing
+  into a device that has gone, which is what would abort the audio thread.
+
+The exact reason the card will not take a prepared 96 kHz stream back is on the
+driver's side of the line, which the player does not have: what is fixed here is
+the player's choice of how to hand a stream over, and the reason it now chooses
+the one path every working start in the log takes.
+
+What the next log should show at a hi-res track change:
+
+* `gapless: a 96000 Hz stream does not come back from a prepared one, so the
+  PCM is closed rather than kept`, then `'…' ended (replaced by a new track)`,
+  then a `PCM open on 'default': 96000 Hz S24_LE 2 ch` for the new track — a
+  fresh open per track instead of `gapless: reusing the open PCM`;
+* at a seek: `a 96000 Hz stream does not come back from a prepared one;
+  reopening for the seek`, then the same `PCM open` line;
+* at or below 88.2 kHz nothing new at all: the same `gapless: reusing the open
+  PCM` as before.
+
+`make -C sonix-player/tests crossfade` and `gbdb` pass. `audio.c` is in no
+suite — it needs the target's alsa-lib, not the fake one under `webemu`, and the
+LVGL tree the suites link against is not in the checkout this was written in —
+so what was checked here is that it still compiles clean with `-Wall -Wextra`
+against the web emulator's ALSA header. Physical V1 testing is what will confirm
+it: the opening audible after a skip and after a seek at 96 kHz and above, and
+gapless at 44.1/48 kHz behaving exactly as before.
+
+## LDAC with background noise, aptX and SBC fine (issue #623)
+
+The report is one paragraph: LDAC has background noise, aptX and SBC are okay,
+and the reporter does not know whether it is a bug or the hardware. It does not
+say which direction the link runs, what the other device is, which LDAC quality
+the player was set to, or whether the noise is a steady hiss or dropouts -- and
+without those the cause cannot be picked from a list that already holds one
+measured answer the other way round: in receiver mode the Fold 8's LDAC at
+96 kHz ran dry 0.19 times a minute over 3.6 hours while its aptX was the noisy
+codec (the open RX regression), and in transmit mode LDAC 96 kHz was the codec
+the logs call clean. So "LDAC is noisy, the rest is fine" is not the shape the
+recorded logs put LDAC in, and the first thing to find is what on this
+reporter's link is different.
+
+One difference the code could explain is now fixed. The LDAC encoder's bit rate
+is not part of what SelectCodec asks for -- the D-Bus call carries the codec
+name and nothing else -- so what the encoder runs at is whatever the daemon was
+told once, at its start: the `--ldac-abr` / `--ldac-quality=` option, and the
+`ldac_eqmid` line of `/usr/data/alsa.conf`, the file the patched bluealsa reads
+its LDAC and UAT settings from. The player's per-device rewrite kept only the
+address in that file in step. A file the *stock* player had written -- and the
+template survives exactly so a user-edited one is not lost -- can still say a
+fixed `LDAC_990` or `LDAC_660` against this player's default of adaptive, and
+nothing corrected it: the codec page says one thing, the encoder does another,
+and fixed 990 is precisely the mode that needs the most radio margin, on a link
+that aptX and SBC fit into easily. That is the one software path that produces
+the report's pattern, and it is invisible: no log said which quality was in
+force.
+
+Three changes, all in `bluetooth.c`:
+
+* `rewrite_alsa_conf_file()` (the per-device rewrite, renamed for the extra
+  argument) writes `ldac_eqmid "LDAC_ABR"` over a line that says otherwise
+  while the saved quality is adaptive -- quoting tolerated, indentation kept,
+  UAT left alone, and a file already in step left byte for byte alone. What it
+  corrected is said once in the log: `bluetooth: alsa.conf said ldac_eqmid
+  "LDAC_990"; written back to "LDAC_ABR" for the saved quality`. A *fixed*
+  choice is deliberately not written into the file: what spelling the fixed
+  modes want there is not known, a guessed one could stop the daemon reading
+  the setting at all, and the daemon option carries them.
+* `JOB_LDAC_QUALITY` rewrites the file before restarting the daemon, so a
+  quality change made in the codec page is in the file the restarted daemon
+  reads. Before, only the daemon option was refreshed; the file followed at
+  the next connection at the earliest.
+* The log names the quality in force. At a connection that landed on LDAC:
+  `bluetooth: LDAC quality abr: adaptive, the encoder follows the link` (or
+  990/660/330 kbps fixed). At a daemon start where nothing about LDAC could be
+  passed -- neither option supported by that build, which is possible --
+  `the encoder's own default applies` instead of the silence there was before.
+  The codec page's adaptive row is labelled `LDAC Auto` so the default reads
+  as a choice rather than an absence.
+
+What this cannot do is pick between the causes the report's own words leave
+open: a steady hiss under LDAC music is also what a link running at 990 on
+marginal RF sounds like regardless of file contents, and dropouts are what ABR
+flooring out is. The log lines above are what answer it: they say which mode
+was running and whether the file had been pinning a fixed rate. What to ask
+the reporter for: TX (headphones) or RX (phone as source), the other device,
+the codec page's LDAC row in force, hiss or dropouts, and whether Wi-Fi being
+off changes it. If it is RX, the encoder is the sender's and nothing here
+applies -- the measured record there is that LDAC was the *clean* codec.
+
+`make -C sonix-player/tests bluetooth` gains `test_ldac_quality()`: the save
+and the one queued restart, the idempotence of the same mode and of an unknown
+one, and the rewrite against a stock-written file -- the stale 990 corrected
+under adaptive, untouched under a fixed choice, byte-identical when already in
+step, quoted and unquoted values both, UAT preserved -- plus the ASan/UBSan
+build of the suite. **Hardware validation pending**: a file the stock player
+wrote with a fixed eqmid, then the patched player set to LDAC Auto, needs a
+real link to confirm the correction reaches the encoder -- the log line above
+is the check, and the listening test is whether the noise follows the mode.
