@@ -22,9 +22,13 @@
 #include <string.h>
 
 enum { STYLE, PALETTE, ACCENT, RGB, TINT, ART, DIM, BORDERLESS, ICONS, SCALE, HIDE,
-	SIZE, PLAYER, COVER, SAVER, SOURCE, FRAME, VIZ, EFFECT, FULL, ARROW, BOTH, RAIL, PAIR, N };
+	SIZE, PLAYER, COVER, SAVER, SOURCE, FRAME, VIZ, EFFECT, FULL, ARROW, BOTH, RAIL, PAIR,
+	// 1.9.5 facets (0 = follow the theme). Slots saved by 1.9.4 stop at PAIR and
+	// read the four as 0, so no saved profile is lost.
+	LAYOUT, CARDS, ICONFAM, WALL, N };
+enum { LEGACY_N = PAIR + 1 };
 static const int maximum[N] = {7,6,THEME_ACCENT_COUNT,0xffffff,1,1,90,1,1,110,31,
-	2,7,1,1,2,1,1,2,1,1,1,2,2};
+	2,7,1,1,2,1,1,2,1,1,1,2,2,2,3,2,2};
 typedef struct {
 	int v[N];
 	char order[7], face[128], icons[128], paper[128], file[128];
@@ -57,7 +61,8 @@ static look_t current(void) {
 		player_layout_get(),player_cover_tint_get(),screensaver_get_enabled(),screensaver_source(),
 		screensaver_style(),screensaver_get_visualizer(),screensaver_visualizer_style(),
 		screensaver_get_visualizer_fullscreen(),screensaver_get_show_chevron(),
-		quickpanel_both_sliders(),quickpanel_level_target(),quickpanel_level_pair()}};
+		quickpanel_both_sliders(),quickpanel_level_target(),quickpanel_level_pair(),
+		ui_layout_mode(),ui_card_shape(),ui_icon_mode(),ui_wallpaper_mode()}};
 	strcpy(a.order, home_order(config_get("ui","home_order","")));
 	snprintf(a.face,sizeof a.face,"%s",fonts_choice());
 	snprintf(a.icons,sizeof a.icons,"%s",iconset_active_name());
@@ -92,7 +97,7 @@ static look_t preset(int i) {
 // One bounded record plus the original resource names per slot.
 static bool store(int index, const look_t *a) {
 	const char *s = slots[index];
-	char buf[128];
+	char buf[192];
 	size_t n = 0;
 	for (int j=0;j<N;j++) {
 		int len=snprintf(buf+n,sizeof buf-n,"%d,",a->v[j]);
@@ -111,6 +116,7 @@ static bool store(int index, const look_t *a) {
 static bool read_slot(int index, look_t *a) {
 	const char *s=slots[index], *p=config_get(s,"v1","");
 	for (int j=0;j<N;j++) {
+		if (!*p && j>=LEGACY_N) { a->v[j]=0; continue; }
 		char *end;
 		long v=strtol(p,&end,10);
 		if (end==p || *end!=',' || v<0 || v>maximum[j]) return false;
@@ -159,6 +165,11 @@ static bool install(const look_t *a) {
 	else theme_set_accent(v[ACCENT]-1);
 	theme_set_dynamic_tint(v[TINT]);
 	theme_set_glass_borders_hidden(v[BORDERLESS]);
+	config_set_int("ui","layout_mode",v[LAYOUT]);
+	config_set_int("ui","card_shape",v[CARDS]);
+	config_set_int("ui","icon_mode",v[ICONFAM]);
+	config_set_int("ui","wallpaper_mode",v[WALL]);
+	theme_set_kind(theme_get_kind());
 	glassbg_sync();
 	player_cover_tint_set(v[COVER]);
 	player_layout_set(v[PLAYER]);
@@ -199,6 +210,9 @@ static bool resolve(int id, look_t *out) {
 		*out=current();
 		out->v[STYLE]=0;
 		out->v[PALETTE]=id-PROFILE_COUNT;
+		// Choosing a theme means its own defaults: the facets go back to
+		// "follow the theme" (Undo brings them back with the rest).
+		out->v[LAYOUT]=out->v[CARDS]=out->v[ICONFAM]=out->v[WALL]=0;
 		return false;
 	}
 	if (read_slot(id,out)) return true;
@@ -425,7 +439,6 @@ static void loaded(lv_event_t *e) {
 	static const unsigned colors[]={0x8db8e0,0x52baff,0xf4af36,0xffffff,0x87959a,0x4c9faa,0x646464,
 		0x343434,0xf5f5f5,0x819beb,0xffb946,0x000000,0x6984ae,0xb99ddf};
 	for (int j=0;j<14;j++) {
-		if (j%7==0) appearance_section(options,j?"profiles_tab":"looks_classic");
 		int id=(j+7)%14;
 		lv_obj_t *row=button(options,width,0,look_name(id),select_cb,id);
 		picks[id]=row;

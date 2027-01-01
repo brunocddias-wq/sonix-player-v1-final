@@ -1,4 +1,5 @@
 #include "src/gui/shell/profile_style.h"
+#include "src/gui/shell/main_menu.h"
 #include "gridpage.h"
 
 #include "lvgl/lvgl.h"
@@ -29,6 +30,13 @@
 #define COMPACT_EMPTY_ICON_MAX 56
 
 static bool compact_grid(void) { return bp_is_tempotec_v1(); }
+// Grande / Compacto for every grid page: Grande keeps the full-height tiles
+// and the regular caption; Compacto caps the tile at DENSE_TILE_H and uses a
+// 14 px caption and a smaller glyph, so more tiles are visible before the page
+// scrolls. The decision is made here once, for every menu and theme.
+#define DENSE_TILE_H 54
+static bool dense_grid(void) { return compact_grid() && !main_menu_large(); }
+static const lv_font_t *tile_font(void) { return dense_grid() ? &font_ui_14 : bp_tile_label_font(); }
 static int grid_gap(void) { return compact_grid() ? 6 : GRID_GAP; }
 
 // A compact list of the tiled menu pages. The entry arrays passed to
@@ -413,7 +421,8 @@ static int gridpage_geometry(const gridpage_theme_page_t *page, int *tile_w, int
 	*usable_w = (int)cfg->screen_width - 2 * (int)cfg->padding;
 	*usable_h = ((int)cfg->screen_height - top) - 2 * (int)cfg->padding;
 	*tile_w = (*usable_w - (page->columns - 1) * gap) / page->columns;
-	return (*usable_h - (page->rows - 1) * gap) / page->rows;
+	int fill = (*usable_h - (page->rows - 1) * gap) / page->rows;
+	return dense_grid() ? LV_MIN(fill, DENSE_TILE_H) : fill;
 }
 
 // Sizes every tile to tile_h and turns scrolling on when the rows no longer
@@ -480,7 +489,7 @@ static void gridpage_fit_labels(gridpage_theme_page_t *page) {
 	if (!page || !page->fit || !page->cfg || !compact_grid()) {
 		return;
 	}
-	const lv_font_t *font = bp_tile_label_font();
+	const lv_font_t *font = tile_font();
 	int line_h = lv_font_get_line_height(font);
 	int count = (int)lv_obj_get_child_count(page->grid);
 	lv_obj_update_layout(page->grid);
@@ -567,26 +576,34 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 		return;
 	}
 
-	bool tokyo = theme_uses_function_glyphs();
+	bool tokyo = theme_uses_function_glyphs(); // the layout: horizontal keyline-free tiles
+	bool glyph = theme_icon_glyphs();          // the icon family, a facet of its own
 	int style = compact_grid() ? profile_style() : 0;
 	bool horizontal = tokyo && compact_grid() && style != 1 && style != 4;
 	for (int i = 0; i < page->count; i++) {
 		const lv_image_dsc_t *icon = page->normal_icons[i];
 		theme_semantic_t tone = THEME_SEMANTIC_BLUE;
-		if (tokyo) {
+		if (glyph) {
 			gridpage_tokyo_icon(page->labels[i], &icon, &tone);
 		} else {
 			gridpage_classic_icon(page->labels[i], &icon);
 		}
-		int icon_size = tokyo ? (compact_grid() ? 22 : 42) : (compact_grid() ? COMPACT_TILE_ICON_MAX : 0);
+		int icon_size = glyph ? (compact_grid() ? (horizontal ? 22 : 30) : 42) : (compact_grid() ? COMPACT_TILE_ICON_MAX : 0);
+		if (dense_grid() && !horizontal && icon_size > 26) icon_size = 26;
 		if ((style == 1 || style == 4) && lv_obj_get_height(lv_obj_get_child(page->grid, i)) >= 66)
 			icon_size = style == 1 ? 30 : 26;
 		// Liquid Glass turns the tinted glyph into an iOS-style app badge inside
 		// gridpage_set_tile_icon_style, so every page gets the same treatment.
-		gridpage_set_tile_icon_style(page->grid, i, icon, icon_size, tokyo, theme_semantic_color(tone), false);
+		gridpage_set_tile_icon_style(page->grid, i, icon, icon_size, glyph, theme_semantic_color(tone), false);
 		gridpage_set_tile_orientation(page->grid, i, horizontal);
 
 		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
+		if (tile && compact_grid()) {
+			lv_obj_t *caption = tile_label_object(tile);
+			if (caption && lv_obj_get_style_text_font(caption, LV_PART_MAIN) != tile_font()) {
+				lv_obj_set_style_text_font(caption, tile_font(), 0);
+			}
+		}
 		if (tile) {
 			lv_obj_set_style_radius(tile, profile_radius(style, bp_tile_radius()), 0);
 			// Tokyo Night tiles are separated by gaps and fill, not keylines.
@@ -739,7 +756,7 @@ void gridpage_set_tile_label_lines(lv_obj_t *grid, int index, int lines) {
 	}
 
 	lines = LV_CLAMP(lines, 1, 3);
-	const lv_font_t *font = compact_grid() ? bp_tile_label_font() : &font_ui_24_bold;
+	const lv_font_t *font = compact_grid() ? tile_font() : &font_ui_24_bold;
 	lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
 	lv_obj_set_style_text_line_space(label, 0, 0);
 	lv_obj_set_height(label, lv_font_get_line_height(font) * lines);
@@ -856,7 +873,7 @@ static void add_tile(lv_obj_t *grid, const grid_entry_t *entry, int width, int h
 	lv_obj_t *label = lv_label_create(tile);
 	lv_label_set_text(label, tr(entry->label));
 	lv_obj_add_style(label, &theme_style_text, 0);
-	const lv_font_t *label_font = compact ? bp_tile_label_font() : &font_ui_24_bold;
+	const lv_font_t *label_font = compact ? tile_font() : &font_ui_24_bold;
 	lv_obj_set_style_text_font(label, label_font, 0);
 	lv_obj_set_width(label, lv_pct(100));
 	lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);

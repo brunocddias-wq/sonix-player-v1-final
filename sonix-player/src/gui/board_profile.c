@@ -6,6 +6,7 @@
 // pair -- and it is not one any more: one board, one panel, one set of sizes.
 
 #include "src/gui/board_profile.h"
+#include "src/system/core/config.h"
 
 #include "src/gui/fonts/fonts.h"
 
@@ -20,7 +21,11 @@ int bp_screen_w(void) { return 240; }
 int bp_screen_h(void) { return 320; }
 int bp_padding(void) { return 6; }
 int bp_status_bar_h(void) { return 24; }
-int bp_tile_radius(void) { return 10; }
+int bp_tile_radius(void) {
+	static const int shape[] = {10, 4, 12, 22};
+	long facet = config_get_int("ui", "card_shape", 0);
+	return shape[facet >= 1 && facet <= 3 ? facet : 0];
+}
 int bp_screen_corner_radius(void) { return 16; }
 int bp_header_button_size(void) { return 36; }
 int bp_header_button_gap(void) { return 4; }

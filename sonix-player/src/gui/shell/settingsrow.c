@@ -17,6 +17,7 @@
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/main_menu.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
@@ -28,8 +29,70 @@
 #define TOGGLE_SLIDER_OPEN_H 180
 
 static bool compact_rows(void) { return bp_is_tempotec_v1(); }
-static int row_height(void) { return compact_rows() ? 56 : ROW_HEIGHT; }
-static int toggle_slider_open_h(void) { return compact_rows() ? 112 : TOGGLE_SLIDER_OPEN_H; }
+// Grande / Compacto, one rule for every settings row: Grande keeps the 56 px
+// rows and 24 px names meant for reading and touch; Compacto trades them for
+// 42 px rows and 20 px names, so about a third more rows fit the panel.
+// Whether list rows carry their leading glyph: the function-glyph themes
+// always do; a list layout on any other theme gets them too (its rows would
+// be bare text otherwise), unless the Icons facet asks for the classic look.
+static bool glyph_rows(void) {
+	int icons = ui_icon_mode();
+	if (icons) return icons == FACET_ICONS_GLYPH;
+	return theme_uses_function_glyphs() || ui_layout_mode() == FACET_LAYOUT_LIST;
+}
+static bool dense_rows(void) { return compact_rows() && !main_menu_large(); }
+static int row_height(void) { return compact_rows() ? (dense_rows() ? 42 : 56) : ROW_HEIGHT; }
+static int toggle_slider_open_h(void) { return compact_rows() ? (dense_rows() ? 96 : 112) : TOGGLE_SLIDER_OPEN_H; }
+
+// Heights this file manages itself (plain rows and toggle cards). A caller
+// that sets its own height takes the object out of the list, because the
+// recorded height no longer matches; a density change or a wrapped name then
+// leaves it alone.
+#define SETTINGSROW_MAX_MANAGED 384
+static struct {
+	lv_obj_t *obj;
+	int32_t h;
+} managed[SETTINGSROW_MAX_MANAGED];
+static int managed_count;
+
+static int managed_find(lv_obj_t *obj) {
+	for (int i = 0; i < managed_count; i++) {
+		if (managed[i].obj == obj) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+static void managed_deleted_cb(lv_event_t *e) {
+	int i = managed_find(lv_event_get_target(e));
+	if (i >= 0) {
+		managed[i] = managed[--managed_count];
+	}
+}
+
+static void managed_add(lv_obj_t *obj, int32_t h) {
+	if (managed_count < SETTINGSROW_MAX_MANAGED) {
+		managed[managed_count].obj = obj;
+		managed[managed_count].h = h;
+		managed_count++;
+		lv_obj_add_event_cb(obj, managed_deleted_cb, LV_EVENT_DELETE, NULL);
+	}
+}
+
+// Sets the height of an object this file manages; false when the caller took
+// the height over.
+static bool managed_set_height(lv_obj_t *obj, int32_t h) {
+	int i = managed_find(obj);
+	if (i < 0 || lv_obj_get_height(obj) != managed[i].h) {
+		return false;
+	}
+	if (h != managed[i].h) {
+		managed[i].h = h;
+		lv_obj_set_height(obj, h);
+	}
+	return true;
+}
 
 int settingsrow_corner_button_size(gui_config_t *cfg) {
 	return cfg && cfg->screen_width < 320 ? 36 : CORNER_BTN_SIZE;
@@ -298,43 +361,62 @@ static void fit_title(lv_obj_t *label, int width) {
 	}
 }
 
-// The same treatment as fit_title(), for a row name.
-//
-// Needed by verbose languages: the German "Auf Werkseinstellungen
-// zuruecksetzen" reaches the card's inner edge exactly at 24 px, so any
-// slightly longer entry is cut off by the border.
-//
-// Anything that already fits is left alone: the size drops only when needed,
-// like the page title, so rows in other languages are untouched.
-static void fit_row_label(lv_obj_t *label, int32_t width) {
-	// The 240-pixel V1 sometimes has both a translated row name and a live
-	// value (the Bluetooth adapter name) on the same line. The regular 24/22/20
-	// sequence can still be wider than the space left beside that value, so
-	// compact rows get smaller steps too. They are only used when needed.
-	static lv_font_t *const REGULAR_STEPS[] = {&font_ui_24, &font_ui_22, &font_ui_20};
-	static lv_font_t *const COMPACT_STEPS[] = {&font_ui_24, &font_ui_22, &font_ui_20, &font_ui_18, &font_ui_16,
-												  &font_ui_14};
-	lv_font_t *const *steps = compact_rows() ? COMPACT_STEPS : REGULAR_STEPS;
-	const size_t count = compact_rows() ? sizeof(COMPACT_STEPS) / sizeof(COMPACT_STEPS[0])
-												 : sizeof(REGULAR_STEPS) / sizeof(REGULAR_STEPS[0]);
-
+// One rule for every row and card name, so a long translation can never run
+// under a switch, a value or a chevron: the name takes the largest size
+// (24 down to 16 px) that keeps it on one line in `width`; a name that still
+// does not fit wraps, at 18 px and then 16 px, over at most `max_lines` lines,
+// and the last resort is the dotted end on the last line. Returns the height
+// the name needs; the caller grows the row to it.
+static int32_t fit_name(lv_obj_t *label, int32_t width, int max_lines) {
+	static lv_font_t *const STEPS[] = {&font_ui_24, &font_ui_22, &font_ui_20, &font_ui_18, &font_ui_16};
 	const char *text = lv_label_get_text(label);
-	if (!text || !text[0] || width <= 0) {
-		return;
+	if (!text) {
+		text = "";
 	}
-
-	for (size_t i = 0; i < count; i++) {
+	if (width <= 0) {
+		return lv_obj_get_height(label);
+	}
+	lv_font_t *chosen = STEPS[4];
+	int lines = 1;
+	bool found = false;
+	for (size_t i = dense_rows() ? 2 : 0; i < 5 && !found; i++) {
 		lv_point_t size;
-		lv_text_get_size(&size, text, steps[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-		if (size.x <= width || i + 1 == count) {
-			// Only when it actually changes: setting the same font again
-			// retriggers layout, and this runs from a layout event.
-			if (lv_obj_get_style_text_font(label, LV_PART_MAIN) != steps[i]) {
-				lv_obj_set_style_text_font(label, steps[i], 0);
-			}
-			return;
+		lv_text_get_size(&size, text, STEPS[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+		if (size.x <= width) {
+			chosen = STEPS[i];
+			found = true;
 		}
 	}
+	if (!found && max_lines > 1) {
+		for (size_t i = 3; i < 5 && !found; i++) {
+			lv_point_t size;
+			lv_text_get_size(&size, text, STEPS[i], 0, 0, width, LV_TEXT_FLAG_NONE);
+			int32_t line_h = lv_font_get_line_height(STEPS[i]);
+			int wrapped = (size.y + line_h / 2) / line_h;
+			if (wrapped <= max_lines) {
+				chosen = STEPS[i];
+				lines = LV_MAX(1, wrapped);
+				found = true;
+			}
+		}
+		if (!found) {
+			lines = max_lines;
+		}
+	}
+	int32_t line_h = lv_font_get_line_height(chosen);
+	if (lv_obj_get_style_text_font(label, LV_PART_MAIN) != chosen) {
+		lv_obj_set_style_text_font(label, chosen, 0);
+	}
+	lv_label_set_long_mode(label, lines > 1 ? LV_LABEL_LONG_DOT : LV_LABEL_LONG_CLIP);
+	lv_obj_set_style_text_line_space(label, 0, 0);
+	int32_t height = lines * line_h;
+	if (lv_obj_get_width(label) != width) {
+		lv_obj_set_width(label, width);
+	}
+	if (lv_obj_get_height(label) != height) {
+		lv_obj_set_height(label, height);
+	}
+	return height;
 }
 
 // Space left between the row name and whatever sits to its right.
@@ -369,6 +451,8 @@ static int leading_icon_count;
 static int caption_count;
 static bool settingsrow_refresh_registered;
 static void fit_row(lv_obj_t *row);
+static void toggle_card_cb(lv_event_t *e);
+static void toggle_card_fit(lv_obj_t *card);
 static void settingsrow_refresh_theme(void);
 
 static lv_obj_t *settingsrow_leading_icon(lv_obj_t *row) {
@@ -456,7 +540,7 @@ static void fit_row(lv_obj_t *row) {
 	// Function-glyph icons reserve width only in those themes; accent icons
 	// reserve it everywhere so their labels never run underneath the glyph.
 	lv_obj_t *leading = settingsrow_leading_icon(row);
-	int32_t leading_width = (theme_uses_function_glyphs() || settingsrow_icon_is_accent(row)) && leading ? lv_obj_get_width(leading) + ROW_LABEL_GAP : 0;
+	int32_t leading_width = (glyph_rows() || settingsrow_icon_is_accent(row)) && leading ? lv_obj_get_width(leading) + ROW_LABEL_GAP : 0;
 	avail -= leading_width;
 
 	lv_obj_t *caption = settingsrow_caption(row);
@@ -505,7 +589,9 @@ static void fit_row(lv_obj_t *row) {
 	}
 
 	if (caption) {
-		lv_obj_set_height(row, row_height());
+		if (!managed_set_height(row, row_height())) {
+			lv_obj_set_height(row, row_height());
+		}
 		lv_obj_set_style_text_font(label, &font_ui_24, 0);
 	}
 	lv_obj_align(label, LV_ALIGN_LEFT_MID, leading_width, 0);
@@ -515,7 +601,15 @@ static void fit_row(lv_obj_t *row) {
 		lv_obj_set_width(label, LV_MAX(1, avail));
 		return;
 	}
-	fit_row_label(label, avail);
+	// The name gets its own area: what is left beside the value or chevron.
+	// It wraps over up to two lines and the row grows to hold them.
+	int32_t name_h = fit_name(label, LV_MAX(1, avail), 2);
+	int32_t row_h = lv_obj_get_height(row);
+	int32_t row_pad = LV_MAX(0, row_h - lv_obj_get_content_height(row));
+	int32_t wanted_h = LV_MAX(row_height(), name_h + row_pad + 8);
+	if (!caption && row_h != wanted_h) {
+		managed_set_height(row, wanted_h);
+	}
 }
 
 static void row_resized_cb(lv_event_t *e) { fit_row(lv_event_get_target(e)); }
@@ -713,10 +807,27 @@ static void settingsrow_refresh_theme(void) {
 		theme_apply_slider_knob(built_sliders[i]);
 	}
 
-	bool function_glyphs = theme_uses_function_glyphs();
+	bool function_glyphs = glyph_rows();
 	for (int i = 0; i < built_card_count; i++) {
 		if (compact_rows()) lv_obj_set_style_radius(built_cards[i], profile_radius(row_profile, bp_tile_radius()), 0);
 		settingsrow_card_edges(built_cards[i], settingsrow_edges_flat(built_cards[i]));
+	}
+	// Grande / Compacto: every managed row and toggle card goes back to the
+	// base height of the current density, then grows again if its name wraps.
+	for (int i = 0; i < managed_count; i++) {
+		lv_obj_t *obj = managed[i].obj;
+		bool is_row = lv_obj_check_type(obj, &lv_button_class);
+		if (lv_obj_get_height(obj) == managed[i].h && lv_obj_get_user_data(obj) == NULL) {
+			managed_set_height(obj, row_height());
+		}
+		if (is_row) {
+			fit_row(obj);
+		} else {
+			toggle_card_fit(obj);
+		}
+	}
+	for (int i = 0; i < built_card_count; i++) {
+		toggle_card_fit(built_cards[i]);
 	}
 	for (int i = 0; i < leading_icon_count; i++) {
 		lv_obj_t *row = leading_icons[i].row;
@@ -878,6 +989,7 @@ lv_obj_t *settingsrow_slider(lv_obj_t *parent, const char *name, int steps, lv_o
 
 lv_obj_t *settingsrow_toggle(lv_obj_t *parent, const char *name, lv_obj_t **switch_out, lv_event_cb_t cb) {
 	lv_obj_t *card = make_card(parent, name, NULL, row_height());
+	managed_add(card, row_height());
 
 	// The name sits on the row midline like every other option row; pages that
 	// add a subtitle move it up themselves.
@@ -890,8 +1002,6 @@ lv_obj_t *settingsrow_toggle(lv_obj_t *parent, const char *name, lv_obj_t **swit
 	// holds, which is enough for every name in every language the player ships.
 	lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
 	lv_obj_set_width(label, lv_pct(100));
-	lv_obj_set_style_max_width(label, lv_pct(100), 0);
-	lv_obj_set_style_pad_right(label, compact_rows() ? 60 : TOGGLE_RESERVED, 0);
 
 	lv_obj_t *toggle = lv_switch_create(card);
 	lv_obj_set_size(toggle, compact_rows() ? 48 : 68, compact_rows() ? 28 : 36);
@@ -901,6 +1011,7 @@ lv_obj_t *settingsrow_toggle(lv_obj_t *parent, const char *name, lv_obj_t **swit
 	// white after a switch to the dark theme.
 	theme_apply_switch(toggle);
 	lv_obj_add_event_cb(toggle, cb, LV_EVENT_VALUE_CHANGED, NULL);
+	lv_obj_add_event_cb(card, toggle_card_cb, LV_EVENT_SIZE_CHANGED, NULL);
 
 	if (switch_out) {
 		*switch_out = toggle;
@@ -919,6 +1030,41 @@ typedef struct {
 	int closed_h;
 	int open_h;
 } toggle_slider_t;
+
+// Name, switch and (for the slider variant) value of a toggle card, each in
+// its own area: the name takes what the switch leaves and wraps over two lines
+// instead of running underneath it, and the card grows to hold it.
+static void toggle_card_fit(lv_obj_t *card) {
+	if (!card || lv_obj_get_child_count(card) < 2) {
+		return;
+	}
+	lv_obj_t *label = lv_obj_get_child(card, 0);
+	lv_obj_t *toggle = lv_obj_get_child(card, 1);
+	if (!lv_obj_check_type(label, &lv_label_class) || !lv_obj_check_type(toggle, &lv_switch_class)) {
+		return;
+	}
+	int32_t avail = lv_obj_get_content_width(card) - lv_obj_get_width(toggle) - ROW_LABEL_GAP;
+	if (avail <= 0) {
+		return;
+	}
+	int32_t name_h = fit_name(label, avail, 2);
+	int32_t pad_v = lv_obj_get_style_pad_top(card, LV_PART_MAIN) + lv_obj_get_style_pad_bottom(card, LV_PART_MAIN);
+	toggle_slider_t *ts = lv_obj_get_user_data(card);
+	if (ts && ts->name == label) {
+		int32_t extra = LV_MAX(0, name_h - lv_font_get_line_height(&font_ui_24));
+		ts->open_h = toggle_slider_open_h() + extra;
+		ts->closed_h = LV_MAX(row_height(), name_h + pad_v + 4);
+		lv_obj_align(ts->value, LV_ALIGN_TOP_LEFT, 0, (compact_rows() ? 28 : 42) + extra);
+		int32_t wanted = lv_obj_is_hidden(ts->slider) ? ts->closed_h : ts->open_h;
+		if (lv_obj_get_height(card) != wanted) {
+			lv_obj_set_height(card, wanted);
+		}
+		return;
+	}
+	managed_set_height(card, LV_MAX(row_height(), name_h + pad_v + 8));
+}
+
+static void toggle_card_cb(lv_event_t *e) { toggle_card_fit(lv_event_get_target(e)); }
 
 void settingsrow_toggle_slider_expanded(lv_obj_t *card, bool expanded) {
 	toggle_slider_t *ts = card ? lv_obj_get_user_data(card) : NULL;
@@ -963,6 +1109,7 @@ lv_obj_t *settingsrow_toggle_slider(lv_obj_t *parent, const char *name, int step
 	lv_obj_align(toggle, LV_ALIGN_TOP_RIGHT, 0, compact_rows() ? -2 : -4);
 	theme_apply_switch(toggle);
 	lv_obj_add_event_cb(toggle, toggle_cb, LV_EVENT_VALUE_CHANGED, NULL);
+	lv_obj_add_event_cb(card, toggle_card_cb, LV_EVENT_SIZE_CHANGED, NULL);
 
 	lv_obj_t *value = lv_label_create(card);
 	lv_obj_add_style(value, &theme_style_text_dim, 0);
@@ -1100,6 +1247,7 @@ lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_o
 	lv_obj_t *row = lv_btn_create(parent);
 	lv_obj_set_width(row, lv_pct(100));
 	lv_obj_set_height(row, row_height());
+	managed_add(row, row_height());
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
 	lv_obj_set_style_radius(row, compact_rows() ? bp_tile_radius() : ROW_RADIUS, 0);
@@ -1123,7 +1271,7 @@ lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_o
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
 	lv_obj_align(label, LV_ALIGN_LEFT_MID, 0, 0);
 
-	// The name steps down a size if it does not fit; see fit_row_label(). Hooked
+	// The name steps down a size if it does not fit; see fit_name(). Hooked
 	// to the resize event rather than called now, because the row has no width
 	// yet at this point -- and to the style event, which is how a change of
 	// text size reaches a row whose size stays the same.
@@ -1135,6 +1283,11 @@ lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_o
 		lv_obj_add_style(*value_out, &theme_style_text_dim, 0);
 		lv_obj_set_style_text_font(*value_out, &font_ui_24, 0);
 		lv_obj_align(*value_out, LV_ALIGN_RIGHT_MID, 0, 0);
+		// The value owns the right-hand area but never more than 45% of the
+		// row: a long value (file name, adapter name) ends in dots instead of
+		// pushing the name out.
+		lv_label_set_long_mode(*value_out, LV_LABEL_LONG_DOT);
+		lv_obj_set_style_max_width(*value_out, lv_pct(45), 0);
 		lv_obj_add_event_cb(*value_out, row_value_resized_cb, LV_EVENT_SIZE_CHANGED, row);
 	} else {
 		// A plain row opens another page, which the chevron announces; rows

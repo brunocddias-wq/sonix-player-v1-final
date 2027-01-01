@@ -149,7 +149,8 @@ static void arrange_home(int style) {
 	int count = 6;
 	for (int i = 0; i < 5; i++) count -= (hide >> i) & 1;
 	bool large = main_menu_large();
-	int cols = home_is_list(style) ? 1 : style == 4 && (!large || main_menu_icons_only()) ? 3 : 2;
+	bool list = home_layout_is_list(style);
+	int cols = list ? 1 : style == 4 && main_menu_icons_only() ? 3 : 2;
 	cols = LV_MIN(cols, count);
 	int rows = (count + cols - 1) / cols;
 	int gap = style == 7 && large ? 4 : style == 5 ? 1 : style == 3 ? 3 : 6;
@@ -160,7 +161,7 @@ static void arrange_home(int style) {
 	int h = (height - gap * (rows - 1)) / rows;
 	// A list may extend past the live strip. Keep full-height hit targets,
 	// let LVGL scroll them and preserve the existing object/focus order.
-	if (large && home_is_list(style)) {
+	if (large && list) {
 		int visible = LV_MIN(rows, 5);
 		h = LV_MAX((height - gap * (visible - 1)) / visible, LV_MAX(42, lv_font_get_line_height(&font_ui_20) + 12));
 		if (rows * h + gap * (rows - 1) > height) {
@@ -247,6 +248,7 @@ static void main_menu_refresh_tiles(void) {
 
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
+	bool glyph = theme_icon_glyphs();
 	bool icons_only = main_menu_icons_only();
 	bool books = main_menu_books();
 	bool browse = main_menu_browse();
@@ -256,15 +258,20 @@ static void main_menu_refresh_tiles(void) {
 	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
 	int style = compact ? home_style() : 0;
 	bool large = main_menu_large();
-	bool native_label = large && tokyo && !config_get("ui", "icon_set", "")[0];
+	bool native_label = large && glyph && !config_get("ui", "icon_set", "")[0];
 	lv_obj_set_scrollable(menu_grid, false);
-	if (style) arrange_home(style);
+	bool list_layout = compact && home_layout_is_list(style);
+	if (style || list_layout) arrange_home(style);
 	if (!lv_obj_is_scrollable(menu_grid)) lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
-	bool horizontal = style ? home_is_list(style) && !icons_only : !large && compact && tokyo && !icons_only;
+	// Compacto is the same home in every theme: icon-beside-caption tiles and
+	// the live strip below, so the six entries take less height and the
+	// player stays one tap away.
+	bool horizontal = list_layout ? !icons_only : style ? false : !large && compact && !icons_only;
 	for (int i = 0; i < 6; i++) {
 		lv_obj_t *tile = lv_obj_get_child(menu_grid, i);
-		int icon_size = tokyo ? (compact ? 22 : 46) : (compact ? 46 : 0);
+		int icon_size = glyph ? (compact ? (horizontal ? 22 : 30) : 46) : (compact ? (horizontal ? 22 : 46) : 0);
 		if (style) icon_size = style == 7 ? 32 : style >= 5 ? 22 : style == 3 ? 20 : style == 4 ? 34 : 28;
+		if (list_layout && (!style || !home_is_list(style))) icon_size = 22;
 		if (compact) {
 			lv_obj_t *caption = lv_obj_get_child(tile, -1);
 			const lv_font_t *face = large ? (horizontal ? &font_ui_20 : &font_ui_16) : bp_tile_label_font();
@@ -290,9 +297,9 @@ static void main_menu_refresh_tiles(void) {
 			icon_size = LV_MAX(1, (icon_size * 95 + 50) / 100);
 		}
 
-		const lv_image_dsc_t *source = tokyo ? TOKYO_MENU_ICONS[i] : NORMAL_MENU_ICONS[i];
-		if (i == 0 && browse) source = tokyo ? &icon_folder : &icon_menu_explorer;
-		if (i == 3 && books) source = tokyo ? &icon_files_book : &icon_menu_books;
+		const lv_image_dsc_t *source = glyph ? TOKYO_MENU_ICONS[i] : NORMAL_MENU_ICONS[i];
+		if (i == 0 && browse) source = glyph ? &icon_folder : &icon_menu_explorer;
+		if (i == 3 && books) source = glyph ? &icon_files_book : &icon_menu_books;
 		// Slot 3's pre-rendered art is the Audiobooks drawing; the DAC that
 		// holds the slot now draws its own source, scaled like Browse's.
 		if ((icons_only || native_label) && !(i == 0 && browse) && i != 3) {
@@ -302,13 +309,13 @@ static void main_menu_refresh_tiles(void) {
 			// transform and its extra edge interpolation. Other menus and the
 			// compact layout continue to use their original sources and sizes.
 			// Slot 2 shows Audiobooks now, whose pre-rendered art is slot 3's.
-			const lv_image_dsc_t *native = main_menu_icon_native(i == 2 ? 3 : i, tokyo, icon_size);
+			const lv_image_dsc_t *native = main_menu_icon_native(i == 2 ? 3 : i, glyph, icon_size);
 			if (native) {
 				source = native;
 			}
 		}
 		gridpage_set_tile_label_hidden(menu_grid, i, icons_only);
-		if (tokyo) {
+		if (glyph) {
 			// Keep the decorative left-column glow only in the labeled layout.
 			// Liquid Glass suppresses it inside gridpage_set_tile_icon_style,
 			// where the tinted glyph becomes an iOS-style app badge instead.
@@ -353,7 +360,8 @@ static void main_menu_refresh_tiles(void) {
 // inside the card, including after a font-size or theme change.
 static void main_menu_layout_tokyo_home(bool force) {
 	if (!menu_grid || !menu_cfg || !mini_player || !mini_player_copy || home_style() == 7 ||
-			!bp_is_tempotec_v1() || (!theme_uses_function_glyphs() && !home_style())) {
+			!bp_is_tempotec_v1() || (!theme_uses_function_glyphs() && !home_style() && main_menu_large() &&
+			 !home_layout_is_list(0))) {
 		return;
 	}
 
@@ -530,7 +538,8 @@ static void main_menu_refresh_theme(void) {
 
 	bool compact = bp_is_tempotec_v1();
 	bool tokyo = theme_uses_function_glyphs();
-	bool prototype_layout = compact && home_style() != 7 && (tokyo || home_style());
+	bool prototype_layout = compact && home_style() != 7 &&
+		(tokyo || home_style() || !main_menu_large() || home_layout_is_list(home_style()));
 	static int previous_style;
 	if (previous_style != home_style()) {
 		lv_obj_scroll_to_y(menu_grid, 0, LV_ANIM_OFF);
@@ -581,6 +590,9 @@ void main_menu_set_large(bool enabled) {
 	config_set_bool("ui", "large_menu", enabled);
 	config_save();
 	main_menu_refresh_theme();
+	// Every other page re-measures for the new density through the same
+	// refresh the theme uses.
+	theme_repaint();
 }
 
 void main_menu_set_icons_only(bool enabled) {

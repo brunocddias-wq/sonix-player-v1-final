@@ -14,10 +14,15 @@ static inline int profile_style(void) {
 
 static inline int profile_radius(int style, int fallback) {
 	static const unsigned char radius[] = {0, 18, 22, 4, 2, 0, 16, 9};
+	static const unsigned char shape[] = {0, 4, 12, 22};
+	int facet = ui_card_shape();
+	if (facet) return shape[facet];
 	return style ? radius[style] : fallback;
 }
 
 static inline bool profile_list_menu(void) {
+	int mode = ui_layout_mode();
+	if (mode) return mode == FACET_LAYOUT_LIST;
 	int id = profile_style();
 	return id != 1 && id != 4 && id != 7 && theme_uses_function_glyphs();
 }

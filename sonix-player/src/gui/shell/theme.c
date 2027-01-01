@@ -569,16 +569,21 @@ static void apply_palette(void) {
 	// is drawn just outside the box and moves nothing. Only Liquid Glass draws
 	// it; elsewhere the properties are taken back out so the cards and bars
 	// keep the edge-free look they have always had.
+	//
+	// The rim is drawn INSIDE the box (outline pad = -width): a rim outside
+	// a card that fills its parent's width is clipped by the parent, which
+	// left only the rounded corners visible. Inside, every edge shows, and
+	// hiding borders (width 0) still changes nothing but the paint.
 	if (glass) {
 		// Tinted glass (Dynamic tint) borrows the accent for the frost, the
 		// gradient and the rim; clear glass keeps them neutral white.
 		lv_style_set_bg_color(&theme_style_card, theme_glass_frost());
 		lv_style_set_outline_width(&theme_style_panel, rim_w);
-		lv_style_set_outline_pad(&theme_style_panel, 0);
+		lv_style_set_outline_pad(&theme_style_panel, -rim_w);
 		lv_style_set_outline_color(&theme_style_panel, theme_glass_rim());
 		lv_style_set_outline_opa(&theme_style_panel, THEME_GLASS_EDGE_OPA);
 		lv_style_set_outline_width(&theme_style_card, rim_w);
-		lv_style_set_outline_pad(&theme_style_card, 0);
+		lv_style_set_outline_pad(&theme_style_card, -rim_w);
 		lv_style_set_outline_color(&theme_style_card, theme_glass_rim());
 		lv_style_set_outline_opa(&theme_style_card, THEME_GLASS_EDGE_OPA);
 		lv_style_set_radius(&theme_style_card, 16);
@@ -603,7 +608,7 @@ static void apply_palette(void) {
 	bool oled = selected_kind == THEME_KIND_OLED;
 	lv_color_t pressed = oled ? lv_color_make(OLED_PRESSED_LEVEL, OLED_PRESSED_LEVEL, OLED_PRESSED_LEVEL) : active->surface_pressed;
 	int style = profile_style();
-	if (style) lv_style_set_radius(&theme_style_card, profile_radius(style, 0));
+	if (style || ui_card_shape()) lv_style_set_radius(&theme_style_card, profile_radius(style, 0));
 	if (style == 2) {
 		lv_style_set_bg_color(&theme_style_card, lv_color_hex(0x123b48));
 		lv_style_set_bg_opa(&theme_style_card, LV_OPA_70);
@@ -613,7 +618,7 @@ static void apply_palette(void) {
 	lv_style_set_bg_opa(&theme_style_card_pressed, glass ? THEME_GLASS_CARD_PRESSED_OPA : LV_OPA_COVER);
 	if (glass) {
 		lv_style_set_outline_width(&theme_style_card_pressed, rim_w);
-		lv_style_set_outline_pad(&theme_style_card_pressed, 0);
+		lv_style_set_outline_pad(&theme_style_card_pressed, -rim_w);
 		lv_style_set_outline_color(&theme_style_card_pressed, theme_glass_rim());
 		lv_style_set_outline_opa(&theme_style_card_pressed, THEME_GLASS_EDGE_OPA);
 		lv_style_set_radius(&theme_style_card_pressed, 16);
@@ -1258,6 +1263,12 @@ bool theme_uses_function_glyphs(void) {
 	// -- with its glyphs drawn as iOS-style app badges (see glassicons.c).
 	return selected_kind == THEME_KIND_TOKYO_NIGHT || selected_kind == THEME_KIND_AMBER_ON_BLACK ||
 		   selected_kind == THEME_KIND_OLED || selected_kind == THEME_KIND_LIQUID_GLASS;
+}
+
+bool theme_icon_glyphs(void) {
+	int mode = ui_icon_mode();
+	if (mode) return mode == FACET_ICONS_GLYPH;
+	return theme_uses_function_glyphs();
 }
 
 lv_color_t theme_ink_on(lv_color_t fill) { return theme_color_is_light(fill) ? lv_color_black() : lv_color_white(); }
