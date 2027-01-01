@@ -1,0 +1,26 @@
+WHAT IT IS FOR
+Listen to spoken-word books stored on the card, always picking up where you left off.
+
+WHERE TO PUT BOOKS
+Copy books to the Audiobooks folder on the card (one file per book, or one folder per book with one file per part). Then open Audiobooks and tap Scan audiobooks.
+
+THE AUDIOBOOKS SCREEN
+- Continue listening: shows the book in progress with its cover (if it has one), percent done and time left. One tap on Resume carries on from the saved point.
+- The percent and the time left only appear once Sonix knows the length of every file of the book, which happens after each file has played once. Until then a multi-part book shows just the part (for example Part 2/5).
+- My shelf: In progress, Not started and Finished, each with a count. Library shows every book; Authors and Series group them.
+- Chapters, Bookmarks and About this book show up while a book is in the player.
+- Bookmarks (outside the current book) lists the books that have bookmarks.
+- Listening opens the listening options.
+- In the grid appearance the Audiobooks home has the same shortcuts as tiles, and My shelf opens the card and the lists.
+
+LISTENING OPTIONS
+- Back button and forward button: 10, 30 or 60 seconds.
+- Stop at the end of the chapter.
+- Timer.
+- Rewind after pause: when you resume after a pause, it steps back a few seconds so you can get your bearings.
+- Speed is chosen in the player.
+
+TIPS
+- Hold a book in a list to see its options.
+- A book heard to the end moves to Finished and starts over.
+- The ? button opens this chapter.

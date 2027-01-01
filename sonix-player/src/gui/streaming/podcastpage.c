@@ -35,6 +35,7 @@
 #include "src/system/core/region.h"
 #include "src/system/playback/playlist.h"
 #include "src/system/streaming/podcast.h"
+#include "src/gui/shell/manual.h"
 #include "src/system/streaming/podcastcache.h"
 #include "src/system/streaming/podcastdl.h"
 #include "src/system/streaming/podcastplayed.h"
@@ -1402,7 +1403,7 @@ static void fill_list(int from) {
 		// whose list really is empty, rather than as a subtitle that stays over
 		// a full one.
 		lv_label_set_text(list_empty,
-						  list_kind == JOB_FOLLOWED ? tr("podcast_none_followed") : tr("nothing_to_show"));
+						  list_kind == JOB_FOLLOWED ? tr("podcast_empty_hint") : tr("nothing_to_show"));
 		lv_obj_set_hidden(list_empty, false);
 	} else {
 		lv_obj_set_hidden(list_empty, true);
@@ -4084,6 +4085,11 @@ static void sleep_wheel_cb(lv_event_t *e) {
 	sleeptimer_set_minutes(SLEEPTIMER_PODCAST, settingsrow_duration_minutes(&sleep_row));
 }
 
+static void help_row_cb(lv_event_t *e) {
+	(void)e;
+	manual_open("podcasts");
+}
+
 static void build_settings_page(gui_config_t *cfg) {
 	build_controls_page(cfg);
 	build_region_page(cfg);
@@ -4091,6 +4097,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	settings_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(settings_screen, cfg, "podcast_settings");
 
+	settingsrow_add(container, "podcast_help", NULL, help_row_cb, NULL);
 	settingsrow_add(container, "change_controls", NULL, switch_screen_cb, controls_screen);
 	settingsrow_add(container, "podcast_region", &region_value, open_region_cb, NULL);
 	build_order_card(container);

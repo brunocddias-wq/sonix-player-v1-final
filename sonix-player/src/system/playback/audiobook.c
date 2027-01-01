@@ -503,11 +503,28 @@ double audiobook_saved_position(const char *filepath) {
 	return seconds > 0 ? seconds : 0;
 }
 
+static char duration_noted[512];
+
 void audiobook_note_position(double seconds, double total, bool force) {
 	pthread_mutex_lock(&lock);
 	if (!current_is_book || seconds < 0) {
 		pthread_mutex_unlock(&lock);
 		return;
+	}
+
+	// The length of this file, once per file: it is what lets the book list
+	// show a percentage and the time left without measuring every file.
+	if (total > 1.0 && strcmp(duration_noted, current_path) != 0) {
+		char measured[512];
+		snprintf(measured, sizeof(measured), "%s", current_path);
+		snprintf(duration_noted, sizeof(duration_noted), "%s", current_path);
+		pthread_mutex_unlock(&lock);
+		audiobookdb_save_duration(measured, total);
+		pthread_mutex_lock(&lock);
+		if (!current_is_book) {
+			pthread_mutex_unlock(&lock);
+			return;
+		}
 	}
 
 	// A book heard to the end goes onto the "Finished" shelf and its position

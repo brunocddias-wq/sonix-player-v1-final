@@ -172,6 +172,12 @@ bool audiobookdb_open(const char *db_path) {
 	// which reads the title back from the tags, does not undo them.
 	exec("CREATE TABLE IF NOT EXISTS AUDIOBOOK_NAMES(path TEXT PRIMARY KEY, name TEXT)");
 
+	// How long each file is, written the first time it plays -- the player has
+	// the number for free then. It is what lets a book show how far along it is
+	// without anyone opening every file of every book to measure it. A table of
+	// its own: a rescan wipes AUDIOBOOK_TABLE and the lengths stay true.
+	exec("CREATE TABLE IF NOT EXISTS AUDIOBOOK_DURATIONS(file TEXT PRIMARY KEY, secs REAL)");
+
 	int books = 0;
 	sqlite3_stmt *stmt = NULL;
 	if (sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM AUDIOBOOK_TABLE", -1, &stmt, NULL) == SQLITE_OK) {
@@ -320,6 +326,17 @@ audiobookdb_index_t *audiobookdb_index_open(audiobook_list_t kind, const char *v
 				 "SELECT t.rowid FROM AUDIOBOOK_TABLE t WHERE t.last_played > 0 AND t.resume_file IS NOT NULL AND"
 				 " (t.resume_pos > 1 OR t.resume_file != COALESCE((SELECT p.path FROM AUDIOBOOK_PARTS p"
 				 " WHERE p.book = t.path ORDER BY p.idx LIMIT 1), t.path)) ORDER BY %s",
+				 orderby);
+		break;
+	case AUDIOBOOK_LIST_UNSTARTED:
+		// Neither finished nor left somewhere past the start: the complement of
+		// the two lists above, so the three shelves always add up to the library.
+		order_clause(orderby, sizeof(orderby), order, desc, "t.added");
+		snprintf(sql, sizeof(sql),
+				 "SELECT t.rowid FROM AUDIOBOOK_TABLE t WHERE t.path NOT IN (SELECT path FROM AUDIOBOOK_FINISHED) AND NOT"
+				 " (t.last_played > 0 AND t.resume_file IS NOT NULL AND"
+				 " (t.resume_pos > 1 OR t.resume_file != COALESCE((SELECT p.path FROM AUDIOBOOK_PARTS p"
+				 " WHERE p.book = t.path ORDER BY p.idx LIMIT 1), t.path))) ORDER BY %s",
 				 orderby);
 		break;
 	case AUDIOBOOK_LIST_AUTHOR:
@@ -514,6 +531,105 @@ int audiobookdb_parts_for_each(const char *book, audiobook_part_cb cb, void *use
 	}
 	pthread_mutex_unlock(&db_lock);
 	return delivered;
+}
+
+void audiobookdb_save_duration(const char *file, double seconds) {
+	if (!file || !file[0] || seconds < 1.0) {
+		return;
+	}
+	pthread_mutex_lock(&db_lock);
+	sqlite3_stmt *stmt = NULL;
+	// Only a change is written: the player reports the length on every save of
+	// the position, and the card should not be touched for the same number.
+	if (db && sqlite3_prepare_v2(db, "INSERT INTO AUDIOBOOK_DURATIONS(file, secs) VALUES(?1, ?2) ON CONFLICT(file) DO UPDATE SET secs=?2 WHERE ABS(secs-?2) > 1.0", -1, &stmt, NULL) == SQLITE_OK) {
+		sqlite3_bind_text(stmt, 1, file, -1, SQLITE_TRANSIENT);
+		sqlite3_bind_double(stmt, 2, seconds);
+		sqlite3_step(stmt);
+		sqlite3_finalize(stmt);
+	}
+	pthread_mutex_unlock(&db_lock);
+}
+
+// Length of one file, 0 when it has never played. The db lock is held.
+static double duration_locked(const char *file) {
+	double secs = 0;
+	sqlite3_stmt *stmt = NULL;
+	if (db && sqlite3_prepare_v2(db, "SELECT secs FROM AUDIOBOOK_DURATIONS WHERE file=?", -1, &stmt, NULL) == SQLITE_OK) {
+		sqlite3_bind_text(stmt, 1, file, -1, SQLITE_TRANSIENT);
+		if (sqlite3_step(stmt) == SQLITE_ROW) {
+			secs = sqlite3_column_double(stmt, 0);
+		}
+		sqlite3_finalize(stmt);
+	}
+	return secs;
+}
+
+bool audiobookdb_progress(const char *book, audiobook_progress_t *out) {
+	if (!book || !book[0] || !out) {
+		return false;
+	}
+	memset(out, 0, sizeof(*out));
+	char resume_file[512];
+	double resume_pos = 0;
+	if (!audiobookdb_get_position(book, resume_file, sizeof(resume_file), &resume_pos) || !resume_file[0]) {
+		return false;
+	}
+
+	pthread_mutex_lock(&db_lock);
+	// The parts in order, or the book's own file when it is not a folder.
+	double before = 0, total = 0;
+	int index = 0, count = 0;
+	bool known = true, found = false;
+	sqlite3_stmt *stmt = NULL;
+	if (db && sqlite3_prepare_v2(db, "SELECT path FROM AUDIOBOOK_PARTS WHERE book=? ORDER BY idx", -1, &stmt, NULL) == SQLITE_OK) {
+		sqlite3_bind_text(stmt, 1, book, -1, SQLITE_TRANSIENT);
+		while (sqlite3_step(stmt) == SQLITE_ROW) {
+			const char *part = (const char *)sqlite3_column_text(stmt, 0);
+			if (!part) {
+				continue;
+			}
+			char path[512];
+			snprintf(path, sizeof(path), "%s", part);
+			count++;
+			// Not read while the statement is open on this connection would be
+			// safe too, but the nested prepare is cheap and keeps this simple.
+			double length = duration_locked(path);
+			if (length <= 0) {
+				known = false;
+			}
+			total += length;
+			if (!found) {
+				if (strcmp(path, resume_file) == 0) {
+					found = true;
+					index = count - 1;
+				} else {
+					before += length;
+				}
+			}
+		}
+		sqlite3_finalize(stmt);
+	}
+	if (count == 0) {
+		count = 1;
+		found = true;
+		index = 0;
+		total = duration_locked(book);
+		known = total > 0;
+	}
+	pthread_mutex_unlock(&db_lock);
+
+	out->part = index + 1;
+	out->parts = count;
+	if (found && known && total > 1.0) {
+		double done = before + resume_pos;
+		if (done > total) {
+			done = total;
+		}
+		out->has_fraction = true;
+		out->fraction = done / total;
+		out->remaining = total - done;
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------------------

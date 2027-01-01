@@ -33,6 +33,7 @@
 #include "src/gui/settings/settings.h"
 #include "src/gui/settings/appearance.h"
 #include "src/gui/shell/manual.h"
+#include "src/gui/streaming/podcastpage.h"
 #ifdef HOST_WEB_EMU
 #include "src/gui/library/music.h"
 #include "src/gui/library/audiobooks.h"
@@ -148,6 +149,7 @@ static void host_shot_poll_cb(lv_timer_t *timer) {
 		else if (!strcmp(nav, "appearance")) target = appearance_screen;
 		else if (!strcmp(nav, "manual")) target = manual_screen;
 		else if (!strncmp(nav, "manual:", 7)) { manual_open(nav + 7); return; }
+		else if (!strcmp(nav, "podcasts")) target = podcast_screen;
 		else if (!strcmp(nav, "audiobooks")) target = audiobooks_screen;
 		else if (!strcmp(nav, "dac")) target = dachub_screen;
 		else if (!strcmp(nav, "wireless")) target = wireless_screen;
