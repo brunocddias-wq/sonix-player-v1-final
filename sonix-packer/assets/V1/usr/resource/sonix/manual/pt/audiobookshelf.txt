@@ -1,0 +1,21 @@
+Audiobookshelf reúne audiolivros do seu próprio servidor. Primeiro cadastre os livros e crie sua conta nele. Não é um leitor de PDF ou EPUB nem acessa o Audible diretamente.
+
+Conectar
+1. Ative Audiobookshelf em Configurações → Plugins. Reinicie se solicitado e conecte o Wi-Fi.
+2. Abra Streaming → Audiobookshelf e toque na engrenagem.
+3. Digite a URL do servidor ou o IP com a porta. Exemplo de rede local
+http://192.168.1.10:13378
+Use o endereço do seu servidor.
+4. Digite usuário e senha. Toque em Conectar e salvar. Testar conexão confere a sessão salva.
+Prefira HTTPS. Lembrar salva um token, sem a senha. Downloads em Music/Audiobookshelf.
+
+Como ouvir
+Continuar mostra os livros em andamento. Bibliotecas lista as coleções. Em Pesquisar, escolha uma biblioteca e digite o termo. Baixados abre os livros do cartão.
+
+Toque no livro para ver autor, narrador, série, duração, descrição e posição, quando disponíveis. Toque em Reproduzir ou Retomar.
+
+Pela rede
+MP3, FLAC e Opus tocam diretamente. O fluxo só avança, sem busca livre nem restauração automática após reiniciar. Na sessão online, o V1 envia a posição ao servidor a cada 30 segundos e ao encerrar.
+
+Sem Wi-Fi
+Escolha Baixar livro com um microSD gravável. Para M4B, M4A e WAV, baixe primeiro. Abra Baixados para ouvir localmente. Não conte com o envio posterior do progresso offline.

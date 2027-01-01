@@ -1,3 +1,5 @@
 Branchez le casque au V1. En mode DAC USB, utilisez un câble de données et sélectionnez le V1 comme sortie de l’ordinateur. En Bluetooth, activez le récepteur puis associez le téléphone.
 
 Connecte un téléphone ou un ordinateur pour lire ici.
+
+Rechargez et reconnectez le DAC USB sans réponse. Pour le DSD USB, sélectionnez DoP à la source.

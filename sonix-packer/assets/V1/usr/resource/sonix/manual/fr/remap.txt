@@ -1,1 +1,3 @@
 Affectez les actions des touches Précédent, Pause et Suivant. Appuyez deux fois pour le double clic. Maintenez la seconde pression pour un appui long.
+
+Affectez Retour, Accueil ou Lecture en cours. Dans Alimentation, bloquez précédent et suivant écran éteint en gardant le volume.

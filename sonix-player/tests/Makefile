@@ -2060,7 +2060,7 @@ AUDIOBOOKSHELFPAGE_SRC = $(ROOT)/tests/ui/test_audiobookshelf_pages.c \
                      $(ROOT)/src/system/input/kblayout.c \
                      $(ROOT)/src/system/core/config.c \
                      $(ROOT)/src/system/core/lang.c \
-                     $(ROOT)/src/system/core/utils.c $(ROOT)/tests/ui/glassbg_stub.c
+                     $(ROOT)/src/system/core/utils.c $(ROOT)/tests/ui/glassbg_stub.c $(ROOT)/tests/ui/manual_stub.c
 AUDIOBOOKSHELFPAGE_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(AUDIOBOOKSHELFPAGE_SRC)) \
                      $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(UI_LVGL_SRC))
 

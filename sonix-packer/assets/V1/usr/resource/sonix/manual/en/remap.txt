@@ -3,3 +3,5 @@ Changing what the V1's physical buttons do.
 
 HOW TO USE
 Choose the action for each button (Previous, Play/Pause, Next). Under Double click, two quick presses do the chosen action; holding on the second press acts like holding the button.
+
+Map Back, Home or Now Playing. Power settings can lock Previous and Next with the screen off while keeping volume active.

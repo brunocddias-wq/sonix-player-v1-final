@@ -1,3 +1,5 @@
 Conecta los auriculares al V1. En DAC elige USB con cable de datos y selecciona el V1 como salida del ordenador. Para Bluetooth, activa el receptor y empareja desde el móvil.
 
 Conecta un teléfono o un ordenador para reproducir aquí.
+
+Carga y reconecta el DAC USB si no responde. Para DSD por USB usa salida DoP en la fuente.

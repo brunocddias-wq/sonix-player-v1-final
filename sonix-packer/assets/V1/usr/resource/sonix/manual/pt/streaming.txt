@@ -15,3 +15,5 @@ Wi-Fi conectado (Conexões → Wi-Fi). Um serviço desligado em Configurações 
 
 LIMITES
 O que é streaming depende da sua conexão. Para ouvir sem rede, salve faixas no cartão (Subsonic, Jellyfin e Podcasts permitem).
+
+Audiobookshelf conecta ao seu servidor de audiolivros. Veja o capítulo Audiobookshelf.

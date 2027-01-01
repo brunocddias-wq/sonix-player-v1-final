@@ -810,11 +810,11 @@ void subsonicpage_init(gui_config_t *cfg) {
 	// Captions stay on one line, as on the Music page's 2x3 grid: a second line
 	// does not fit under the picture in a card a third of the panel tall.
 	const grid_entry_t home_entries[] = {
-		{"subsonic_all_songs", &icon_menu_sub_songs, NULL, home_songs_action},
+		{"subsonic_tile_songs", &icon_menu_sub_songs, NULL, home_songs_action},
 		{"albums", &icon_menu_sub_albums, NULL, home_albums_action},
 		{"artists", &icon_menu_sub_artists, NULL, home_artists_action},
-		{"playlists", &icon_menu_sub_playlists, NULL, home_playlists_action},
-		{"subsonic_folders", &icon_menu_sub_folders, NULL, home_folders_action},
+		{"subsonic_tile_lists", &icon_menu_sub_playlists, NULL, home_playlists_action},
+		{"subsonic_tile_folders", &icon_menu_sub_folders, NULL, home_folders_action},
 	};
 	home_grid = gridpage_build(subsonic_screen, cfg, home_entries, SUBSONIC_HOME_TILES, 2, 3, true);
 	home_style_tiles();

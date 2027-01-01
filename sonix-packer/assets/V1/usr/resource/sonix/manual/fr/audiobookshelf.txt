@@ -1,0 +1,16 @@
+Utilisez votre propre serveur Audiobookshelf avec vos livres et votre compte. Pas de lecture PDF ou EPUB ni de connexion directe à Audible.
+
+Connexion
+Activez Audiobookshelf dans Réglages → Plugins. Redémarrez si demandé. En Wi-Fi, ouvrez Streaming → Audiobookshelf → roue dentée. Saisissez l’adresse du serveur ou son IP et son port, par exemple
+http://192.168.1.10:13378
+Saisissez identifiant et mot de passe. Touchez Connecter / enregistrer puis testez la connexion pour vérifier la session.
+Préférez HTTPS. Seul le jeton de connexion est conservé, sans mot de passe. Livres dans Music/Audiobookshelf.
+
+Écoute
+Reprendre affiche les livres en cours. Bibliothèques ouvre les collections. Rechercher explore une bibliothèque. Téléchargés ouvre les livres locaux. Un livre indique auteur, narrateur, série, durée, description et position si disponibles. Lancez ou reprenez la lecture.
+
+En ligne
+Lecture directe MP3, FLAC et Opus, en marche avant uniquement, sans saut libre ni reprise au redémarrage. Position envoyée toutes les 30 secondes et en fin de session.
+
+Hors ligne
+Téléchargez sur microSD inscriptible, au préalable pour M4B, M4A et WAV. Ouvrez Téléchargés. La synchronisation ultérieure de la position locale reste incertaine.

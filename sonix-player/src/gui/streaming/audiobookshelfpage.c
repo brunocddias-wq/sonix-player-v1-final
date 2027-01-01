@@ -1,3 +1,4 @@
+#include "src/gui/shell/manual.h"
 #include "audiobookshelfpage.h"
 
 #include "src/gui/fonts/fonts.h"
@@ -329,8 +330,7 @@ static void open_edit(int which) {
 	const size_t sizes[] = {sizeof(draft.server), sizeof(draft.username), sizeof(draft.password), 200};
 	lv_label_set_text(edit_title, tr(keys[editing]));
 	lv_textarea_set_max_length(edit_field, (uint32_t)sizes[editing] - 1);
-	// Keep the password readable so it can be checked before connecting.
-	lv_textarea_set_password_mode(edit_field, false);
+	lv_textarea_set_password_mode(edit_field, editing == 2);
 	lv_textarea_set_text(edit_field, values[editing]);
 	lv_textarea_set_placeholder_text(edit_field, editing == 0 ? "https://abs.example.com" : tr(keys[editing]));
 	keyboard_reset(keyboard);
@@ -853,6 +853,12 @@ static void saved_play(int index) {
 	// Gather the book's audio files in name order and play them locally.
 	char (*paths)[1100] = calloc(64, sizeof(*paths));
 	const char **pointers = calloc(64, sizeof(*pointers));
+	if (!paths || !pointers) {
+		free(paths);
+		free(pointers);
+		toast_error("audiobookshelf_out_of_memory");
+		return;
+	}
 	int count = 0;
 	DIR *d = opendir(item->folder);
 	if (d) {
@@ -1259,6 +1265,7 @@ void audiobookshelfpage_init(gui_config_t *cfg) {
 	// The heading reserves the corner place, or a long translation of
 	// "Audiobookshelf" would run under the button.
 	settingsrow_title_corner_slots(settingsrow_page_title(audiobookshelf_screen), cfg, 1);
+	manual_attach_help(audiobookshelf_screen, settingsrow_page_title(audiobookshelf_screen), cfg, "audiobookshelf", 1, 1);
 
 	list_screen = screen();
 	list_container = settingsrow_page(list_screen, cfg, "audiobookshelf");

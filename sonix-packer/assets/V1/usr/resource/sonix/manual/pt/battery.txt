@@ -26,3 +26,5 @@ Segurar mostra o menu (Desligar, Reiniciar). Desativado: desliga na hora.
 
 Bloquear botões com a tela desligada
 Tela desligada: volume para baixo + liga/desliga bloqueia ou desbloqueia os botões. Liga/desliga sempre funciona.
+
+Sons de energia são opcionais. Escolha o toque ao ligar e ao desligar. Para usar WAV, FLAC ou MP3 de até 4 segundos, selecione um arquivo. Pare a música para ouvir a prévia.

@@ -1,0 +1,16 @@
+Use your own Audiobookshelf server and account. Add your books there first. PDF, EPUB and direct Audible access are not supported here.
+
+Connect
+Enable Audiobookshelf in Settings → Plugins. Restart if prompted. Connect Wi-Fi and open Streaming → Audiobookshelf → gear. Enter your server URL or IP and port, for example
+http://192.168.1.10:13378
+Enter username and password. Connect / save signs in. Test connection checks the saved session.
+Prefer HTTPS. Remember saves a token without your password. Downloads go to Music/Audiobookshelf.
+
+Listen
+Continue lists books in progress. Libraries opens collections. Search within a library. Saved opens local books. Select a title for author, narrator, series, duration, description and position if available. Choose Play or Resume.
+
+Online
+MP3, FLAC and Opus play directly. Streams are forward-only, with no free seeking or restart recovery. Progress is sent every 30 seconds and when the session ends.
+
+Offline
+Download to a writable microSD first for M4B, M4A or WAV. Open Saved to listen locally. Do not assume offline progress will sync later.

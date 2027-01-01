@@ -1,1 +1,3 @@
 Assegna le azioni a Indietro, Pausa e Avanti. Premi due volte per il doppio clic. Tieni premuto la seconda volta per una pressione lunga.
+
+Assegna Indietro, Inizio o In riproduzione. In Alimentazione blocca precedente e successivo a schermo spento mantenendo il volume.

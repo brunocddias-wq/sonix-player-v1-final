@@ -587,11 +587,11 @@ static void dummy_flush_cb(lv_display_t *d, const lv_area_t *area, uint8_t *px_m
 
 #define HOME_TILES 5
 static const char *const HOME_KEYS[HOME_TILES] = {
-	"subsonic_all_songs",
+	"subsonic_tile_songs",
 	"albums",
 	"artists",
-	"playlists",
-	"subsonic_folders",
+	"subsonic_tile_lists",
+	"subsonic_tile_folders",
 };
 static const lv_image_dsc_t *const HOME_ART[HOME_TILES] = {
 	&icon_menu_sub_songs,
@@ -786,9 +786,7 @@ int main(int argc, char **argv) {
 
 	// 5. Sweep all shipped languages and all 5 built-in themes across the
 	// home page, asserting BOTH zero raw translation keys AND zero overlaps.
-	static const char *const LANGS[] = {
-		"English", "Español", "Français", "Italiano", "Português BR",
-	};
+	static const char *const LANGS[] = {"English", "Español", "Français", "Italiano", "Português BR"};
 	for (size_t li = 0; li < sizeof(LANGS) / sizeof(LANGS[0]); li++) {
 		assert(lang_set(LANGS[li]));
 		for (int tk = 0; tk < THEME_KIND_COUNT; tk++) {
@@ -804,7 +802,7 @@ int main(int argc, char **argv) {
 	assert(lang_set("English"));
 	theme_set_kind(THEME_KIND_DARK);
 
-	printf("PASS subsonic_pages (240x320, 11 languages x 5 themes zero-overlap, five tiles in order, "
+	printf("PASS subsonic_pages (240x320, 5 languages x built-in themes zero-overlap, five tiles in order, "
 		   "no scrolling, corner gear opens the settings, arrow an empty downloads page)\n");
 
 	(void)popup_calls;

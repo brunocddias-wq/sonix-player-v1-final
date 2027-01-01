@@ -26,3 +26,5 @@ Shows the power menu (Power off, Reboot) on hold. Off: hold powers off at once.
 
 Lock keys when the screen is off
 Screen off: press volume down + power to lock or unlock the buttons. Power button always works.
+
+Power sounds are optional. Choose startup and shutdown tones or select a WAV, FLAC or MP3 up to 4 seconds. Stop music before previewing.

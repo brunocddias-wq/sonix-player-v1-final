@@ -3,3 +3,5 @@ Mudar a ação dos botões físicos do V1.
 
 COMO USAR
 Escolha a ação de cada botão (Anterior, Play/Pausa, Próxima). Em Duplo clique, dois toques rápidos fazem a ação escolhida; segurar no segundo toque age como segurar o botão.
+
+Também é possível atribuir Voltar, Início e Tocando agora. Em Energia, bloqueie anterior e próxima com a tela apagada sem bloquear o volume.

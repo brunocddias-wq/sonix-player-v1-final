@@ -34,3 +34,5 @@ Downloads are saved to Music/Subsonic Downloads as ordinary files, in the stream
 
 Delete download
 Remove this file from the card. The music stays on the server.
+
+Open All songs, Albums, Artists, Playlists or Folders. Use the gear for account settings and the download button for saved files. DSF and DFF need Raw.

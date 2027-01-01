@@ -21,3 +21,5 @@ Tenere premuto mostra il menu Spegni/Riavvia. Disattivo: spegne subito.
 
 Blocca tasti a schermo spento
 Schermo spento: volume giù + power blocca o sblocca i tasti. Il tasto power funziona sempre.
+
+Suoni facoltativi di avvio e spegnimento. Scegli un tono o WAV, FLAC o MP3 fino a 4 secondi. Ferma la musica prima di provare.

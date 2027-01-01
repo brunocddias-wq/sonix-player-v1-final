@@ -1,3 +1,5 @@
 Tocca un campo per scrivere. Usa il tasto dei simboli per i segni speciali.
 
 Scegli la disposizione nelle impostazioni della tastiera.
+
+Usa tasti piatti e quadrati per ridurre gli spazi.

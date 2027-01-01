@@ -10,3 +10,5 @@ Las descargas se guardan en Music/Subsonic Downloads como archivos normales, en 
 
 Eliminar descarga
 Quitar este archivo de la tarjeta. La música sigue en el servidor.
+
+Elige canciones, álbumes, artistas, listas o carpetas. Engranaje para cuenta y descarga para archivos guardados. DSF y DFF requieren Raw.

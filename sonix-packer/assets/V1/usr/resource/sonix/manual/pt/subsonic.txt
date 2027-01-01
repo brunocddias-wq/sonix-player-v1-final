@@ -34,3 +34,5 @@ Os downloads são salvos em Music/Subsonic Downloads como arquivos normais, no f
 
 Excluir download
 Remover este arquivo do cartão. A música continua no servidor.
+
+Abra Músicas, Álbuns, Artistas, Playlists ou Pastas. A engrenagem abre a conta e o botão de download mostra os arquivos salvos. DSF e DFF exigem o formato original (Raw).
