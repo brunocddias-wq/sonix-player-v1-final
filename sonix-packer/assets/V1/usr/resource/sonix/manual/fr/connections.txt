@@ -12,9 +12,6 @@ Avec une microSD, activez DLNA puis envoyez la musique depuis une appli du même
 AirPlay
 Activez AirPlay puis choisissez le V1 comme sortie sur l’iPhone connecté au même Wi-Fi.
 
-Écoute partagée
-Dans Streaming → Listen Together, touchez Diffuser sur le V1 qui joue et Écouter sur l’autre. Utilisez le même réseau Wi-Fi. Cette fonction est indisponible dans l’émulateur.
-
 SonixLink
 Activez SonixLink et connectez l’appli mobile en Wi-Fi ou Bluetooth pour piloter le V1.
 

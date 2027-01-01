@@ -9,7 +9,6 @@ WHAT IS IN STREAMING
 - Subsonic: compatible servers such as Navidrome and Gonic.
 - Jellyfin: your Jellyfin server.
 - Network folders: download music from WebDAV or FTP to the card.
-- Listen Together: listen together with another V1 on the same network.
 
 REQUIREMENTS
 Wi-Fi connected (Connections → Wi-Fi). A service switched off in Settings → Plugins disappears from this screen; the change applies after a restart.

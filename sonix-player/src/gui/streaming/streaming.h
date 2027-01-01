@@ -5,8 +5,7 @@
 
 #include "lvgl/lvgl.h"
 
-// Network folders uses native libcurl; Listen Together uses LAN UDP sockets.
-// Keep their screens in all menus. Only the WASM build lacks these transports;
+// Network folders uses native libcurl. Only WASM lacks this transport.
 // HOST_WEB_EMU also covers the native bridge and must not disable its controls.
 #ifdef __EMSCRIPTEN__
 #define STREAMING_LAN_PREVIEW_ONLY 1

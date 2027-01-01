@@ -24,7 +24,6 @@
 #include "src/gui/streaming/jellyfinpage.h"
 #include "src/gui/streaming/radiopage.h"
 #include "src/gui/streaming/networkmusicpage.h"
-#include "src/gui/wireless/listentogether.h"
 #include "src/gui/nowplaying/cover.h"
 #include "src/system/audio/waveform.h"
 #include "src/gui/board_profile.h"
@@ -168,7 +167,6 @@ static void host_shot_poll_cb(lv_timer_t *timer) {
 		else if (!strcmp(nav, "jellyfin")) target = jellyfin_screen;
 		else if (!strcmp(nav, "radio")) target = radiopage_screen;
 		else if (!strcmp(nav, "network")) target = networkmusic_screen;
-		else if (!strcmp(nav, "listen")) target = listentogether_screen;
 		if (target) switch_screen_no_history(target);
 		return;
 	}

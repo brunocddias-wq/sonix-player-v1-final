@@ -1,6 +1,5 @@
 #include "src/gui/shell/profile_style.h"
 #include "streaming.h"
-#include "src/gui/wireless/listentogether.h"
 
 #include "lvgl/lvgl.h"
 
@@ -48,7 +47,6 @@ static const streaming_item_t tokyo_items[] = {
 	{"subsonic", &icon_music_note, THEME_SEMANTIC_BLUE, &subsonic_screen, "subsonic"},
 	{"jellyfin", &icon_jellyfin_mark, THEME_SEMANTIC_PURPLE, &jellyfin_screen, "jellyfin"},
 	{"Network folders", &icon_sub_folders_glyph, THEME_SEMANTIC_CYAN, &networkmusic_screen, NULL},
-	{"Listen Together", &icon_music_note, THEME_SEMANTIC_GREEN, &listentogether_screen, NULL},
 };
 
 void streaming_disable_preview_action(lv_obj_t *button, lv_obj_t *label) {
@@ -107,7 +105,6 @@ void streaming_init(gui_config_t *cfg) {
 	}
 	// Both destinations exist on every build; only their LAN actions are native.
 	networkmusic_page_init(cfg);
-	listentogether_page_init(cfg);
 
 	const grid_entry_t all_entries[] = {
 		{"soundcloud", &icon_menu_soundcloud, &soundcloud_screen, NULL},
@@ -118,12 +115,10 @@ void streaming_init(gui_config_t *cfg) {
 		{"subsonic", &icon_menu_streaming, &subsonic_screen, NULL},
 		{"jellyfin", &icon_jellyfin_menu, &jellyfin_screen, NULL},
 		{"Network folders", &icon_menu_sub_folders, &networkmusic_screen, NULL},
-		{"Listen Together", &icon_menu_streaming, &listentogether_screen, NULL},
 	};
 	const char *const all_addons[] = {
 		"soundcloud", "tidal", "qobuz", "radio", "podcasts", "subsonic", "jellyfin",
 		NULL, // Network folders is a native file client, not a streaming add-on.
-		NULL, // Listen Together is a native P2P feature, not a streaming add-on.
 	};
 	grid_entry_t entries[sizeof(all_entries) / sizeof(all_entries[0])];
 	int count = 0;

@@ -1,1 +1,0 @@
-En Streaming → Listen Together, pulsa Transmitir en el V1 que reproduce y Escuchar en el otro. Ambos deben usar la misma red Wi-Fi. El emulador no admite esta función.

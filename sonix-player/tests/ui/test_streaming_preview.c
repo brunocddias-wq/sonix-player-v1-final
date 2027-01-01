@@ -1,5 +1,5 @@
 // The Pages paths through the real 240x320 LVGL menus and pages. No libcurl,
-// transfer workers, discovery, or Listen Together backend is linked here.
+// or native transfer workers are linked here.
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +13,6 @@
 #include "src/gui/shell/theme.h"
 #include "src/gui/streaming/networkmusicpage.h"
 #include "src/gui/streaming/streaming.h"
-#include "src/gui/wireless/listentogether.h"
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 
@@ -118,11 +117,7 @@ static void check_pages(theme_kind_t theme) {
 		switch_screen(networkmusic_screen);
 	}
 	switch_screen(streaming_screen);
-	tap("Listen Together");
-	assert(lv_screen_active() == listentogether_screen);
-	assert(find_label(listentogether_screen, "Hosting and joining are unavailable in the browser."));
-	check_disabled("Start Hosting");
-	check_disabled("Join Stream");
+	assert(!find_label(streaming_screen, "Listen Together"));
 }
 
 int main(int argc, char **argv) {

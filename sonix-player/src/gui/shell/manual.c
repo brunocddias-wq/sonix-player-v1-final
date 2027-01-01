@@ -84,7 +84,6 @@ static const chapter_t CHAPTERS[] = {
 	{"tools", "manual_ch_tools", true},
 	{"airplay", "manual_ch_airplay", false},
 	{"dlna", "manual_ch_dlna", false},
-	{"listen", "manual_ch_listen", false},
 	{"netfolders", "manual_ch_netfolders", false},
 	{"radio", "manual_ch_radio", false},
 	{"soundcloud", "manual_ch_soundcloud", false},
