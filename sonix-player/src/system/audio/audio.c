@@ -7,6 +7,7 @@
 #include "src/system/bluetooth/bluetooth.h"
 #include "src/system/decode/decode.h"
 #include "src/system/decode/growfile.h"
+#include "src/system/streaming/audiobookshelfstream.h"
 #include "src/system/streaming/subsonicstream.h"
 #include "src/system/decode/sndfile.h"
 #include "src/system/audio/replaygain.h"
@@ -3693,7 +3694,7 @@ static bool seek_flush(snd_pcm_t **handle, bool already_dropped, int channels, i
 	// seek would end up failing on an allocation instead.
 	fprintf(stderr, "audio[%ld]: a %d Hz stream does not come back from a prepared one; reopening for the seek\n",
 			log_ms(), rate);
-	snd_pcm_close(pcm);
+	pcm_close_tracked(pcm);
 	*handle = NULL;
 	pcm_device_open = false;
 	usleep(150 * 1000); // as after every close on this driver: an open glued to a close comes back half-broken
@@ -4336,7 +4337,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 			xfade_close(&xfade_carry);
 		}
 		dec = decoder_open(filepath, format);
-		if (!dec && !subsonicstream_owns(filepath)) {
+		if (!dec && !subsonicstream_owns(filepath) && !absstream_owns(filepath)) {
 			// A busy card (a cover decoding, the library scanning) can make the
 			// first open fail transiently; one more try costs nothing and saves
 			// the track.
@@ -5430,8 +5431,13 @@ int audio_init(void) {
 
 int audio_play(const char *filepath) {
 	carplay_flush();
+	// Playing something else abandons any fetch the other service still has
+	// in flight; playing one of its own queue entries leaves it alone.
 	if (!subsonicstream_owns(filepath)) {
 		subsonicstream_cancel();
+	}
+	if (!absstream_owns(filepath)) {
+		absstream_cancel();
 	}
 	fprintf(stderr, "audio[%ld]: play requested '%s'\n", log_ms(), filepath);
 
@@ -5768,6 +5774,7 @@ void audio_stop(void) {
 	pthread_cond_broadcast(&audio_cond);
 	pthread_mutex_unlock(&audio_mutex);
 	subsonicstream_cancel();
+	absstream_cancel();
 }
 
 void audio_stop_and_wait(int timeout_ms) {
@@ -6501,12 +6508,12 @@ bool audio_power_sound_play(const int16_t *pcm, size_t frames, bool shutdown) {
 	if (at) power_sound_drain(sound_pcm);
 	alsa_track_mute();
 	snd_pcm_drop(sound_pcm);
-	snd_pcm_close(sound_pcm);
+	pcm_close_tracked(sound_pcm);
 	sound_pcm = NULL;
 	pcm_device_open = false;
 
  done:
-	if (sound_pcm) { snd_pcm_drop(sound_pcm); snd_pcm_close(sound_pcm); pcm_device_open = false; }
+	if (sound_pcm) { snd_pcm_drop(sound_pcm); pcm_close_tracked(sound_pcm); pcm_device_open = false; }
 	if (!shutdown) alsa_track_unmute();
 	pthread_mutex_lock(&audio_mutex);
 	atomic_store(&power_sound_active, false);

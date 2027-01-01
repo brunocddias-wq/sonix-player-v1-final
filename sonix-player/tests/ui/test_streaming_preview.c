@@ -19,13 +19,14 @@
 // Keep unrelated streaming add-ons off: these two destinations have no plugin
 // switch and must remain visible even with the rest of Streaming empty.
 lv_obj_t *radiopage_screen, *podcast_screen, *soundcloud_screen, *tidal_screen;
-lv_obj_t *qobuz_screen, *subsonic_screen, *jellyfin_screen;
+lv_obj_t *qobuz_screen, *subsonic_screen, *jellyfin_screen, *audiobookshelf_screen;
 bool addons_enabled(const char *id) { assert(id); return false; }
 void qobuzpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void tidalpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void podcastpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void subsonicpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void jellyfinpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
+void audiobookshelfpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void soundcloudpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 
 lv_font_t font_ui_14, font_ui_16, font_ui_18, font_ui_20, font_ui_20_bold;
