@@ -6,6 +6,7 @@
 
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/library/textview.h"
+#include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"

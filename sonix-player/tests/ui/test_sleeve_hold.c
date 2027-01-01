@@ -95,6 +95,15 @@ bool dlna_owns_playback(void) { return casting; }
 const lv_font_t *fonts_lyrics(int size) { (void)size; return &font_ui_14; }
 bool theme_is_oled(void) { return false; }
 bool btreceiver_is_active(void) { return false; }
+bool btreceiver_is_streaming(void) { return false; }
+bool screensaver_is_visible(void) { return false; }
+void visualizer_enable(visualizer_consumer_t consumer, bool enabled) { (void)consumer; (void)enabled; }
+int library_index_window(const library_index_t *ix, int offset, int count, library_row_cb cb, void *user) {
+	(void)ix; (void)offset; (void)count; (void)cb; (void)user;
+	return 0;
+}
+bool library_path_excluded(const char *path) { (void)path; return false; }
+bool library_has_excluded_folders(void) { return false; }
 void topbar_set_hidden(bool hidden) { (void)hidden; }
 void topbar_set_player_color(bool on, lv_color_t c) { (void)on; (void)c; }
 void topbar_set_player_frost(const lv_image_dsc_t *image) { (void)image; }
