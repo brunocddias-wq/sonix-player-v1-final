@@ -14,6 +14,11 @@ static int buffer_requests[4];
 static int buffer_request_count;
 static int refused_buffer_ms = -1;
 
+#include <stdbool.h>
+void audio_external_set_wired_only(bool on) { (void)on; }
+void audio_external_set_output_mode(int mode) { (void)mode; }
+bool bluetooth_audio_active(void) { return false; }
+
 bool audio_external_begin_latency(int sample_rate, int channels, int bits, int buffer_ms) {
 	assert(sample_rate == 48000 && channels == 2 && bits == 32);
 	assert(buffer_request_count < (int)(sizeof(buffer_requests) / sizeof(buffer_requests[0])));

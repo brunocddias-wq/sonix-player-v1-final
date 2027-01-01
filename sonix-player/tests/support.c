@@ -38,6 +38,9 @@ library_index_t *library_index_open(library_list_t kind, library_filter_t filter
 	(void)kind; (void)filter; (void)value; (void)order; (void)desc;
 	return NULL;
 }
+bool library_has_excluded_folders(void) { return false; }
+bool library_path_excluded(const char *path) { (void)path; return false; }
+bool library_path_ignored(const char *path) { (void)path; return false; }
 int library_index_find_path(const library_index_t *ix, const char *path) { (void)ix; (void)path; return -1; }
 int library_index_window(const library_index_t *ix, int offset, int count, library_row_cb cb, void *user) {
 	(void)ix; (void)offset; (void)count; (void)cb; (void)user;

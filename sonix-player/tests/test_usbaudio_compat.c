@@ -159,6 +159,9 @@ int snd_tlv_convert_to_dB() { return -1; }
 
 #include "../src/system/audio/usbaudio.c"
 
+#include <stdbool.h>
+bool usb_dac_mode(void) { return false; } /* device module not linked; mode off */
+
 // ---------------------------------------------------------------------------
 // The cases
 // ---------------------------------------------------------------------------

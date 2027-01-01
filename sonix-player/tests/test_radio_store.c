@@ -53,18 +53,35 @@ static void set_recent_played(const char *url, sqlite3_int64 played) {
 	sqlite3_finalize(stmt);
 }
 
+/* A card's first open seeds the Favourite stations once (1.9.1, behind the
+ * radio_favourites_seeded marker), so "empty" is however many the seed holds,
+ * not zero. Taken before the test adds anything. */
+static int seeded_favourites;
+
+/* The seeded stations share "added" seconds with whatever a test adds, so the
+ * row at index 0 is not guaranteed to be the new one: find it by URL. */
+static bool fav_by_url(const char *url, radio_station_t *out) {
+	for (int i = 0; i < radio_fav_count(); i++) {
+		if (radio_fav_get(i, out) && strcmp(out->url, url) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
 static void check_url_favourite(const char *root) {
+	seeded_favourites = radio_fav_count();
 	radio_station_t station;
 	make_station(&station, "Curated Stream", "https://radio.example/stream.mp3");
 
 	CHECK(!radio_fav_contains_station(&station));
 	radio_fav_add(&station);
-	CHECK(radio_fav_count() == 1);
+	CHECK(radio_fav_count() == seeded_favourites + 1);
 	CHECK(radio_fav_contains_station(&station));
 
 	// The synthetic database key must not leak into the public station UUID.
 	radio_station_t loaded;
-	CHECK(radio_fav_get(0, &loaded));
+	CHECK(fav_by_url(station.url, &loaded));
 	CHECK(loaded.uuid[0] == '\0');
 	CHECK(strcmp(loaded.url, station.url) == 0);
 	CHECK(strcmp(loaded.name, station.name) == 0);
@@ -72,18 +89,18 @@ static void check_url_favourite(const char *root) {
 	// Re-adding the same URL updates the row instead of creating a duplicate.
 	snprintf(station.name, sizeof(station.name), "%s", "Renamed Stream");
 	radio_fav_add(&station);
-	CHECK(radio_fav_count() == 1);
-	CHECK(radio_fav_get(0, &loaded));
+	CHECK(radio_fav_count() == seeded_favourites + 1);
+	CHECK(fav_by_url(station.url, &loaded));
 	CHECK(strcmp(loaded.name, "Renamed Stream") == 0);
 
 	// URL-backed favourites survive closing and reopening the database.
 	radio_store_close();
 	CHECK(radio_store_open(root));
 	CHECK(radio_fav_contains_station(&station));
-	CHECK(radio_fav_count() == 1);
+	CHECK(radio_fav_count() == seeded_favourites + 1);
 
 	radio_fav_remove_station(&station);
-	CHECK(radio_fav_count() == 0);
+	CHECK(radio_fav_count() == seeded_favourites);
 }
 
 static void check_uuid_favourite(void) {
@@ -94,10 +111,10 @@ static void check_uuid_favourite(void) {
 	radio_fav_add(&station);
 	CHECK(radio_fav_contains_station(&station));
 	CHECK(radio_fav_contains(station.uuid));
-	CHECK(radio_fav_get(0, &station));
+	{ char want[RADIO_URL_MAX]; snprintf(want, sizeof(want), "%s", station.url); CHECK(fav_by_url(want, &station)); }
 	CHECK(strcmp(station.uuid, "123e4567-e89b-12d3-a456-426614174000") == 0);
 	radio_fav_remove_station(&station);
-	CHECK(radio_fav_count() == 0);
+	CHECK(radio_fav_count() == seeded_favourites);
 }
 
 static void check_url_recents_and_limit(void) {
@@ -156,6 +173,8 @@ static void check_reopen_after_database_replacement(const char *root) {
 	}
 
 	radio_store_reopen_if_replaced();
+	/* A replaced file is a new, empty store; the seed marker is on the card, so
+	 * it is not seeded a second time. */
 	CHECK(radio_fav_count() == 0);
 	CHECK(radio_recent_count() == 0);
 

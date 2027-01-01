@@ -123,35 +123,38 @@ int bootpic_list(char names[][BOOTPIC_NAME_MAX + 1], int max) {
 		return 0;
 	}
 
+	// The list is kept in order as it is read, alphabetical and
+	// case-insensitive: a card written on Windows and one written on a Mac do
+	// not agree about case, and the list should not depend on which. It holds at
+	// most `max` names, and when the folder has more, the ones kept are the
+	// alphabetically first, not whichever the directory happened to return
+	// first -- a folder of thousands is somebody's photo library and the page
+	// only has room for a page, but it must be the same page every time.
+	// Insertion into the window, because a folder of pictures is a handful and
+	// qsort() over a two-dimensional array would want a comparator carrying the
+	// row width.
 	int count = 0;
 	struct dirent *e;
 	while ((e = readdir(d)) != NULL) {
 		if (!candidate_name(e->d_name)) {
 			continue;
 		}
-		if (count == max) {
-			break; // the page scrolls; a folder of thousands is not a page
-		}
-		snprintf(names[count], BOOTPIC_NAME_MAX + 1, "%s", e->d_name);
-		count++;
-	}
-	closedir(d);
-
-	// Alphabetical, and case-insensitively so: a card written on Windows and
-	// one written on a Mac do not agree about case, and the order of the
-	// list should not depend on which. Insertion sort, because a folder of
-	// pictures is a handful and qsort() over a two-dimensional array would
-	// want a comparator carrying the row width.
-	for (int i = 1; i < count; i++) {
 		char held[BOOTPIC_NAME_MAX + 1];
-		memcpy(held, names[i], BOOTPIC_NAME_MAX + 1);
-		int j = i - 1;
-		while (j >= 0 && strcasecmp(names[j], held) > 0) {
-			memcpy(names[j + 1], names[j], BOOTPIC_NAME_MAX + 1);
+		snprintf(held, sizeof(held), "%s", e->d_name);
+		if (count == max && strcasecmp(names[count - 1], held) <= 0) {
+			continue; // sorts after everything already kept
+		}
+		int j = count < max ? count : max - 1; // the slot to free up
+		while (j > 0 && strcasecmp(names[j - 1], held) > 0) {
+			memcpy(names[j], names[j - 1], BOOTPIC_NAME_MAX + 1);
 			j--;
 		}
-		memcpy(names[j + 1], held, BOOTPIC_NAME_MAX + 1);
+		memcpy(names[j], held, BOOTPIC_NAME_MAX + 1);
+		if (count < max) {
+			count++;
+		}
 	}
+	closedir(d);
 	return count;
 }
 

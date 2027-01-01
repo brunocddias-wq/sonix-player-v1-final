@@ -103,10 +103,10 @@ static void *server_run(void *arg) {
 				"Server: test\r\n"
 				"Content-Type: audio/mpeg\r\n"
 				"\r\n";
-			write(s->client_fd, head, strlen(head));
+			(void)!write(s->client_fd, head, strlen(head));
 		} else if (s->mode == MODE_TRICKLE) {
 			for (int i = 0; i < 8 && !s->stop; i++) {
-				write(s->client_fd, "HTTP/1.1 ", 9);
+				(void)!write(s->client_fd, "HTTP/1.1 ", 9);
 				usleep(3000000);
 			}
 		}

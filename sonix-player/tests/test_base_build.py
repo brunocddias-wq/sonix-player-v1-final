@@ -81,7 +81,11 @@ class BaseBuildTest(unittest.TestCase):
                 data = json.loads(info.read_text())
                 self.assertEqual(data["base_build_version"], stamp)
                 self.assertEqual(data["build_version"], "")
-                self.assertEqual(data["OS_version"], "stable")
+                # The substitution only stamps base_build_version; the release's
+                # own OS_version (it was "stable" before releases carried a
+                # number) must come through exactly as the asset has it.
+                original = json.loads((PACKER / "assets/V1/usr/resource/sonix/components/system-info.json").read_text())
+                self.assertEqual(data["OS_version"], original["OS_version"])
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ char *read_file_content(const char *path) {
 	if (reflect_storage_binding && strstr(path, "/uevent")) {
 		FILE *f = fopen(test_storage_udc, "r");
 		char value[64] = "";
-		if (f) { (void)fgets(value, sizeof(value), f); fclose(f); }
+		if (f) { if (!fgets(value, sizeof(value), f)) value[0] = 0; fclose(f); }
 		return strdup(value[0] && value[0] != '\n' ?
 			"USB_UDC_NAME=dwc2\nUSB_UDC_DRIVER=android0\n" : "USB_UDC_NAME=dwc2\n");
 	}

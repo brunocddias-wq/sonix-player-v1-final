@@ -5,6 +5,11 @@
 
 #include "src/system/library/genius.h"
 
+/* Linked without the library: nothing is excluded. */
+#include <stdbool.h>
+bool library_has_excluded_folders(void) { return false; }
+bool library_path_excluded(const char *path) { (void)path; return false; }
+
 #define TRACKS 40
 struct geniusdb_snapshot {
 	int count;

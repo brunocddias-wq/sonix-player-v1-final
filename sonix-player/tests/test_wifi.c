@@ -28,6 +28,8 @@
 #include "src/system/device/sysserver.h"
 #include "src/system/net/wifi.h"
 
+void ota_auto_link_online(void) {}
+
 /* ---- the parts of the player wifi.c leans on, substituted ---------------- */
 
 long config_get_int(const char *section, const char *key, long fallback) {

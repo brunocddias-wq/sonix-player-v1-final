@@ -10,6 +10,24 @@
 #include "src/system/net/wifi.h"
 #include "src/system/remote/dlna_cast.h"
 
+#include <stdbool.h>
+#include <stddef.h>
+#include <string.h>
+#include <stdint.h>
+#include "src/system/decode/decode.h"
+/* The cast worker decodes through the unified decoder; this test drives the
+ * protocol side and never opens an audio file, so the decoder is a stub that
+ * says it cannot open anything. */
+decoder_t *decoder_open(const char *filepath, decode_format_t format) { (void)filepath; (void)format; return NULL; }
+int decoder_channels(const decoder_t *dec) { (void)dec; return 0; }
+int decoder_sample_rate(const decoder_t *dec) { (void)dec; return 0; }
+uint64_t decoder_read_pcm_frames_s16(decoder_t *dec, uint64_t frame_count, short *pBuffer) { (void)dec; (void)frame_count; (void)pBuffer; return 0; }
+void decoder_close(decoder_t *dec) { (void)dec; }
+bool dlna_cache_dir(char *out, size_t size) {
+	if (out && size) strncpy(out, "/tmp", size);
+	return true;
+}
+
 bool wifi_interface_address(char *out, size_t size) {
 	if (!out || size < 10) return false;
 	snprintf(out, size, "127.0.0.1");

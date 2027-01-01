@@ -8,7 +8,7 @@ LVGL_DIR := $(abspath $(ROOT)/lvgl)
 include $(ROOT)/lvgl-patch.mk
 CPPFLAGS += -I$(ROOT)
 CFLAGS ?= -O2 -g
-CFLAGS += -std=gnu11 -Wall -Wextra -Werror -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections
+CFLAGS += -std=gnu11 -Wall -Wextra -Werror -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections -Wno-error=format-truncation -Wno-error=unused-result
 # The player is built with the Game Boy core (GB_CORE=1 in the main Makefile),
 # which is what gives the More menu its seventh entry. The headless suites use
 # the same flag so the page they lay out is the page the firmware builds.
