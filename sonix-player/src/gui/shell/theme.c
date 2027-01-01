@@ -1515,7 +1515,16 @@ void theme_notify_screen_shown(lv_obj_t *screen) {
 // which catch what cannot be expressed as a shared style -- an icon recoloured
 // at runtime, the blurred artwork behind the controls. Those run for every
 // page, on screen or not, and cost about as much as one frame in total.
+// Profile installation runs synchronously on the UI thread. Keep setters
+// live, but only walk widgets and notify listeners with the final state.
+static unsigned update_depth;
+static bool refresh_pending;
+
 static void refresh_all(void) {
+	if (update_depth) {
+		refresh_pending = true;
+		return;
+	}
 	palette_generation++;
 
 	lv_obj_t *screen = lv_screen_active();
@@ -1527,6 +1536,16 @@ static void refresh_all(void) {
 
 	for (int i = 0; i < refresh_cb_count; i++) {
 		refresh_cbs[i]();
+	}
+}
+
+void theme_begin_update(void) { update_depth++; }
+
+void theme_end_update(void) {
+	if (!update_depth || --update_depth) return;
+	if (refresh_pending) {
+		refresh_pending = false;
+		refresh_all();
 	}
 }
 

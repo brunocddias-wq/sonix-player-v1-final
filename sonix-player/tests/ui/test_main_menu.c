@@ -684,6 +684,27 @@ static void check_strip_text_lines(lv_obj_t *strip, int expected_lines, const ch
 	}
 }
 
+static int refresh_calls;
+static void count_refresh(void) { refresh_calls++; }
+
+static void check_theme_updates(void) {
+	theme_register_refresh(count_refresh);
+	theme_begin_update();
+	theme_end_update();
+	assert(refresh_calls == 0);
+	theme_begin_update();
+	theme_repaint();
+	theme_begin_update();
+	theme_set_kind(theme_get_kind());
+	theme_end_update();
+	assert(refresh_calls == 0);
+	theme_repaint();
+	theme_end_update();
+	assert(refresh_calls == 1);
+	theme_repaint();
+	assert(refresh_calls == 2);
+}
+
 int main(int argc, char **argv) {
 	assert(argc == 2 || argc == 3);
 	bool saved_icons_only = argc == 3;
@@ -707,6 +728,7 @@ int main(int argc, char **argv) {
 	gui_config_t cfg = {bp_screen_w(), bp_screen_h(), bp_padding(), bp_status_bar_h(), "/tmp"};
 	lv_display_create(cfg.screen_width, cfg.screen_height);
 	theme_init();
+	check_theme_updates();
 	check_custom_theme();
 	// As gui_init does on a device that is already set up: every module on.
 	addons_seed(false);
