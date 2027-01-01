@@ -5,14 +5,49 @@ ONDE
 Configurações → Aparência.
 - Escolher aparência: 14 temas numa lista única (Escuro, Claro, Tokyo Night, Amber, OLED, Vidro líquido, Custom, Orbit, Prisma, Studio, Mono, Slate, Pearl, Grafite). Toque num tema para ver a prévia e aplicar.
 - Tamanho do menu: Grande (leitura e toque) ou Compacto (mais itens).
-- Personalização avançada: Combinar estilo permite misturar paleta, papel de parede, ícones, formato dos cartões e grade/lista de forma independente, com prévia. Restaurar padrão do tema desfaz as misturas. Também há cor de destaque, tom dinâmico, ocultar bordas, fundo, brilho, tela de boot, relógio, tamanho e fonte do texto, gestos e mais.
+- Personalização avançada: Combinar estilo permite misturar paleta, papel de parede, ícones, formato dos cartões e grade/lista de forma independente, com prévia. Restaurar padrão do tema desfaz as misturas. Também há cor de destaque, Colorir interface, ocultar bordas, fundo, brilho, tela de boot, relógio, tamanho e fonte do texto, gestos e mais.
 - Ordem e visibilidade dos atalhos da Home, e só ícones.
 
 TEMA CUSTOM
 Copie o modelo para a pasta Themes do cartão, edite o .ini e selecione em Aparência → Custom.
 
-CONJUNTOS DE ÍCONES
-Podem ser carregados do cartão sem atualizar o firmware.
+Colorir interface
+Escolha a cor de destaque e ative a opção para tingir as superfícies. No Vidro líquido, ela também colore o degradê e as bordas do vidro. A cor fica fixa, independente da música. O áudio fica igual.
 
-LIMITES
-O papel de parede só aparece com a paleta Vidro líquido. Algumas telas atualizam o formato dos cartões ao serem reabertas.
+Papel de parede
+Aparece com a paleta Vidro líquido. Automático segue o estilo. No tema Vidro líquido, Automático e Vidro líquido mostram o mesmo fundo azul e violeta. Orbit usa cinza e azul-petróleo. Para usar uma foto, copie um JPG ou PNG para Wallpaper na raiz do cartão e selecione em Fundo. A capa desfocada tem prioridade sobre a foto, e a foto sobre os fundos internos.
+
+Combinar estilo
+Paleta muda as cores. Disposição escolhe grade ou lista. Em Cartões, ajuste os cantos. Em Ícones, escolha desenhos clássicos ou glifos simples. Ocultar bordas remove os contornos. Reabra a tela para ver as mudanças. Restaurar padrão do tema remove as combinações.
+
+Em Atalhos do início, reordene, exiba ou oculte itens. Salve o tema ativo para reutilizar os ajustes. Desfazer troca volta ao visual anterior. Recuperar visual inicial salvo usa a primeira cópia salva. Para o tema Escuro, escolha Escuro na lista.
+
+Conjunto de ícones
+Extraia o pacote e copie a pasta do conjunto para Icons na raiz do cartão. Exemplo de pasta e arquivo
+Icons/dracula/wifi.png. Mantenha os PNG e palette.ini juntos. Em Aparência, abra Avançado e escolha o conjunto. Padrão volta aos ícones internos.
+
+Tela
+Ajuste tamanho do texto, posição do relógio e brilho. Na proteção de tela escolha capa, fotos ou visualizador e veja a prévia. No player, escolha a disposição e o formato da capa nos ajustes de Música.
+
+Nitidez realça contornos da tela. Comece no mínimo. Ative Cantos arredondados para ajustar o raio da tela. Mostre a bateria em porcentagem se preferir. Em Tela de inicialização, escolha a imagem de abertura. No Custom, o estilo Tokyo troca a disposição mantendo as cores do arquivo. Navegar na tela inicial abre as pastas pelo botão Música.
+
+Menu principal: só ícones
+Oculta os nomes e mostra ícones maiores e centralizados apenas no menu principal.
+
+Gestos do firmware original
+Ligado: Cover Flow de cima, central de controlo de baixo (firmware original). Desligado: o inverso.
+
+Deslizar para o início
+Deslize para cima em telas sem rolagem para voltar à tela inicial.
+
+Custom
+Edite Themes/custom.ini no cartão e escolha Custom.
+
+Escurecer fundo
+Quão escuro o fundo fica atrás do vidro. Direita mais escuro, esquerda mais claro.
+
+Fonte
+Adicione suas fontes .ttf ou .otf na pasta Fonts na raiz do cartão SD.
+
+Brilho na inicialização
+Altere o brilho da tela durante a inicialização.

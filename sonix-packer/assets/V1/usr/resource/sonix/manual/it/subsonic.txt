@@ -1,0 +1,12 @@
+Per un server come Navidrome inserisci URL di base, utente e password nelle impostazioni del server. Connetti, salva e prova la connessione. Apri cartelle o artisti e scegli un brano.
+
+Subsonic / Gonic. Preferire HTTPS. Le password ricordate non sono cifrate. MP3/Opus richiedono la transcodifica sul server. Raw: FLAC, MP3, Opus. La qualità si applica alle nuove code.
+
+Accetta certificati autofirmati
+Per un server tuo con un certificato autofirmato. Vale per ogni connessione https://, radio inclusa; il nome del server e le date del certificato restano verificati.
+
+Download
+I download vengono salvati in Music/Subsonic Downloads come normali file, nel formato di flusso sopra. Tieni premuto un brano per salvare esso o il suo album.
+
+Elimina download
+Rimuovi questo file dalla scheda. La musica resta sul server.

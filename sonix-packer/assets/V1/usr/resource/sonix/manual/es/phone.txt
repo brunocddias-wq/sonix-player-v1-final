@@ -1,0 +1,1 @@
+Activa la transmisión. Escanea el QR Wi-Fi y después el del reproductor. Pulsa reproducir en el navegador y controla desde el V1. En opciones avanzadas consulta PIN y cuenta Amperfy. MP3 192/320 solo cambia la radio, el navegador usa PCM.

@@ -18,3 +18,5 @@ Em Conexões → Bluetooth você liga o rádio, pareia e conecta fones. Se o rec
 
 LIMITES
 O receptor precisa de memória e do rádio Bluetooth livres; a tela avisa quando algo impede (por exemplo o stream não abriu).
+
+Conecte um celular ou computador para reproduzir por este reprodutor.

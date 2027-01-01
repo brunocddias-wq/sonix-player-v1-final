@@ -1,0 +1,1 @@
+Sur deux Sonix du même réseau, lancez la diffusion et la musique sur le premier. Sur l’autre, rejoignez le flux du premier émetteur disponible.

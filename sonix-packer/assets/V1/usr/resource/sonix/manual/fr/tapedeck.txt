@@ -1,0 +1,1 @@
+Branchez une entrée audio USB compatible. Vérifiez le niveau, enregistrez puis arrêtez. Les fichiers vont dans Recordings sur la carte. Le sampler offre 16 pads.

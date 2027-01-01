@@ -1,0 +1,1 @@
+Tocca una cartella della microSD. Usa + per creare e i tre punti per le azioni sul file.

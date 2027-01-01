@@ -1,0 +1,1 @@
+Excluye carpetas de mezclas, aleatorio y estadísticas. Siguen en búsquedas y biblioteca. Puedes mezclar dentro de la carpeta.

@@ -1,0 +1,1 @@
+Dans Réglages, activez les modules utiles. Au redémarrage, les modules désactivés disparaissent du menu et libèrent de la mémoire.

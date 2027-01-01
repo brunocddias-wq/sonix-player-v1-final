@@ -1,0 +1,5 @@
+Icônes
+Décompressez le paquet et copiez son dossier dans Icons à la racine de la carte. Exemple : Icons/dracula/wifi.png. Gardez les PNG et palette.ini ensemble. Choisissez le jeu dans Apparence, Avancé. Le choix par défaut rétablit les icônes intégrées.
+
+Dracula, Gruvbox, Rosé Pine, Catppuccin Mocha
+sonix-player/examples/icon-sets/

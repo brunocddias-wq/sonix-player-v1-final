@@ -1,0 +1,1 @@
+Choisissez WebDAV ou FTP, entrez URL du dossier et compte puis connectez-vous. Téléchargez les titres sur la carte avant écoute.

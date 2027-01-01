@@ -21,3 +21,77 @@ Use Configurações → Música → Escanear biblioteca de música quando copiar
 LIMITES
 - Sem cartão microSD não há biblioteca local.
 - Arquivos muito danificados podem ser ignorados na varredura.
+
+Ordenação
+Escolha nome de A a Z ou de Z a A, inclusão recente ou antiga, ou ano crescente ou decrescente, conforme a lista. A ordem muda só na tela.
+
+Detectar alterações
+Ao ligar e quando o microSD volta ao reprodutor (reinserido, ejetado do computador ou após a transferência por Wi-Fi), as faixas novas nas pastas escolhidas para o escaneamento são adicionadas à biblioteca e as excluídas são removidas, sem escanear novamente. A verificação é feita em segundo plano, com um ícone na barra de status.
+
+Detectar faixas modificadas
+Detectar alterações também relê as faixas modificadas desde o escaneamento, por exemplo com tags novas. Verifica a data de cada arquivo, por isso demora mais.
+
+Uma faixa com vários artistas ou gêneros na mesma tag, como A & B ou A feat. B, aparece em cada nome. Escolha os símbolos que os separam.
+
+Unir álbuns
+Faixas com o mesmo álbum na mesma pasta se tornam um único álbum, mesmo quando os artistas são diferentes.
+
+Formato da capa
+Aplica-se a Padrão, Waveform e Alternativo. Os layouts de tela cheia mantêm seu formato.
+
+Cor da capa do álbum
+O botão de reprodução e a barra de progresso adotam a cor principal da capa. Anterior e seguinte mantêm a própria cor.
+
+Botão de reprodução clássico
+Reproduzir e pausar ficam sobre um círculo preenchido, como no player original. Desativado mantém só o símbolo.
+
+Mostrar ano da gravação
+Nos layouts personalizados, mostra o ano das tags no lugar do formato de áudio. Sem ano, mantém o formato. O padrão não muda.
+
+Barra de progresso à esquerda
+A barra desce pela borda esquerda da capa em vez de correr no pé dela. A capa perde alguns pixels de largura.
+
+Listas de reprodução primeiro
+Troca o lugar de Navegar e Listas de reprodução quando ativado.
+
+Mostrar Tocando Agora ao iniciar
+Abre o Tocando Agora na última faixa quando o dispositivo inicia. Requer Lembrar faixa.
+
+O layout Forma de onda funciona apenas para faixas locais.
+
+Loop A-B
+A linha do loop A-B no menu da reprodução atual. Desligada, ela fica oculta para quem nunca marca pontos.
+
+Ao final de um álbum, o próximo é iniciado em ordem alfabética, em vez do mesmo álbum novamente. O modo de repetição não decide mais o que segue a última faixa.
+
+Tocar em um artista abre seus álbuns em vez de suas faixas. Desativado, ele volta para a lista de faixas.
+
+Grade de álbuns
+Álbuns como capas, quatro por tela, em vez de linhas de nomes. As outras listas mantêm suas linhas.
+
+Capas de pastas ao navegar
+Mostra capas das pastas na lista ou uma capa neutra quando não há imagem. Apenas na pasta Music e suas subpastas.
+
+Grade de capas ao navegar
+Mostra pastas e faixas em uma grade de capas, mesmo com a opção acima desligada. Apenas na pasta Music e suas subpastas.
+
+Ir para a faixa atual
+Todas as faixas, Álbuns, Artistas, Artistas do álbum e Gêneros abrem no que está tocando: a própria faixa ou seu álbum, artista ou gênero.
+
+Mostrar artista
+Mostra o artista abaixo do título nas listas escolhidas: o da faixa nas listas de faixas, o do álbum na lista de álbuns e, dentro de um álbum, o próprio artista da faixa quando não for o do álbum.
+
+Usar artista da faixa
+Mostra o artista da própria faixa em vez do artista do álbum no Tocando Agora, na Central de controle e na proteção de tela. Uma faixa sem artista mantém o do álbum.
+
+Ao final de uma pasta, a reprodução continua para a próxima: outros álbuns do artista primeiro, depois as faixas soltas na pasta dele e só então outro artista. Após a última pasta, ela retorna à primeira. Apenas para pastas abertas pelo Explorar, não para listas da biblioteca.
+
+Ao iniciar uma lista em ordem aleatória, usa a reprodução aleatória contínua em vez da simples.
+
+Permitir excluir faixas
+Excluir uma faixa de uma seleção ou durante a reprodução a remove definitivamente do cartão microSD. Não é possível recuperá-la.
+
+Por layout. Para áudio sem perdas acima de 16 bits ou 48 kHz e DSD. Album Art Max reserva os cantos para texto.
+
+Design do logo
+Aplica-se a todos os layouts.

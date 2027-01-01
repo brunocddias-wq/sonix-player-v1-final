@@ -1,0 +1,1 @@
+Personaliza la mascota que aparece en pantalla.

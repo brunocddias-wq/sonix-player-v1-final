@@ -1,0 +1,1 @@
+Réglez la durée du fondu. Le fondu enchaîné superpose la fin du titre et le début du suivant.

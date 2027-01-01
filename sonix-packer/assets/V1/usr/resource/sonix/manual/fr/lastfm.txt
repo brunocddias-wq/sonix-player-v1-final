@@ -1,0 +1,1 @@
+En Wi-Fi, connectez-vous à Last.fm pour envoyer les écoutes automatiquement. Désactivez le module pour arrêter.

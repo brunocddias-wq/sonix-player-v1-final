@@ -3,3 +3,11 @@ Escolher os atalhos da central de controle.
 
 COMO USAR
 A central (atalhos rápidos e o que está tocando) abre por um gesto de deslizar a partir da borda. Aqui você liga ou desliga os atalhos; Em uso mostra quantos estão ativos.
+
+Controle deslizante do centro de controle
+Uma barra abaixo dos botões do centro de controle: brilho como no player original, volume ou largura do campo sonoro.
+
+Duas barras: escolha duas de brilho, volume e largura do campo sonoro.
+
+Ambos os controles
+Mostra duas barras com o par escolhido acima. Oculta o texto da faixa para liberar espaço.

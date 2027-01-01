@@ -1,0 +1,90 @@
+Copiez les titres dans Music sur la carte et analysez la bibliothèque. Choisissez un album, artiste ou dossier. Un appui long sur un titre ouvre ses options.
+
+Tri
+Selon la liste, triez par nom A–Z ou Z–A, par date d’ajout ou par année dans les deux sens. Les fichiers restent en place.
+
+Listes de lecture
+Créez une liste, ajoutez des titres puis touchez la liste pour la lire.
+
+Rechercher
+Saisissez une partie du titre, de l’album ou de l’artiste pour filtrer la bibliothèque.
+
+Statistiques
+Choisissez la période pour voir les artistes, albums et titres les plus écoutés sur le V1.
+
+Dossiers exclus
+Excluez des dossiers des mix, de la lecture aléatoire et des statistiques. Ils restent dans la recherche et la bibliothèque. Le mélange interne reste possible.
+
+Exceptions artistes
+Touchez + et ajoutez le nom complet pour éviter de le couper au séparateur.
+
+Détecter les changements
+Au démarrage et quand la microSD revient dans le lecteur, réinsérée, éjectée de l'ordinateur ou après le transfert Wi-Fi, les nouveaux morceaux des dossiers choisis pour l'analyse sont ajoutés à la bibliothèque et ceux supprimés en sont retirés, sans tout réanalyser. La vérification se fait en arrière-plan, avec une icône dans la barre d'état.
+
+Détecter les morceaux modifiés
+Détecter les changements relit aussi les morceaux modifiés depuis l'analyse, par exemple avec de nouveaux tags. La date de chaque fichier est vérifiée, ce qui prend plus de temps.
+
+Un morceau avec plusieurs artistes ou genres dans un tag, comme A & B ou A feat. B, apparaît sous chaque nom. Choisis les symboles qui les séparent.
+
+Regrouper les albums
+Les morceaux du même album dans le même dossier forment un seul album, même si les artistes diffèrent.
+
+Forme de la pochette
+S’applique aux dispositions Normale, Waveform et Alternative. Les dispositions plein écran gardent leur forme.
+
+Couleur de la pochette
+Le bouton lecture et la barre de progression prennent la couleur principale de la pochette. Précédent et suivant gardent leur couleur.
+
+Bouton lecture classique
+Lecture et pause s’affichent sur un disque plein, comme dans le lecteur d’origine. Désactivé, seul le symbole reste.
+
+Afficher l’année d’enregistrement
+Dans les affichages personnalisés, montre l’année des métadonnées à la place du format audio. Sans année, le format reste affiché. Standard ne change pas.
+
+Barre de progression à gauche
+La barre descend le long du bord gauche de la pochette au lieu de courir à son pied. La pochette cède quelques pixels de largeur.
+
+Playlists en premier
+Échange la place de Parcourir et des playlists quand c'est activé.
+
+Afficher Now Playing au démarrage
+Au démarrage, ouvre Now Playing sur le dernier morceau. Nécessite Mémoriser la piste.
+
+La disposition Waveform ne fonctionne que pour les morceaux locaux.
+
+Boucle A-B
+La ligne de la boucle A-B dans le menu de lecture en cours. Éteinte, elle est cachée pour les auditeurs qui ne marquent jamais de points.
+
+À la fin d'un album, le suivant démarre dans l'ordre alphabétique au lieu de répéter le même. Le mode de répétition n'agit plus sur la dernière piste.
+
+Toucher un artiste ou un genre ouvre ses albums au lieu de ses titres. Désactivée, on retrouve la liste des titres.
+
+Grille d'albums
+Les albums sous forme de pochettes, quatre par écran, au lieu de lignes de noms. Les autres listes gardent leurs lignes.
+
+Pochettes dans Parcourir
+Affiche les pochettes des dossiers dans la liste, ou une pochette neutre si aucune image ne convient. Uniquement dans le dossier Music et ses sous-dossiers.
+
+Grille dans Parcourir
+Affiche les dossiers et les pistes en grille avec leurs pochettes. Active les pochettes même si le réglage précédent est désactivé. Uniquement dans le dossier Music et ses sous-dossiers.
+
+Aller au morceau en cours
+Tous les morceaux, Albums, Artistes, Artistes d'album et Genres s'ouvrent sur ce qui est en lecture : le morceau lui-même, ou son album, son artiste ou son genre.
+
+Afficher l'artiste
+Affiche l'artiste sous le titre dans les listes choisies : celui du morceau pour les morceaux, celui de l'album pour les albums et, dans un album, celui du morceau quand ce n'est pas celui de l'album.
+
+Utiliser l'artiste du morceau
+Affiche l'artiste du morceau au lieu de l'artiste de l'album dans Now Playing, le Centre de contrôle et l'économiseur d'écran. Un morceau sans artiste garde celui de l'album.
+
+À la fin d'un dossier la lecture continue dans le suivant : d'abord les autres albums du même artiste, puis les morceaux isolés de son dossier, et seulement ensuite un autre artiste. Après le dernier dossier on revient au premier. Uniquement pour les dossiers ouverts depuis Explorer, pas pour les listes de la bibliothèque.
+
+Au démarrage d'une liste en ordre aléatoire, utiliser la lecture aléatoire continue plutôt que la normale.
+
+Autoriser la suppression des pistes
+Supprimer un morceau d’une sélection ou pendant sa lecture le retire définitivement de la carte microSD. Il est impossible de le récupérer.
+
+Réglage par disposition. Affiché pour le sans perte au-delà de 16 bits ou 48 kHz et le DSD. Album Art Max réserve ses coins au texte.
+
+Style du logo
+S’applique à toutes les dispositions.

@@ -1,0 +1,6 @@
+Activa Wi-Fi, elige red e introduce la contraseña. Para servicios en línea comprueba también internet.
+
+Conéctate a una red Wi-Fi para ajustar automáticamente la fecha, la hora y la zona horaria.
+
+Red oculta
+No emite su nombre, así que no aparece en la lista. Escribe el nombre exacto; deja la contraseña en blanco para una red abierta.

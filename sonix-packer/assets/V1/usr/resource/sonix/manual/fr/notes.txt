@@ -1,0 +1,1 @@
+Créez une note et saisissez le texte au clavier. Touchez une note pour la modifier.

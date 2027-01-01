@@ -1,0 +1,1 @@
+Excluez des dossiers des mix, de la lecture aléatoire et des statistiques. Ils restent dans la recherche et la bibliothèque. Le mélange interne reste possible.

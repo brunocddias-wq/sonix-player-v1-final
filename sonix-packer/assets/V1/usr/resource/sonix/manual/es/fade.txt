@@ -1,0 +1,1 @@
+Ajusta la duración del fundido. El fundido cruzado superpone el final y el inicio de dos pistas.

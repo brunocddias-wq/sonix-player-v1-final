@@ -1,0 +1,3 @@
+Copia libros en Ebook en la tarjeta y abre un título para leerlo.
+
+Usa EPUB. Las esquinas abren marcadores y ajustes.

@@ -1,0 +1,24 @@
+Dans Plus, ouvrez fichiers, notes, calculatrice, enregistreur ou jeux. Pour un outil absent, vérifiez les modules et redémarrez si demandé.
+
+Fichiers
+Touchez un dossier de la microSD. Utilisez + pour créer et les trois points pour les actions du fichier.
+
+Livres numériques
+Copiez les livres dans Ebook sur la carte et ouvrez un titre pour le lire.
+
+Utilisez des EPUB. Les coins ouvrent les signets et les réglages.
+
+Enregistreur
+Branchez une entrée audio USB compatible. Vérifiez le niveau, enregistrez puis arrêtez. Les fichiers vont dans Recordings sur la carte. Le sampler offre 16 pads.
+
+Coffre-fort
+Stockez des données hors ligne sur la carte. Créez un code PIN et gardez-le en lieu sûr. Il est irrécupérable.
+
+Notes
+Créez une note et saisissez le texte au clavier. Touchez une note pour la modifier.
+
+Gearboy
+Si disponible, choisissez GB ou GBC puis votre jeu. La roue dentée ouvre les réglages.
+
+Animal virtuel
+Personnalisez l’animal qui apparaît à l’écran.

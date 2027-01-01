@@ -17,3 +17,24 @@ DICAS
 
 LIMITES
 - Alguns ajustes dependem da saída usada (fone, Bluetooth ou DAC USB).
+
+ReplayGain usa as tags para nivelar o volume. Ganho alto aumenta a saída. Abaixe o volume antes de trocar. Mono reúne os canais. Reprodução sem intervalos evita pausas entre faixas contínuas.
+
+Volume em volts
+Mostra o volume em volts (Vrms) na saída escolhida. Bluetooth e USB-C continuam em 0–100.
+
+Os últimos segundos de uma faixa esvanecem até o silêncio, e os primeiros segundos da próxima emergem dele.
+
+Mistura o final de uma faixa com o início da próxima ao avançar automaticamente.
+
+Define a largura da imagem estéreo: 1.00 mantém a faixa original, 0.00 converte para mono e 2.00 alarga o palco sonoro. Apenas para faixas estéreo.
+
+Balanço
+Move o som em direção a um ouvido reduzindo o outro canal, nunca aumentando o escolhido: assim uma faixa que já está no nível máximo não distorce. Apenas para faixas estéreo.
+
+De -12 a +12 dB por banda. O equalizador funciona no sinal decodificado.
+
+Lê tags Apple Sound Check em arquivos M4A (AAC, ALAC) e AIFF/AIFF-C. Adaptativo preserva as diferenças de volume nos álbuns e muda para faixa no modo aleatório ou em playlists; Consistente sempre normaliza por faixa. Ativar desativa o ReplayGain.
+
+Limite de volume
+O volume de cada saída não pode passar do limite escolhido.

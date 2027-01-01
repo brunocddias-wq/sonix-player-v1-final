@@ -1,0 +1,1 @@
+Copia la plantilla en Themes/custom.ini en la tarjeta. Define todos los colores y elige el tema personalizado.

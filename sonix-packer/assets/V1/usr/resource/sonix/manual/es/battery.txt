@@ -1,0 +1,23 @@
+Consulta la carga. Reduce el brillo y el tiempo de pantalla para ahorrar batería.
+
+Compara nivel, voltaje y límite de carga. Las estimaciones no miden la corriente real.
+
+El apagado automático solo actúa en reposo y sin reproducción.
+
+Suspensión
+Suspende el dispositivo tras 60 segundos de inactividad.
+
+Límite de carga 80%
+El límite es orientativo y puede variar ligeramente.
+
+Modo sigilo
+Apaga el LED de estado incluso durante la carga.
+
+LED inteligente
+Efectos de música y avisos de batería baja y de subida por Wi-Fi.
+
+Mantener encendido para el menú
+Mantener muestra el menú de apagado. Desactivado: apaga al instante.
+
+Bloquear botones con la pantalla apagada
+Con la pantalla apagada: volumen abajo + encendido bloquea o desbloquea los botones. El encendido siempre funciona.

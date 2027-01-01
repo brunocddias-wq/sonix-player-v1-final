@@ -1,0 +1,5 @@
+Ascolta il tuo server Jellyfin. Chiedi indirizzo e account a chi lo gestisce. Inserisci l’URL nelle impostazioni e accedi con le credenziali o Quick Connect. Apri un album.
+
+Inserisci l'URL del server e accedi con Quick Connect o utente e password. Viene salvato solo un token revocabile, mai la password.
+
+Inserisci il codice in Jellyfin → Quick Connect o scansiona QR

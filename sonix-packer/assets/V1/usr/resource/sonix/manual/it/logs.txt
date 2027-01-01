@@ -1,0 +1,1 @@
+In Sistema, Informazioni, tocca 5 volte il numero build. Nelle opzioni sviluppatore attiva il registro su microSD. Riproduci il problema, attendi 3 secondi e disattiva il registro per limitarne la crescita. Controlla .local/sonix_player.log prima di condividerlo. Processi mostra la memoria.

@@ -1,0 +1,6 @@
+Attiva il Wi-Fi, scegli la rete e inserisci la password. Per i servizi online controlla anche internet.
+
+Connettiti al Wi-Fi per impostare automaticamente data, ora e fuso orario.
+
+Rete nascosta
+Non trasmette il suo nome, quindi non appare nell'elenco. Digita il nome esatto; lascia vuota la password per una rete aperta.

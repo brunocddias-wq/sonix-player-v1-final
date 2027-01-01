@@ -95,11 +95,11 @@ static const chapter_t CHAPTERS[] = {
 	{"sonixlink", "manual_ch_sonixlink", false},
 	{"files", "manual_ch_files", false},
 	{"ebooks", "manual_ch_ebooks", false},
-	{"tapedeck", "manual_ch_tapedeck", false},
+	{"tapedeck", "manual_ch_tapedeck", true},
 	{"vault", "manual_ch_vault", false},
 	{"notes", "manual_ch_notes", false},
 	{"gearboy", "manual_ch_gearboy", false},
-	{"pet", "manual_ch_pet", false},
+	{"pet", "manual_ch_pet", true},
 	{"logs", "manual_ch_logs", false},
 	{"plugins", "manual_ch_plugins", false},
 	{"battery", "manual_ch_battery", false},
@@ -133,10 +133,11 @@ static const chapter_t CHAPTERS[] = {
 };
 #define CHAPTER_COUNT ((int)(sizeof(CHAPTERS) / sizeof(CHAPTERS[0])))
 
-// Portuguese has its own set; every other language reads the English one until
-// it gets a translation of the chapters.
 static const char *manual_language(void) {
 	const char *lang = lang_current();
+	if (lang && strncmp(lang, "Espa", 4) == 0) return "es";
+	if (lang && strncmp(lang, "Fran", 4) == 0) return "fr";
+	if (lang && strncmp(lang, "Italia", 6) == 0) return "it";
 	return lang && strncmp(lang, "Portugu", 7) == 0 ? "pt" : "en";
 }
 

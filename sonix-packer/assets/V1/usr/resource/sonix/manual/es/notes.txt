@@ -1,0 +1,1 @@
+Crea una nota y escribe con el teclado. Toca una nota para editarla.

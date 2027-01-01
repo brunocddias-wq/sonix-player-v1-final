@@ -1,0 +1,1 @@
+Copia il modello in Themes/custom.ini sulla scheda. Definisci tutti i colori e scegli il tema personale.

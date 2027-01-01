@@ -1,0 +1,42 @@
+Regola ora, lingua ed energia. Carica il V1 e cerca aggiornamenti via Wi-Fi o usa il pacchetto sulla scheda. Non spegnere durante l’installazione. Il ripristino cancella le impostazioni.
+
+Moduli
+Nelle impostazioni attiva i moduli utili. Al riavvio quelli disattivati spariscono dal menu e liberano memoria.
+
+Batteria
+Controlla la carica. Riduci luminosità e durata dello schermo per risparmiare batteria.
+
+Confronta livello, tensione e limite di carica. Le stime non misurano la corrente reale.
+
+Lingua
+Scegli la lingua dell’interfaccia e del manuale.
+
+Informazioni
+Verifica qui la versione installata prima di aggiornare.
+
+Diagnostica
+In Sistema, Informazioni, tocca 5 volte il numero build. Nelle opzioni sviluppatore attiva il registro su microSD. Riproduci il problema, attendi 3 secondi e disattiva il registro per limitarne la crescita. Controlla .local/sonix_player.log prima di condividerlo. Processi mostra la memoria.
+
+Lo spegnimento automatico agisce solo a riposo e senza riproduzione.
+
+Standby
+Sospende il dispositivo dopo 60 secondi di inattività.
+
+Limite ricarica 80%
+Il limite è indicativo e può variare leggermente.
+
+Modalità furtiva
+Spegne il LED di stato anche durante la ricarica.
+
+LED smart
+Effetti musicali, avvisi di batteria scarica e fine caricamento Wi-Fi.
+
+Tieni premuto power per il menu
+Tenere premuto mostra il menu Spegni/Riavvia. Disattivo: spegne subito.
+
+Blocca tasti a schermo spento
+Schermo spento: volume giù + power blocca o sblocca i tasti. Il tasto power funziona sempre.
+
+Test di sola lettura. Non viene scritto nulla sulla scheda. Avvialo mentre riproduzione, download e trasferimenti Wi-Fi sono fermi.
+
+Direct I/O aggira la cache quando disponibile. È un controllo a campione, non una scansione completa o un test di scrittura; non certifica la scheda né misura la vita residua. Le posizioni sono byte sulla partizione grezza della scheda.

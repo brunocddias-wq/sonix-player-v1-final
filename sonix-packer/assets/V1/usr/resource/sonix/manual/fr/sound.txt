@@ -1,0 +1,49 @@
+Dans les réglages de musique, essayez un effet à la fois. Réduisez le gain en cas de saturation. Comparez avec l’effet désactivé.
+
+ReplayGain utilise les balises pour égaliser le volume. Baissez le volume avant le gain élevé. Mono réunit les canaux. La lecture sans pause enchaîne les titres.
+
+Égaliseur
+Réglez les bandes des graves aux aigus puis enregistrez. Évitez de cumuler les gains EQ, PEQ et MSEB.
+
+EQ paramétrique
+Modifiez les bandes, vérifiez la courbe et enregistrez. Recherchez votre casque dans AutoEq.
+
+MSEB
+Choisissez ou enregistrez un profil sonore dans .local/MSEB sur la carte.
+
+Champ sonore
+Élargissez la scène au casque. Réglez l’intensité et comparez.
+
+Crossfeed
+Mélange un peu de chaque canal dans l’autre. Réglez la dose au casque.
+
+Balance
+Réglez les niveaux gauche et droit pour centrer le son.
+
+Filtres DAC
+Choisissez le filtre numérique du convertisseur. Comparez à l’oreille, l’effet est subtil.
+
+Fondu
+Réglez la durée du fondu. Le fondu enchaîné superpose la fin du titre et le début du suivant.
+
+Limite de volume
+Fixez le maximum pour la sortie utilisée. Commencez à faible volume.
+
+Volume en volts
+Affiche le volume en volts (Vrms) sur la prise choisie. Bluetooth et USB-C restent en 0–100.
+
+Les dernières secondes d'un morceau s'effacent dans le silence et les premières du suivant en émergent.
+
+Mêle la fin d'un morceau au début du suivant lors du passage automatique.
+
+Règle la largeur de l'image stéréo : 1.00 laisse le morceau tel quel, 0.00 le ramène en mono et 2.00 élargit la scène. Uniquement pour les pistes stéréo.
+
+Balance
+Déplace le son vers une oreille en baissant l'autre canal, jamais en montant celui choisi : ainsi un morceau déjà au maximum ne peut pas saturer. Uniquement pour les pistes stéréo.
+
+De -12 à +12 dB par bande. L'EQ agit sur le signal décodé.
+
+Lit les balises Apple Sound Check des fichiers M4A (AAC, ALAC) et AIFF/AIFF-C. Adaptatif préserve les écarts de volume au sein des albums et passe par piste en lecture aléatoire ou en liste ; Constant normalise toujours par piste. L'activer désactive ReplayGain.
+
+Limite de volume
+Le volume de chaque sortie ne peut pas dépasser la limite choisie.

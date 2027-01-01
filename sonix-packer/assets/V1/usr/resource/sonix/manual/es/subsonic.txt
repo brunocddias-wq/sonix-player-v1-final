@@ -1,0 +1,12 @@
+Accede a un servidor compatible como Navidrome. En ajustes del servidor introduce URL base, usuario y contraseña. Conecta, guarda y prueba la conexión. Abre carpetas o artistas y toca una pista.
+
+Subsonic / Gonic. Preferir HTTPS. Las contraseñas guardadas no están cifradas. MP3/Opus requieren transcodificación en el servidor. Raw: FLAC, MP3, Opus. La calidad se aplica a nuevas colas.
+
+Aceptar certificados autofirmados
+Para tu propio servidor con un certificado autofirmado. Se aplica a todas las conexiones https://, radio incluida; el nombre del servidor y las fechas del certificado se siguen comprobando.
+
+Descargas
+Las descargas se guardan en Music/Subsonic Downloads como archivos normales, en el formato de flujo de arriba. Mantén pulsada una pista para guardarla, a ella o su álbum.
+
+Eliminar descarga
+Quitar este archivo de la tarjeta. La música sigue en el servidor.

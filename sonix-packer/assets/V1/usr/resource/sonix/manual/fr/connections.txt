@@ -1,0 +1,24 @@
+Pour envoyer le son au mobile, utilisez CarPlay. Pour le recevoir, choisissez DAC Bluetooth ou AirPlay. Pour les fichiers, utilisez Transfert.
+
+Wi-Fi
+Activez le Wi-Fi, choisissez le réseau et entrez le mot de passe. Pour les services en ligne vérifiez aussi internet.
+
+Bluetooth
+Mettez le casque en mode association. Activez Bluetooth, lancez la recherche et touchez son nom. Les codecs dépendent du casque. Pour recevoir le son du téléphone, utilisez DAC Bluetooth.
+
+DLNA
+Avec une microSD, activez DLNA puis envoyez la musique depuis une appli du même réseau. Pour émettre depuis le V1, utilisez le bouton de diffusion et choisissez un récepteur.
+
+AirPlay
+Activez AirPlay puis choisissez le V1 comme sortie sur l’iPhone connecté au même Wi-Fi.
+
+Écoute partagée
+Sur deux Sonix du même réseau, lancez la diffusion et la musique sur le premier. Sur l’autre, rejoignez le flux du premier émetteur disponible.
+
+SonixLink
+Activez SonixLink et connectez l’appli mobile en Wi-Fi ou Bluetooth pour piloter le V1.
+
+Connectez-vous au Wi-Fi pour régler automatiquement la date, l’heure et le fuseau horaire.
+
+Réseau masqué
+Il ne diffuse pas son nom et n'apparaît donc pas dans la liste. Saisissez le nom exact ; laissez le mot de passe vide pour un réseau ouvert.

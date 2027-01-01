@@ -1,0 +1,11 @@
+Avec les gestes d’origine, balayez depuis le bas pour accéder aux commandes rapides.
+
+Activez les raccourcis utiles.
+
+Curseur du centre de contrôle
+Une barre sous les boutons du centre de contrôle : luminosité comme d'origine, volume ou largeur du champ sonore.
+
+Deux barres : choisissez deux parmi luminosité, volume et largeur du champ sonore.
+
+Deux curseurs
+Affiche deux curseurs avec la paire choisie ci-dessus. Masque le titre pour faire de la place.

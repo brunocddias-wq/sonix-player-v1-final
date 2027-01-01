@@ -1,0 +1,1 @@
+Assegna le azioni a Indietro, Pausa e Avanti. Premi due volte per il doppio clic. Tieni premuto la seconda volta per una pressione lunga.

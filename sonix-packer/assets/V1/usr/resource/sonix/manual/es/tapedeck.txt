@@ -1,0 +1,1 @@
+Conecta una entrada de audio USB compatible. Comprueba el nivel, graba y pulsa parar. Los archivos se guardan en Recordings en la tarjeta. El sampler tiene 16 pads.

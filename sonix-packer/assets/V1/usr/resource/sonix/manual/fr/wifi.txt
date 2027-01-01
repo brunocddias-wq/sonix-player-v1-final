@@ -1,0 +1,6 @@
+Activez le Wi-Fi, choisissez le réseau et entrez le mot de passe. Pour les services en ligne vérifiez aussi internet.
+
+Connectez-vous au Wi-Fi pour régler automatiquement la date, l’heure et le fuseau horaire.
+
+Réseau masqué
+Il ne diffuse pas son nom et n'apparaît donc pas dans la liste. Saisissez le nom exact ; laissez le mot de passe vide pour un réseau ouvert.

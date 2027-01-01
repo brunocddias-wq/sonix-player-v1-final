@@ -1,0 +1,24 @@
+In Altro apri file, note, calcolatrice, registratore o giochi. Se manca uno strumento controlla i plugin e riavvia se richiesto.
+
+File
+Tocca una cartella della microSD. Usa + per creare e i tre punti per le azioni sul file.
+
+Libri digitali
+Copia i libri in Ebook sulla scheda e apri un titolo per leggerlo.
+
+Usa EPUB. Gli angoli aprono segnalibri e impostazioni.
+
+Registratore
+Collega un ingresso audio USB compatibile. Controlla il livello, registra e premi stop. I file vanno in Recordings sulla scheda. Il campionatore ha 16 pad.
+
+Cassaforte
+Salva dati offline sulla scheda. Crea un PIN e conservalo al sicuro. Non è recuperabile.
+
+Note
+Crea una nota con la tastiera. Tocca una nota per modificarla.
+
+Gearboy
+Se disponibile, scegli GB o GBC e apri un tuo gioco. Usa l’ingranaggio per le impostazioni.
+
+Animale virtuale
+Personalizza l’animale che appare sullo schermo.

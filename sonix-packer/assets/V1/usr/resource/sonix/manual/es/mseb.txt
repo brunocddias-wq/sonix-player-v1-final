@@ -1,0 +1,1 @@
+Elige o guarda un perfil de sonido. Los archivos están en .local/MSEB en la tarjeta.

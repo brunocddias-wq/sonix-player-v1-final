@@ -1,0 +1,24 @@
+Per inviare musica al telefono usa CarPlay. Per riceverla usa DAC Bluetooth o AirPlay. Per copiare file usa Trasferimento.
+
+Wi-Fi
+Attiva il Wi-Fi, scegli la rete e inserisci la password. Per i servizi online controlla anche internet.
+
+Bluetooth
+Metti le cuffie in modalità abbinamento. Attiva Bluetooth, cerca e tocca il nome. I codec dipendono dall’accessorio. Per ricevere dal telefono usa DAC Bluetooth.
+
+DLNA
+Inserisci la microSD, attiva DLNA e invia musica da un’app sulla stessa rete. Per inviare dal V1 usa il tasto di trasmissione e scegli un ricevitore.
+
+AirPlay
+Attiva AirPlay e seleziona il V1 come uscita sull’iPhone nella stessa rete Wi-Fi.
+
+Ascolto insieme
+Usa due Sonix sulla stessa rete. Avvia trasmissione e musica sul primo, poi unisciti dal secondo. Viene cercato il primo trasmettitore disponibile.
+
+SonixLink
+Attiva SonixLink e collega l’app del telefono via Wi-Fi o Bluetooth per comandare il V1.
+
+Connettiti al Wi-Fi per impostare automaticamente data, ora e fuso orario.
+
+Rete nascosta
+Non trasmette il suo nome, quindi non appare nell'elenco. Digita il nome esatto; lascia vuota la password per una rete aperta.

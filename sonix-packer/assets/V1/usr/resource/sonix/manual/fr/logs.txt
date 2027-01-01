@@ -1,0 +1,1 @@
+Dans Système, À propos, touchez 5 fois le numéro de build. Activez le journal sur microSD dans les options développeur. Reproduisez le problème, attendez 3 secondes et désactivez le journal pour limiter sa taille. Vérifiez .local/sonix_player.log avant de le partager. Processus indique la mémoire.

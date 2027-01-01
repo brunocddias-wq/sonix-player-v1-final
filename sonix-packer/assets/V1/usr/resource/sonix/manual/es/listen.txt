@@ -1,0 +1,1 @@
+En dos Sonix en la misma red, inicia la transmisión y la música en uno. En el otro elige unirse. Se busca el primer emisor disponible.

@@ -23,3 +23,14 @@ SECURITY
 
 LIMITS
 Original formats such as WAV, AAC/ALAC, Vorbis, DSD and APE do not play in Raw mode; use MP3/Opus transcoding. The queue is not restored after a restart.
+
+Subsonic / Gonic. Prefer HTTPS. Remembered passwords are stored unencrypted. MP3/Opus need server transcoding. Raw: FLAC, MP3, Opus. Quality applies to new queues.
+
+Accept self-signed certificates
+For your own server with a self-signed certificate. Applies to every https:// connection, radio included; the server's name and the certificate's dates are still checked.
+
+Downloads
+Downloads are saved to Music/Subsonic Downloads as ordinary files, in the stream format above. Long-press a track to save it or its album.
+
+Delete download
+Remove this file from the card. The music stays on the server.

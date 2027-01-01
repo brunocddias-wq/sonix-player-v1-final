@@ -22,3 +22,77 @@ Use Settings → Music → Scan music library when you copy new music to the car
 LIMITS
 - Without a microSD card there is no local library.
 - Badly damaged files may be skipped by the scan.
+
+Sorting
+Depending on the list, sort by name A–Z or Z–A, newest or oldest added, or year ascending or descending. Files stay in place.
+
+Detect changes
+At startup and when the microSD comes back to the player, put in again, ejected from a computer or after the Wi-Fi transfer, new tracks in the folders chosen for the scan are added to the library and deleted ones are taken out, without scanning it again. The check runs in the background, with an icon in the status bar.
+
+Detect changed tracks
+Detect changes also reads again the tracks modified since the scan, for example with new tags. It checks the date of every file, so it takes longer.
+
+A track with several artists or genres in one tag, like A & B or A feat. B, appears under each name. Choose the symbols that separate them.
+
+Join albums
+Tracks with the same album in the same folder become one album, even when the artists differ.
+
+Album art shape
+Applies to Standard, Waveform and Alternative. Edge-to-edge layouts keep their own shape.
+
+Tint controls from album art
+The play button and the progress bar take the main colour of the artwork. Previous and next keep their colour.
+
+Legacy play button
+Play and pause sit on a filled circle, as in the original player. Off keeps the plain glyph.
+
+Show recording year
+In custom player layouts, show the tagged year instead of the audio format. Tracks without a year keep the format; Standard is unchanged.
+
+Scrub bar on the left
+The bar runs down the left edge of the artwork instead of along its foot. The artwork gives up a few pixels of width for it.
+
+Playlists first
+Swaps the place of Browse and Playlists when on.
+
+Show Now Playing at startup
+Opens Now Playing on the last track when the device starts. Needs Remember track.
+
+The Waveform layout only works for local tracks.
+
+A-B loop
+The A-B loop row in the now-playing menu. Off hides it for listeners who never mark points.
+
+At the end of an album the next one starts, in alphabetical order, instead of the same one again. The repeat mode no longer decides what follows the last track.
+
+Tapping an artist or a genre opens its albums instead of its tracks. Off, it goes back to the list of tracks.
+
+Album grid
+Albums as covers, four to a screen, instead of rows of names. The other lists keep their rows.
+
+Browse folder covers
+Show folder artwork in the list, with a plain cover when none is found. Only inside the Music folder and its subfolders.
+
+Browse cover grid
+Show folders and tracks as a cover grid. Covers are shown in the grid even when folder covers above are off. Only inside the Music folder and its subfolders.
+
+Go to current track
+All tracks, Albums, Artists, Album artists and Genres open on what is playing: the track itself, or its album, artist or genre.
+
+Show artist
+Shows the artist under the title in the chosen lists: the track's in track lists, the album's in the album list and, inside an album, a track's own artist when it is not the album's.
+
+Use track artist
+Shows the track's own artist instead of the album artist in Now Playing, the Control centre and the screensaver. A track with no artist keeps the album's.
+
+At the end of a folder playback carries on into the next one: the artist's other albums first, then the loose tracks in their folder, and only then another artist. Past the last folder it comes round to the first. Only for folders opened from Explore, not for library lists.
+
+When you start a list in random order, use the continuous shuffle instead of the plain one.
+
+Allow deleting tracks
+Deleting a track from a selection or while it is playing permanently removes it from the microSD card. It cannot be recovered.
+
+Per layout. Shows on lossless audio above 16-bit or 48 kHz and DSD. Album Art Max reserves its corners for text.
+
+Badge design
+Applies to every layout.

@@ -17,3 +17,25 @@ TIPS
 
 LIMITS
 - Some settings depend on the output in use (headphones, Bluetooth or USB DAC).
+
+ReplayGain uses tags to level volume. High gain raises output. Lower volume before switching. Mono combines channels. Gapless avoids pauses on continuous albums.
+
+Volume as voltage
+Shows volume in volts (Vrms) at the chosen jack. Bluetooth and USB-C stay 0–100.
+
+The last seconds of a track fade down to silence, and the first seconds of the next one rise out of it.
+
+Blends the ending of a track with the start of the next when advancing automatically.
+
+Starts at 1.50 for audible widening. 1.00 leaves the track alone, 0.00 folds it to mono and 2.00 widens the stage. Stereo tracks only.
+
+Balance
+Moves the sound towards one ear by turning the other channel down, never by turning the chosen one up: that way a track already at full level cannot distort. Stereo tracks only.
+
+From -12 to +12 dB per band. The EQ works on the decoded signal.
+
+Sound Check
+Reads Apple Sound Check tags on M4A (AAC, ALAC) and AIFF/AIFF-C files. Adaptive keeps volume differences within albums and switches to per-track loudness when shuffled or in playlists; Consistent always normalises per track. Turning this on turns off ReplayGain.
+
+Volume limit
+The volume of each output cannot exceed the chosen limit.

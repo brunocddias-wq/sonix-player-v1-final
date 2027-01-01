@@ -1,0 +1,1 @@
+Carga el V1, inserta la microSD y elige idioma. Toca para abrir y desliza para recorrer una lista. La flecha vuelve atrás.

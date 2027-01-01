@@ -3,3 +3,6 @@ Seeing the card as it is, folder by folder.
 
 HOW TO USE
 Tap a folder to open it and a track to play it. The corner buttons go back to the root and shuffle; when you select tracks, the actions for them appear.
+
+Sorting
+Depending on the list, sort by name A–Z or Z–A, newest or oldest added, or year ascending or descending. Files stay in place.

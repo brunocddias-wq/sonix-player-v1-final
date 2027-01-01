@@ -1,0 +1,1 @@
+En Ajustes activa los módulos que uses. Al reiniciar, los desactivados desaparecen del menú y liberan memoria.

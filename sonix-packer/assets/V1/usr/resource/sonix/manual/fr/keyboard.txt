@@ -1,0 +1,3 @@
+Touchez un champ pour écrire. Utilisez la touche des symboles pour les signes spéciaux.
+
+Choisissez la disposition dans les réglages du clavier.

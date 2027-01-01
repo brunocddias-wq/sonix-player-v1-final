@@ -19,3 +19,7 @@ OFFLINE E CACHE
 
 SEGURANÇA
 A senha é usada uma vez e não é gravada; só o token revogável é guardado se Lembrar sessão estiver ligado. Esquecer servidor encerra a sessão e apaga tudo.
+
+Digite o endereço do servidor e entre com Quick Connect ou usuário e senha. Apenas um token revogável é salvo, nunca sua senha.
+
+Digite o código em Jellyfin → Quick Connect ou escaneie o QR

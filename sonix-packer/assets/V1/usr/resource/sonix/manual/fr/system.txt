@@ -1,0 +1,42 @@
+Réglez heure, langue et alimentation. Chargez le V1 puis recherchez une mise à jour en Wi-Fi ou utilisez le fichier sur la carte. Laissez le V1 allumé pendant l’installation. La réinitialisation efface les réglages.
+
+Extensions
+Dans Réglages, activez les modules utiles. Au redémarrage, les modules désactivés disparaissent du menu et libèrent de la mémoire.
+
+Batterie
+Consultez la charge. Réduisez la luminosité et la durée d’éclairage pour économiser la batterie.
+
+Comparez niveau, tension et limite de charge. Les estimations ne mesurent pas le courant réel.
+
+Langue
+Choisissez la langue de l’interface et du manuel.
+
+À propos
+Vérifiez ici la version installée avant la mise à jour.
+
+Diagnostic
+Dans Système, À propos, touchez 5 fois le numéro de build. Activez le journal sur microSD dans les options développeur. Reproduisez le problème, attendez 3 secondes et désactivez le journal pour limiter sa taille. Vérifiez .local/sonix_player.log avant de le partager. Processus indique la mémoire.
+
+L'extinction automatique n'agit qu'au repos et sans lecture.
+
+Veille
+Met l'appareil en veille après 60 secondes d'inactivité.
+
+Limite de charge 80%
+La limite est indicative et peut varier légèrement.
+
+Mode furtif
+Éteint la LED d’état, même pendant la charge.
+
+LED intelligente
+Effets musicaux, alertes de batterie faible et d’envoi Wi-Fi.
+
+Maintenir marche/arrêt pour le menu
+Appui long affiche le menu Éteindre/Redémarrer. Désactivé : éteint aussitôt.
+
+Verrouiller les touches écran éteint
+Écran éteint : volume bas + marche/arrêt verrouille ou déverrouille les touches. Marche/arrêt toujours actif.
+
+Test en lecture seule. Rien n’est écrit sur la carte. Lancez-le lorsque la lecture, les téléchargements et les transferts Wi-Fi sont inactifs.
+
+Direct I/O contourne le cache lorsque c’est possible. C’est un sondage, pas un scan complet ni un test d’écriture ; il ne peut ni certifier la carte ni mesurer sa durée de vie restante. Les positions sont des octets sur la partition brute de la carte.

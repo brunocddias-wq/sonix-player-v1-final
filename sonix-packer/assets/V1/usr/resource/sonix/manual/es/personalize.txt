@@ -1,0 +1,41 @@
+En Ajustes, abre Apariencia. Elige uno de los 14 temas, revisa la vista previa y aplica. El tamaño grande facilita tocar y el compacto muestra más opciones.
+
+Colorear interfaz
+Elige el color principal y activa la opción para teñir las superficies. En Cristal líquido también tiñe el degradado y los bordes. No sigue la música ni modifica el audio.
+
+Fondo
+Usa la paleta Cristal líquido. Automático sigue el estilo. En Cristal líquido, Automático y Cristal líquido muestran el mismo fondo azul y violeta. Orbit usa gris y azul petróleo. Copia un JPG o PNG en Wallpaper en la raíz de la tarjeta y elígelo en Fondo. La carátula difuminada sustituye a la foto y esta al fondo integrado.
+
+Combinar estilos
+La paleta cambia colores, el diseño alterna cuadrícula y lista, las tarjetas cambian esquinas y los iconos ofrecen dibujos clásicos o glifos simples. Oculta los bordes para quitar contornos. Vuelve a abrir la pantalla. Restaurar estilo del tema elimina la mezcla.
+
+Ordena u oculta accesos de inicio. Guarda el tema activo o deshaz el cambio. Recuperar la primera vista usa la primera copia guardada. Para Oscuro, elígelo en la lista.
+
+Iconos
+Extrae el paquete y copia la carpeta en Icons en la raíz de la tarjeta. Ejemplo: Icons/dracula/wifi.png. Mantén los PNG y palette.ini juntos. Elige el conjunto en Apariencia, Avanzado. Predeterminado recupera los iconos internos.
+
+Pantalla
+Ajusta tamaño de texto, reloj y brillo. Prueba carátula, fotos o visualizador como salvapantallas. En Música elige diseño del reproductor y forma de carátula.
+
+La nitidez realza contornos. Empieza al mínimo. Activa esquinas redondeadas para ajustar el radio de pantalla. Puedes mostrar el porcentaje de batería y elegir la imagen de inicio. El diseño Tokyo conserva los colores de Custom. Explorar desde Inicio abre carpetas desde Música.
+
+Menú principal: solo iconos
+Oculta los nombres y muestra iconos más grandes y centrados solo en el menú principal.
+
+Gestos del firmware original
+Activado: Cover Flow desde arriba, centro de control desde abajo (firmware original). Desactivado: al revés.
+
+Deslizar hacia arriba para ir al inicio
+Desliza hacia arriba en pantallas sin desplazamiento para volver a la pantalla de inicio.
+
+Custom
+Edita Themes/custom.ini en la tarjeta y elige Custom.
+
+Oscurecer fondo
+Cuán oscuro queda el fondo tras el cristal. Derecha más oscuro, izquierda más claro.
+
+Tipografía
+Añade tus propias fuentes .ttf u .otf en la carpeta Fonts en la raíz de la tarjeta SD.
+
+Brillo de inicio
+Cambia el brillo de la pantalla durante el arranque.

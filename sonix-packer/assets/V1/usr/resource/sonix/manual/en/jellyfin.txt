@@ -19,3 +19,7 @@ OFFLINE AND CACHE
 
 SECURITY
 The password is used once and not written down; only the revocable token is kept if Remember session is on. Forget server ends the session and deletes everything.
+
+Enter your Jellyfin server URL, then sign in with Quick Connect or username and password. Only a revocable access token is saved — never your password.
+
+Enter this code in Jellyfin → Quick Connect or scan QR

@@ -1,0 +1,1 @@
+Nelle impostazioni attiva i moduli utili. Al riavvio quelli disattivati spariscono dal menu e liberano memoria.

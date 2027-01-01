@@ -1,8 +1,8 @@
-WHAT IT IS FOR
-Choosing the wallpaper.
+Wallpaper
+Use the Liquid Glass palette. Automatic follows the style. In the Liquid Glass theme, Automatic and Liquid Glass show the same blue and violet background. Orbit uses grey and teal. Copy a JPG or PNG to Wallpaper at the card root and select it under Background. Blurred cover art takes priority over a photo, which overrides built-in backgrounds.
 
-HOW TO USE
-Put your own images on the card and pick one from the list.
+Background dim
+How dark the background sits behind the glass. Right is darker, left is lighter.
 
-LIMITS
-The wallpaper only shows with the Liquid Glass palette.
+Blurred artwork
+Shows the current album's artwork, blurred, behind menus and lists instead of the wallpaper.

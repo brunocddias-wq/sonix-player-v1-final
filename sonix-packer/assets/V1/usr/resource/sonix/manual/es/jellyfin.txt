@@ -1,0 +1,5 @@
+Reproduce música de un servidor Jellyfin propio. Pide la dirección y una cuenta al administrador. En ajustes introduce la URL y accede con tu cuenta o Quick Connect. Elige un álbum.
+
+Introduce la URL del servidor e inicia sesión con Quick Connect o usuario y contraseña. Solo se guarda un token revocable, nunca la contraseña.
+
+Introduce este código en Jellyfin → Quick Connect o escanea el QR

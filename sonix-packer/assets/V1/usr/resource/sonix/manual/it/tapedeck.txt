@@ -1,0 +1,1 @@
+Collega un ingresso audio USB compatibile. Controlla il livello, registra e premi stop. I file vanno in Recordings sulla scheda. Il campionatore ha 16 pad.

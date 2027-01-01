@@ -1,0 +1,23 @@
+Consultez la charge. Réduisez la luminosité et la durée d’éclairage pour économiser la batterie.
+
+Comparez niveau, tension et limite de charge. Les estimations ne mesurent pas le courant réel.
+
+L'extinction automatique n'agit qu'au repos et sans lecture.
+
+Veille
+Met l'appareil en veille après 60 secondes d'inactivité.
+
+Limite de charge 80%
+La limite est indicative et peut varier légèrement.
+
+Mode furtif
+Éteint la LED d’état, même pendant la charge.
+
+LED intelligente
+Effets musicaux, alertes de batterie faible et d’envoi Wi-Fi.
+
+Maintenir marche/arrêt pour le menu
+Appui long affiche le menu Éteindre/Redémarrer. Désactivé : éteint aussitôt.
+
+Verrouiller les touches écran éteint
+Écran éteint : volume bas + marche/arrêt verrouille ou déverrouille les touches. Marche/arrêt toujours actif.

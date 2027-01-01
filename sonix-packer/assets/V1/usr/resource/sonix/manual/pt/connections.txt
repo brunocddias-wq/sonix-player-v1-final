@@ -14,3 +14,8 @@ O QUE HÁ AQUI
 
 DICA
 Os botões ? desta tela e das páginas internas abrem o capítulo certo deste manual.
+
+Conecte-se ao Wi-Fi para ajustar automaticamente a data, a hora e o fuso horário.
+
+Rede oculta
+Ela não divulga o nome, então não aparece na lista. Digite o nome exato; deixe a senha em branco para uma rede aberta.

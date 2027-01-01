@@ -18,3 +18,5 @@ In Connections → Bluetooth you switch the radio on, pair and connect headphone
 
 LIMITS
 The receiver needs free memory and the Bluetooth radio; the screen tells you when something blocks it (for example the stream could not open).
+
+Connect a phone or a computer to play through this player.

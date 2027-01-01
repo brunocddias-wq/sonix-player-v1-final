@@ -1,0 +1,1 @@
+Sauvegardez le fichier. Dans Music choisissez un titre pour modifier titre, artiste, genre ou numéro. La recherche de pochette utilise internet. Enregistrer modifie le fichier.

@@ -1,0 +1,12 @@
+Tras copiar música, inicia el escaneo y espera. Detectar cambios revisa la tarjeta al terminar una transferencia.
+
+Detectar cambios
+Al encender y cuando la microSD vuelve al reproductor, al reinsertarla, expulsarla del ordenador o tras la transferencia Wi-Fi, las canciones nuevas de las carpetas elegidas para el escaneo se añaden a la biblioteca y las borradas se quitan, sin volver a escanearla. La comprobación se hace en segundo plano, con un icono en la barra de estado.
+
+Detectar canciones modificadas
+Detectar cambios también vuelve a leer las canciones modificadas desde el escaneo, por ejemplo con etiquetas nuevas. Comprueba la fecha de cada archivo, así que tarda más.
+
+Una canción con varios artistas o géneros en una etiqueta, como A & B o A feat. B, aparece bajo cada nombre. Elige los símbolos que los separan.
+
+Unir álbumes
+Las canciones con el mismo álbum en la misma carpeta forman un solo álbum, aunque los artistas sean distintos.

@@ -1,0 +1,1 @@
+Asigna acciones a Anterior, Pausa y Siguiente. Pulsa dos veces para la acción doble. Mantén la segunda pulsación para una pulsación larga.

@@ -1,0 +1,5 @@
+Iconos
+Extrae el paquete y copia la carpeta en Icons en la raíz de la tarjeta. Ejemplo: Icons/dracula/wifi.png. Mantén los PNG y palette.ini juntos. Elige el conjunto en Apariencia, Avanzado. Predeterminado recupera los iconos internos.
+
+Dracula, Gruvbox, Rosé Pine, Catppuccin Mocha
+sonix-player/examples/icon-sets/

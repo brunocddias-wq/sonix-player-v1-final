@@ -1,0 +1,1 @@
+Fai una copia del file. In Music scegli un brano e modifica titolo, artista, genere o numero. La ricerca copertina richiede internet. Salvare modifica il file.

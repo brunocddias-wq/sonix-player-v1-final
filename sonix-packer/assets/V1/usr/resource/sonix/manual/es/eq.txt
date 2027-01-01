@@ -1,0 +1,1 @@
+Ajusta las bandas de graves a agudos y guarda el ajuste. Evita sumar refuerzos de EQ, PEQ y MSEB.

@@ -1,0 +1,49 @@
+En ajustes de música prueba un efecto a la vez. Si distorsiona, reduce la ganancia. Compara con el efecto desactivado.
+
+ReplayGain usa etiquetas para nivelar el volumen. Baja el volumen antes de activar ganancia alta. Mono une los canales. Sin pausas enlaza pistas continuas.
+
+Ecualizador
+Ajusta las bandas de graves a agudos y guarda el ajuste. Evita sumar refuerzos de EQ, PEQ y MSEB.
+
+EQ paramétrico
+Edita las bandas, comprueba la curva y guarda el perfil. Busca tus auriculares en AutoEq.
+
+MSEB
+Elige o guarda un perfil de sonido. Los archivos están en .local/MSEB en la tarjeta.
+
+Campo sonoro
+Aumenta la amplitud con auriculares. Ajusta la intensidad y compara.
+
+Crossfeed
+Mezcla un poco de cada canal en el otro. Ajusta la cantidad con auriculares.
+
+Balance
+Ajusta el nivel izquierdo y derecho hasta centrar el sonido.
+
+Filtros DAC
+Elige el filtro digital del conversor. Compara de oído, el efecto es sutil.
+
+Fundido
+Ajusta la duración del fundido. El fundido cruzado superpone el final y el inicio de dos pistas.
+
+Límite de volumen
+Fija el máximo para la salida que usas. Empieza con el volumen bajo.
+
+Volumen en voltios
+Muestra el volumen en voltios (Vrms) en el jack elegido. Bluetooth y USB-C siguen en 0–100.
+
+Los últimos segundos de una canción se funden en silencio y los primeros de la siguiente surgen del silencio.
+
+Mezcla el final de una canción con el inicio de la siguiente al avanzar automáticamente.
+
+Ajusta la amplitud de la imagen estéreo: 1.00 deja la canción como está, 0.00 la lleva a mono y 2.00 ensancha la escena. Solo vale para las pistas estéreo.
+
+Balance
+Desplaza el sonido hacia un oído bajando el otro canal, nunca subiendo el elegido: así una canción ya al máximo no puede distorsionar. Solo vale para las pistas estéreo.
+
+De -12 a +12 dB por banda. El EQ actúa sobre la señal decodificada.
+
+Lee etiquetas Sound Check de Apple en archivos M4A (AAC, ALAC) y AIFF/AIFF-C. Adaptativo mantiene las diferencias de volumen en los álbumes y pasa al modo por pista al mezclar o en listas; Uniforme normaliza siempre por pista. Activarlo desactiva ReplayGain.
+
+Límite de volumen
+El volumen de cada salida no puede superar el límite elegido.

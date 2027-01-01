@@ -3,3 +3,6 @@ Ver o cartão como ele é, pasta por pasta.
 
 COMO USAR
 Toque numa pasta para abrir e numa faixa para tocar. Os botões do canto voltam à raiz e tocam em ordem aleatória; ao selecionar faixas, aparecem as ações para elas.
+
+Ordenação
+Escolha nome de A a Z ou de Z a A, inclusão recente ou antiga, ou ano crescente ou decrescente, conforme a lista. A ordem muda só na tela.

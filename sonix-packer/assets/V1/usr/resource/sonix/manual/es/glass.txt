@@ -1,0 +1,8 @@
+Fondo
+Usa la paleta Cristal líquido. Automático sigue el estilo. En Cristal líquido, Automático y Cristal líquido muestran el mismo fondo azul y violeta. Orbit usa gris y azul petróleo. Copia un JPG o PNG en Wallpaper en la raíz de la tarjeta y elígelo en Fondo. La carátula difuminada sustituye a la foto y esta al fondo integrado.
+
+Oscurecer fondo
+Cuán oscuro queda el fondo tras el cristal. Derecha más oscuro, izquierda más claro.
+
+Carátula difuminada
+Muestra la carátula del álbum actual, difuminada, detrás de menús y listas en lugar del fondo.

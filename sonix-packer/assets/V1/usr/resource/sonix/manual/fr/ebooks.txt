@@ -1,0 +1,3 @@
+Copiez les livres dans Ebook sur la carte et ouvrez un titre pour le lire.
+
+Utilisez des EPUB. Les coins ouvrent les signets et les réglages.

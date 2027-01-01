@@ -1,0 +1,49 @@
+Nelle impostazioni musicali prova un effetto alla volta. Se distorce riduci il guadagno. Confronta con l’effetto disattivato.
+
+ReplayGain usa i tag per uniformare il volume. Abbassa il volume prima del guadagno alto. Mono unisce i canali. La lettura senza pause collega brani consecutivi.
+
+Equalizzatore
+Regola le bande dai bassi agli acuti e salva. Evita di sommare i guadagni di EQ, PEQ e MSEB.
+
+EQ parametrico
+Modifica le bande, controlla la curva e salva. Cerca le tue cuffie in AutoEq.
+
+MSEB
+Scegli o salva un profilo sonoro in .local/MSEB sulla scheda.
+
+Campo sonoro
+Amplia la scena in cuffia. Regola l’intensità e confronta.
+
+Crossfeed
+Miscela parte di ogni canale nell’altro. Regola la quantità in cuffia.
+
+Bilanciamento
+Regola i livelli sinistro e destro per centrare il suono.
+
+Filtri DAC
+Scegli il filtro digitale del convertitore. Confronta a orecchio, l’effetto è lieve.
+
+Dissolvenza
+Regola la durata. La dissolvenza incrociata sovrappone la fine del brano e l’inizio del successivo.
+
+Limite volume
+Imposta il massimo per l’uscita in uso. Inizia a basso volume.
+
+Volume in volt
+Mostra il volume in volt (Vrms) sul jack scelto. Bluetooth e USB-C restano su 0–100.
+
+Gli ultimi secondi di un brano sfumano in silenzio e i primi del successivo salgono dal silenzio.
+
+Unisce gli ultimi secondi di un brano ai primi del successivo al cambio automatico.
+
+Regola l'ampiezza dell'immagine stereo: 1.00 lascia il brano com'è, 0.00 lo porta al mono e 2.00 allarga la scena. Vale solo per le tracce stereo.
+
+Bilanciamento
+Sposta il suono verso un orecchio abbassando l'altro canale, mai alzando quello scelto: così un brano già al massimo non può distorcere. Vale solo per le tracce stereo.
+
+Da -12 a +12 dB per banda. L'EQ agisce sul segnale decodificato.
+
+Legge i tag Apple Sound Check nei file M4A (AAC, ALAC) e AIFF/AIFF-C. Adattivo mantiene le differenze di volume negli album e passa alla modalità per traccia in riproduzione casuale o nelle playlist; Costante normalizza sempre per traccia. Attivandolo si disattiva ReplayGain.
+
+Limite volume
+Il volume di ciascuna uscita non può superare il limite scelto.

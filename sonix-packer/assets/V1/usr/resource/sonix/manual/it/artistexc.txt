@@ -1,0 +1,1 @@
+Tocca + e aggiungi il nome intero per evitare che un separatore lo divida.

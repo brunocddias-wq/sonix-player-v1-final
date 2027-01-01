@@ -1,0 +1,12 @@
+Après la copie, lancez l’analyse et attendez. La détection des changements vérifie la carte après un transfert.
+
+Détecter les changements
+Au démarrage et quand la microSD revient dans le lecteur, réinsérée, éjectée de l'ordinateur ou après le transfert Wi-Fi, les nouveaux morceaux des dossiers choisis pour l'analyse sont ajoutés à la bibliothèque et ceux supprimés en sont retirés, sans tout réanalyser. La vérification se fait en arrière-plan, avec une icône dans la barre d'état.
+
+Détecter les morceaux modifiés
+Détecter les changements relit aussi les morceaux modifiés depuis l'analyse, par exemple avec de nouveaux tags. La date de chaque fichier est vérifiée, ce qui prend plus de temps.
+
+Un morceau avec plusieurs artistes ou genres dans un tag, comme A & B ou A feat. B, apparaît sous chaque nom. Choisis les symboles qui les séparent.
+
+Regrouper les albums
+Les morceaux du même album dans le même dossier forment un seul album, même si les artistes diffèrent.

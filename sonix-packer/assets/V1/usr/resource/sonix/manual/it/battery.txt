@@ -1,0 +1,23 @@
+Controlla la carica. Riduci luminosità e durata dello schermo per risparmiare batteria.
+
+Confronta livello, tensione e limite di carica. Le stime non misurano la corrente reale.
+
+Lo spegnimento automatico agisce solo a riposo e senza riproduzione.
+
+Standby
+Sospende il dispositivo dopo 60 secondi di inattività.
+
+Limite ricarica 80%
+Il limite è indicativo e può variare leggermente.
+
+Modalità furtiva
+Spegne il LED di stato anche durante la ricarica.
+
+LED smart
+Effetti musicali, avvisi di batteria scarica e fine caricamento Wi-Fi.
+
+Tieni premuto power per il menu
+Tenere premuto mostra il menu Spegni/Riavvia. Disattivo: spegne subito.
+
+Blocca tasti a schermo spento
+Schermo spento: volume giù + power blocca o sblocca i tasti. Il tasto power funziona sempre.

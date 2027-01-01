@@ -1,0 +1,1 @@
+En Sistema, Información, toca 5 veces el número de compilación. Activa guardar registro en microSD en opciones de desarrollador. Reproduce el fallo, espera 3 segundos y desactiva el registro para evitar que crezca. Revisa .local/sonix_player.log antes de compartirlo. Procesos muestra la memoria.

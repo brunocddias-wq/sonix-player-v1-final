@@ -5,14 +5,49 @@ WHERE
 Settings → Appearance.
 - Choose appearance: 14 themes in a single list (Dark, Light, Tokyo Night, Amber, OLED, Liquid Glass, Custom, Orbit, Prisma, Studio, Mono, Slate, Pearl, Graphite). Tap a theme to preview and apply it.
 - Menu size: Large (reading and touch) or Compact (more items).
-- Advanced settings: Mix and match lets you combine palette, wallpaper, icons, card shape and grid/list independently, with a preview. Restore theme default undoes the mix. There is also accent colour, dynamic tint, hide borders, background, brightness, boot screen, clock, text size and font, gestures and more.
+- Advanced settings: Mix and match lets you combine palette, wallpaper, icons, card shape and grid/list independently, with a preview. Restore theme default undoes the mix. There is also accent colour, Tint interface, hide borders, background, brightness, boot screen, clock, text size and font, gestures and more.
 - Order and visibility of the Home shortcuts, and icons only.
 
 CUSTOM THEME
 Copy the template to the card's Themes folder, edit the .ini and select it in Appearance → Custom.
 
-ICON SETS
-They can be loaded from the card without a firmware update.
+Tint interface
+Pick an accent colour and enable this to tint surfaces. In Liquid Glass it also tints the gradient and glass edges. It stays the same across songs and leaves audio unchanged.
 
-LIMITS
-Wallpaper only shows with the Liquid Glass palette. Some screens update the card shape when reopened.
+Wallpaper
+Use the Liquid Glass palette. Automatic follows the style. In the Liquid Glass theme, Automatic and Liquid Glass show the same blue and violet background. Orbit uses grey and teal. Copy a JPG or PNG to Wallpaper at the card root and select it under Background. Blurred cover art takes priority over a photo, which overrides built-in backgrounds.
+
+Mix and match
+Palette sets colours. Layout switches grid and list. Cards sets corner shape. Icons switches classic artwork and simple glyphs. Hide borders removes outlines. Reopen the screen to see changes. Restore theme default clears the mix.
+
+Reorder, show or hide Home shortcuts. Save the active theme to reuse your settings. Undo last switch returns to the previous look. Restore first saved look recalls the first snapshot. Pick Dark in the list for the Dark theme.
+
+Icon set
+Extract the pack and copy its folder into Icons at the card root. Example path
+Icons/dracula/wifi.png. Keep the PNGs and palette.ini together. Select the set in Appearance under Advanced. Default restores built-in icons.
+
+Display
+Adjust text size, clock position and brightness. Preview cover art, pictures or a visualizer as your screensaver. In Music settings choose player layout and cover shape.
+
+Sharpness enhances screen edges. Start low. Enable rounded corners to adjust the screen radius. Show battery percentage if needed. Choose the opening image under Boot screen. Tokyo layout keeps the Custom file colours. Browse from Home opens folders from Music.
+
+Main menu icons only
+Hide tile labels and show larger, centered icons on the main menu only.
+
+Stock gestures
+On: Cover Flow pulls down from the top, the control centre up from the bottom (stock firmware). Off: the reverse.
+
+Swipe up to go home
+Swipe up on non-scrolling screens to return to the home screen.
+
+Custom
+Edit Themes/custom.ini on the card and choose Custom.
+
+Background dim
+How dark the background sits behind the glass. Right is darker, left is lighter.
+
+Font
+Add your own .ttf or .otf font in the Fonts folder on the root of your SD Card.
+
+Boot brightness
+Change how bright the screen is while booting.

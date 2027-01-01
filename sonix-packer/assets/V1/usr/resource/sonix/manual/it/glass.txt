@@ -1,0 +1,8 @@
+Sfondo
+Usa la tavolozza Vetro liquido. Automatico segue lo stile. Nel tema Vetro liquido, Automatico e Vetro liquido mostrano lo stesso fondo blu e viola. Orbit usa grigio e blu petrolio. Copia un JPG o PNG in Wallpaper nella radice della scheda e sceglilo come sfondo. La copertina sfocata prevale sulla foto e questa sullo sfondo integrato.
+
+Scurisci sfondo
+Quanto è scuro lo sfondo dietro il vetro. A destra più scuro, a sinistra più chiaro.
+
+Copertina sfocata
+Mostra la copertina dell'album corrente, sfocata, dietro menu e elenchi al posto dello sfondo.

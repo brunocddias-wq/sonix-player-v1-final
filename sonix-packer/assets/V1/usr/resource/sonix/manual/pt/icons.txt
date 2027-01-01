@@ -1,5 +1,6 @@
-PARA QUE SERVE
-Trocar o conjunto de ícones da interface.
+Conjunto de ícones
+Extraia o pacote e copie a pasta do conjunto para Icons na raiz do cartão. Exemplo de pasta e arquivo
+Icons/dracula/wifi.png. Mantenha os PNG e palette.ini juntos. Em Aparência, abra Avançado e escolha o conjunto. Padrão volta aos ícones internos.
 
-COMO USAR
-Os conjuntos podem ser carregados do cartão, sem atualizar o firmware. Escolha um na lista.
+Dracula, Gruvbox, Rosé Pine, Catppuccin Mocha
+sonix-player/examples/icon-sets/

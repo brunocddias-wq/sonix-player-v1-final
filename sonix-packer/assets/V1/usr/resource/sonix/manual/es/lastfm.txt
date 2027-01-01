@@ -1,0 +1,1 @@
+Con Wi-Fi inicia sesión en Last.fm para enviar escuchas automáticamente. Desactiva el módulo para parar.

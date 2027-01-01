@@ -1,0 +1,1 @@
+Conecta el Wi-Fi y elige un servicio. El catálogo en línea requiere internet. Para música de tu servidor usa Subsonic o Jellyfin.

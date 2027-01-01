@@ -1,0 +1,1 @@
+Con microSD, activa DLNA y envía música desde una app de la misma red. Para enviar desde el V1 usa el botón de transmisión y selecciona un receptor.

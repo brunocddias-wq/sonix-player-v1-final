@@ -1,0 +1,1 @@
+Vincula Last.fm o ListenBrainz para compartir tu historial de escucha. Sin Wi-Fi los datos esperan la conexión.

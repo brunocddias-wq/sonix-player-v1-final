@@ -1,5 +1,6 @@
-WHAT IT IS FOR
-Changing the interface icon set.
+Icon set
+Extract the pack and copy its folder into Icons at the card root. Example path
+Icons/dracula/wifi.png. Keep the PNGs and palette.ini together. Select the set in Appearance under Advanced. Default restores built-in icons.
 
-HOW TO USE
-Sets can be loaded from the card without updating the firmware. Pick one from the list.
+Dracula, Gruvbox, Rosé Pine, Catppuccin Mocha
+sonix-player/examples/icon-sets/

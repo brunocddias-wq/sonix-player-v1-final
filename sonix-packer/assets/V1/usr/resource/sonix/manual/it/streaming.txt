@@ -1,0 +1,1 @@
+Attiva il Wi-Fi e scegli un servizio. Il catalogo online richiede internet. Per il tuo server usa Subsonic o Jellyfin.

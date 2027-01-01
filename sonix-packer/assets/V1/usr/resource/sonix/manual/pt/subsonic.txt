@@ -23,3 +23,14 @@ SEGURANÇA
 
 LIMITES
 Formatos originais como WAV, AAC/ALAC, Vorbis, DSD e APE não tocam em modo Original; use transcodificação MP3/Opus. A fila não é restaurada depois de reiniciar.
+
+Subsonic / Gonic. Prefira HTTPS. As senhas salvas não são criptografadas. MP3/Opus precisam de transcodificação no servidor. Raw: FLAC, MP3, Opus. A qualidade vale para novas filas.
+
+Aceitar certificados autoassinados
+Para o seu próprio servidor com certificado autoassinado. Aplica-se a todas as conexões https://, rádio incluída; o nome do servidor e as datas do certificado continuam sendo verificados.
+
+Downloads
+Os downloads são salvos em Music/Subsonic Downloads como arquivos normais, no formato de stream acima. Pressione e segure uma faixa para salvá-la, ou o álbum.
+
+Excluir download
+Remover este arquivo do cartão. A música continua no servidor.

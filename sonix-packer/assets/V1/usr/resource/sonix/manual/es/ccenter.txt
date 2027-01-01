@@ -1,0 +1,11 @@
+Desliza desde abajo con los gestos originales para acceder a los controles rápidos.
+
+Activa los accesos que necesites.
+
+Deslizador del centro de control
+Una barra bajo los botones del centro de control: brillo como en el original, volumen o anchura del campo sonoro.
+
+Dos barras: elige dos de brillo, volumen y anchura del campo sonoro.
+
+Ambos controles
+Muestra dos barras con el par elegido arriba. Oculta el texto de la pista para hacer sitio.

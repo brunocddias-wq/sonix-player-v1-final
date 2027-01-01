@@ -1,0 +1,1 @@
+Réglez les bandes des graves aux aigus puis enregistrez. Évitez de cumuler les gains EQ, PEQ et MSEB.

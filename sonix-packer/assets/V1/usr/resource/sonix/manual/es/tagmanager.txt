@@ -1,0 +1,1 @@
+Haz una copia del archivo. En Music selecciona una pista y edita título, artista, género o número. La búsqueda de carátula requiere internet. Guardar modifica el archivo.

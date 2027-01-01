@@ -1,0 +1,1 @@
+Crea una nota con la tastiera. Tocca una nota per modificarla.

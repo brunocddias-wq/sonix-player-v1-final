@@ -6,3 +6,23 @@ Configurações → Sistema → Perfil da bateria mostra nível, tensão e limit
 
 LIMITES
 São estimativas, não corrente medida.
+
+O desligamento automático só funciona quando o reprodutor está ocioso e nada está sendo reproduzido.
+
+Suspensão
+Suspende o dispositivo após 60 segundos de inatividade.
+
+Limite de carga em 80%
+O limite é aproximado e pode variar ligeiramente.
+
+Modo furtivo
+Apaga o LED de status mesmo durante a carga.
+
+LED inteligente
+Efeitos musicais e avisos de bateria fraca e envio por Wi-Fi.
+
+Manter liga/desliga para o menu
+Segurar mostra o menu (Desligar, Reiniciar). Desativado: desliga na hora.
+
+Bloquear botões com a tela desligada
+Tela desligada: volume para baixo + liga/desliga bloqueia ou desbloqueia os botões. Liga/desliga sempre funciona.

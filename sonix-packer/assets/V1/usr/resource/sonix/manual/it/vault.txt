@@ -1,0 +1,1 @@
+Salva dati offline sulla scheda. Crea un PIN e conservalo al sicuro. Non è recuperabile.

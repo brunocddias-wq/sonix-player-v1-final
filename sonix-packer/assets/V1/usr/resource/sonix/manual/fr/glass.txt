@@ -1,0 +1,8 @@
+Fond d’écran
+Utilisez la palette Verre liquide. Automatique suit le style. Dans le thème Verre liquide, Automatique et Verre liquide affichent le même fond bleu et violet. Orbit utilise du gris et du bleu pétrole. Copiez un JPG ou PNG dans Wallpaper à la racine de la carte et choisissez-le comme fond. La pochette floue prime sur la photo, qui prime sur le fond intégré.
+
+Assombrir l'arrière-plan
+La noirceur de l'arrière-plan derrière le verre. À droite plus sombre, à gauche plus clair.
+
+Pochette floutée
+Affiche la pochette de l'album en cours, floutée, derrière les menus et les listes à la place du fond d'écran.

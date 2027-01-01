@@ -1,0 +1,1 @@
+Copiez le modèle dans Themes/custom.ini sur la carte. Définissez toutes les couleurs puis sélectionnez le thème personnel.

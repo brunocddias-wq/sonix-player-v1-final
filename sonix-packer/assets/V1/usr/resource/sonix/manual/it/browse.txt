@@ -1,0 +1,4 @@
+Apri le cartelle della scheda e tocca un brano. Usa gli angoli per tornare alla radice o mescolare.
+
+Ordine
+Secondo la lista ordina per nome A–Z o Z–A, data di aggiunta o anno in entrambe le direzioni. I file restano al loro posto.

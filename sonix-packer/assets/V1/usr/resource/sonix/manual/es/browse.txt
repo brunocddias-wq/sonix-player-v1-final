@@ -1,0 +1,4 @@
+Abre carpetas de la tarjeta y toca una pista. Usa las esquinas para volver a la raíz o mezclar.
+
+Orden
+Según la lista, ordena por nombre A–Z o Z–A, fecha de incorporación o año en ambos sentidos. Los archivos no se mueven.

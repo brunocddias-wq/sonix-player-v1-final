@@ -1,0 +1,42 @@
+Configura hora, idioma y energía. Para actualizar, carga el V1 y busca actualizaciones con Wi-Fi o usa el paquete de la tarjeta. No apagues durante la instalación. El restablecimiento borra los ajustes.
+
+Complementos
+En Ajustes activa los módulos que uses. Al reiniciar, los desactivados desaparecen del menú y liberan memoria.
+
+Batería
+Consulta la carga. Reduce el brillo y el tiempo de pantalla para ahorrar batería.
+
+Compara nivel, voltaje y límite de carga. Las estimaciones no miden la corriente real.
+
+Idioma
+Elige el idioma de la interfaz y del manual.
+
+Información
+Comprueba aquí la versión instalada antes de actualizar.
+
+Diagnóstico
+En Sistema, Información, toca 5 veces el número de compilación. Activa guardar registro en microSD en opciones de desarrollador. Reproduce el fallo, espera 3 segundos y desactiva el registro para evitar que crezca. Revisa .local/sonix_player.log antes de compartirlo. Procesos muestra la memoria.
+
+El apagado automático solo actúa en reposo y sin reproducción.
+
+Suspensión
+Suspende el dispositivo tras 60 segundos de inactividad.
+
+Límite de carga 80%
+El límite es orientativo y puede variar ligeramente.
+
+Modo sigilo
+Apaga el LED de estado incluso durante la carga.
+
+LED inteligente
+Efectos de música y avisos de batería baja y de subida por Wi-Fi.
+
+Mantener encendido para el menú
+Mantener muestra el menú de apagado. Desactivado: apaga al instante.
+
+Bloquear botones con la pantalla apagada
+Con la pantalla apagada: volumen abajo + encendido bloquea o desbloquea los botones. El encendido siempre funciona.
+
+Prueba de solo lectura. No se escribe nada en la tarjeta. Ejecútala cuando la reproducción, las descargas y las transferencias Wi-Fi estén inactivas.
+
+Direct I/O evita la caché cuando está disponible. Es un muestreo, no un escaneo completo ni una prueba de escritura; no certifica la tarjeta ni mide su vida restante. Las posiciones son bytes en la partición bruta de la tarjeta.

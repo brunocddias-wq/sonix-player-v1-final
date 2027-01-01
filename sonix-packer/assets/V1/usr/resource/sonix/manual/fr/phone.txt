@@ -1,0 +1,1 @@
+Activez la diffusion. Scannez le QR Wi-Fi puis celui du lecteur. Lancez la lecture dans le navigateur et pilotez le V1. Options avancées affiche PIN et compte Amperfy. Le MP3 192/320 ne change que la radio, le navigateur utilise PCM.

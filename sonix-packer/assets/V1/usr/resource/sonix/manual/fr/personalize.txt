@@ -1,0 +1,41 @@
+Dans Réglages, ouvrez Apparence. Choisissez un des 14 thèmes, vérifiez l’aperçu et appliquez. Le grand format facilite le toucher, le format compact affiche plus d’options.
+
+Colorer l’interface
+Choisissez la couleur d’accent et activez cette option pour teinter les surfaces. Dans Verre liquide, elle colore aussi le dégradé et les bords. Elle reste fixe quelle que soit la musique et ne modifie pas le son.
+
+Fond d’écran
+Utilisez la palette Verre liquide. Automatique suit le style. Dans le thème Verre liquide, Automatique et Verre liquide affichent le même fond bleu et violet. Orbit utilise du gris et du bleu pétrole. Copiez un JPG ou PNG dans Wallpaper à la racine de la carte et choisissez-le comme fond. La pochette floue prime sur la photo, qui prime sur le fond intégré.
+
+Combiner les styles
+La palette règle les couleurs, la disposition choisit grille ou liste, les cartes règlent les angles et les icônes proposent dessins classiques ou glyphes simples. Masquez les bords pour retirer les contours. Rouvrez la page. Rétablir le style du thème efface les combinaisons.
+
+Triez ou masquez les raccourcis. Enregistrez le thème ou annulez le changement. Rétablir le premier style rappelle la première copie enregistrée. Pour le thème sombre, choisissez-le dans la liste.
+
+Icônes
+Décompressez le paquet et copiez son dossier dans Icons à la racine de la carte. Exemple : Icons/dracula/wifi.png. Gardez les PNG et palette.ini ensemble. Choisissez le jeu dans Apparence, Avancé. Le choix par défaut rétablit les icônes intégrées.
+
+Écran
+Réglez taille du texte, position de l’horloge et luminosité. Essayez pochette, photos ou visualiseur en veille. Dans Musique choisissez la disposition du lecteur et la forme de pochette.
+
+Commencez avec une netteté faible pour accentuer les contours. Activez les coins arrondis pour régler le rayon de l’écran. Affichez le pourcentage de batterie et choisissez l’image de démarrage. La disposition Tokyo garde les couleurs de Custom. Explorer depuis l’accueil ouvre les dossiers depuis Musique.
+
+Menu principal : icônes seules
+Masque les libellés et agrandit et centre les icônes dans le menu principal uniquement.
+
+Gestes du firmware d'origine
+Activé : Cover Flow depuis le haut, centre de contrôle depuis le bas (firmware d'origine). Désactivé : l'inverse.
+
+Balayer vers le haut pour revenir à l'accueil
+Balayez vers le haut sur les écrans sans défilement pour revenir à l'écran d'accueil.
+
+Custom
+Modifiez Themes/custom.ini sur la carte puis choisissez Custom.
+
+Assombrir l'arrière-plan
+La noirceur de l'arrière-plan derrière le verre. À droite plus sombre, à gauche plus clair.
+
+Police
+Ajoutez vos polices .ttf ou .otf dans le dossier Fonts à la racine de la carte SD.
+
+Luminosité au démarrage
+Change la luminosité de l’écran pendant le démarrage.

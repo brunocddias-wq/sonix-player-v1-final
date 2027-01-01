@@ -1,0 +1,41 @@
+In Impostazioni apri Aspetto. Scegli uno dei 14 temi, controlla l’anteprima e applica. Il formato grande facilita il tocco, quello compatto mostra più opzioni.
+
+Colora interfaccia
+Scegli il colore principale e attiva questa opzione per tingere le superfici. In Vetro liquido colora anche la sfumatura e i bordi. Non segue la musica e non modifica il suono.
+
+Sfondo
+Usa la tavolozza Vetro liquido. Automatico segue lo stile. Nel tema Vetro liquido, Automatico e Vetro liquido mostrano lo stesso fondo blu e viola. Orbit usa grigio e blu petrolio. Copia un JPG o PNG in Wallpaper nella radice della scheda e sceglilo come sfondo. La copertina sfocata prevale sulla foto e questa sullo sfondo integrato.
+
+Combina stili
+La tavolozza cambia i colori, la disposizione alterna griglia ed elenco, le schede regolano gli angoli e le icone offrono disegni classici o glifi semplici. Nascondi i bordi per togliere i contorni. Riapri la pagina. Ripristina stile del tema elimina la combinazione.
+
+Ordina o nascondi le scorciatoie. Salva il tema o annulla il cambio. Ripristina primo stile usa la prima copia salvata. Per il tema scuro sceglilo nella lista.
+
+Icone
+Estrai il pacchetto e copia la cartella in Icons nella radice della scheda. Esempio: Icons/dracula/wifi.png. Tieni insieme i PNG e palette.ini. Scegli il set in Aspetto, Avanzate. Predefinito ripristina le icone interne.
+
+Schermo
+Regola dimensione del testo, posizione orologio e luminosità. Prova copertina, foto o visualizzatore come salvaschermo. In Musica scegli disposizione del lettore e forma della copertina.
+
+Inizia con nitidezza bassa per evidenziare i contorni. Attiva gli angoli arrotondati per regolare il raggio dello schermo. Puoi mostrare la percentuale di batteria e scegliere l’immagine di avvio. La disposizione Tokyo mantiene i colori di Custom. Esplora dalla schermata iniziale apre le cartelle da Musica.
+
+Menu principale: solo icone
+Nasconde le etichette e mostra icone più grandi e centrate solo nel menu principale.
+
+Gesti del firmware originale
+Attivo: Cover Flow dall'alto, centro di controllo dal basso (firmware originale). Disattivato: il contrario.
+
+Scorri verso l'alto per tornare alla schermata iniziale
+Scorri verso l'alto nelle schermate non scorrevoli per tornare alla schermata iniziale.
+
+Custom
+Modifica Themes/custom.ini sulla scheda e scegli Custom.
+
+Scurisci sfondo
+Quanto è scuro lo sfondo dietro il vetro. A destra più scuro, a sinistra più chiaro.
+
+Carattere
+Aggiungi i tuoi font .ttf o .otf nella cartella Fonts nella radice della scheda SD.
+
+Luminosità all'avvio
+Modifica la luminosità dello schermo durante l’avvio.

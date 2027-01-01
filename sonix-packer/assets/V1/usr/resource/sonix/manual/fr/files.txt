@@ -1,0 +1,1 @@
+Touchez un dossier de la microSD. Utilisez + pour créer et les trois points pour les actions du fichier.

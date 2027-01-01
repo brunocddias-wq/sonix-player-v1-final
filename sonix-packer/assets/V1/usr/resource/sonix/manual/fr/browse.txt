@@ -1,0 +1,4 @@
+Ouvrez les dossiers de la carte et touchez un titre. Les coins permettent de revenir à la racine ou de mélanger.
+
+Tri
+Selon la liste, triez par nom A–Z ou Z–A, par date d’ajout ou par année dans les deux sens. Les fichiers restent en place.

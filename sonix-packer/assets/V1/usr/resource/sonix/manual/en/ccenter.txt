@@ -3,3 +3,11 @@ Choosing the control centre's shortcuts.
 
 HOW TO USE
 The control centre (quick shortcuts and what is playing) opens with a swipe from the edge. Here you switch shortcuts on or off; In use shows how many are active.
+
+Control centre slider
+One rail under the control centre's buttons: brightness as on the stock player, volume, or Soundfield width.
+
+Two rails: choose any pair of brightness, volume and Soundfield width.
+
+Both sliders
+Shows two sliders with the pair chosen above. Hides track text to make room.

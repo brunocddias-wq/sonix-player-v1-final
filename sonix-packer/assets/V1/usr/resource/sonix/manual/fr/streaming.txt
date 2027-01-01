@@ -1,0 +1,1 @@
+Activez le Wi-Fi et choisissez un service. Le catalogue en ligne requiert internet. Pour votre serveur, choisissez Subsonic ou Jellyfin.

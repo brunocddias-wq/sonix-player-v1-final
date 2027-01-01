@@ -1,0 +1,1 @@
+Usa due Sonix sulla stessa rete. Avvia trasmissione e musica sul primo, poi unisciti dal secondo. Viene cercato il primo trasmettitore disponibile.

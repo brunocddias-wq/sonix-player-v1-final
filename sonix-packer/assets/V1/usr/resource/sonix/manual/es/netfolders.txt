@@ -1,0 +1,1 @@
+Elige WebDAV o FTP, indica URL de carpeta y cuenta y conecta. Descarga las pistas a la tarjeta antes de escucharlas.

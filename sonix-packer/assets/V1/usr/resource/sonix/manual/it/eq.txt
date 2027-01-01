@@ -1,0 +1,1 @@
+Regola le bande dai bassi agli acuti e salva. Evita di sommare i guadagni di EQ, PEQ e MSEB.

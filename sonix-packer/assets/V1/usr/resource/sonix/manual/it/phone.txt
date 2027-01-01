@@ -1,0 +1,1 @@
+Attiva la trasmissione. Leggi il QR Wi-Fi e poi quello del lettore. Avvia nel browser e controlla dal V1. In Avanzate trovi PIN e account Amperfy. MP3 192/320 riguarda solo la radio, il browser usa PCM.

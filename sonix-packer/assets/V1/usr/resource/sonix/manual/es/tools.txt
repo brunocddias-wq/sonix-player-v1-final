@@ -1,0 +1,24 @@
+En Más abre archivos, notas, calculadora, grabadora o juegos. Si falta una herramienta, revisa los complementos y reinicia cuando se solicite.
+
+Archivos
+Toca una carpeta de la microSD. Usa + para crear y los tres puntos para ver las acciones del archivo.
+
+Libros digitales
+Copia libros en Ebook en la tarjeta y abre un título para leerlo.
+
+Usa EPUB. Las esquinas abren marcadores y ajustes.
+
+Grabadora
+Conecta una entrada de audio USB compatible. Comprueba el nivel, graba y pulsa parar. Los archivos se guardan en Recordings en la tarjeta. El sampler tiene 16 pads.
+
+Caja fuerte
+Guarda datos sin conexión en la tarjeta. Crea un PIN y consérvalo en un lugar seguro. No se puede recuperar.
+
+Notas
+Crea una nota y escribe con el teclado. Toca una nota para editarla.
+
+Gearboy
+Si está disponible, elige GB o GBC y abre un juego propio. El engranaje abre los ajustes.
+
+Mascota
+Personaliza la mascota que aparece en pantalla.

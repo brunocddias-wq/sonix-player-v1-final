@@ -1,0 +1,1 @@
+Guarda datos sin conexión en la tarjeta. Crea un PIN y consérvalo en un lugar seguro. No se puede recuperar.

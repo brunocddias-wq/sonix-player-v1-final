@@ -1,0 +1,1 @@
+Ajusta el nivel izquierdo y derecho hasta centrar el sonido.

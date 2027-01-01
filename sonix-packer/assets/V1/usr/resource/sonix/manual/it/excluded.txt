@@ -1,0 +1,1 @@
+Escludi cartelle da mix, riproduzione casuale e statistiche. Restano nella ricerca e nella libreria. Puoi mescolare la singola cartella.

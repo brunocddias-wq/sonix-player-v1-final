@@ -1,0 +1,12 @@
+Dopo la copia avvia la scansione e attendi. Il rilevamento modifiche controlla la scheda dopo il trasferimento.
+
+Rileva cambiamenti
+All'accensione e quando la microSD torna nel lettore, reinserita, espulsa dal computer o dopo il trasferimento Wi-Fi, i brani nuovi nelle cartelle scelte per la scansione vengono aggiunti alla libreria e quelli cancellati vengono tolti, senza rifare la scansione. Il controllo avviene in background, con un'icona nella barra di stato.
+
+Rileva brani modificati
+Rileva cambiamenti rilegge anche i brani modificati dopo la scansione, per esempio con i tag cambiati. Controlla la data di ogni file, quindi richiede più tempo.
+
+Un brano con più artisti o generi nello stesso tag, come A & B o A feat. B, compare sotto ciascun nome. Scegli i simboli che li separano.
+
+Unisci album
+I brani con lo stesso album nella stessa cartella diventano un solo album, anche se gli artisti sono diversi.

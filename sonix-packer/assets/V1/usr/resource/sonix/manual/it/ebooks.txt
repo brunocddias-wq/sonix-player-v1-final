@@ -1,0 +1,3 @@
+Copia i libri in Ebook sulla scheda e apri un titolo per leggerlo.
+
+Usa EPUB. Gli angoli aprono segnalibri e impostazioni.

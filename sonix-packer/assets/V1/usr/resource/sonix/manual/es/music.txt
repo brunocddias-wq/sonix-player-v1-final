@@ -1,0 +1,90 @@
+Copia canciones a Music en la tarjeta y escanea la biblioteca. Elige álbum, artista o carpeta. Mantén pulsada una pista para más opciones.
+
+Orden
+Según la lista, ordena por nombre A–Z o Z–A, fecha de incorporación o año en ambos sentidos. Los archivos no se mueven.
+
+Listas
+Crea una lista nueva, añade pistas y toca la lista para reproducirla.
+
+Buscar
+Escribe parte del título, álbum o artista para filtrar la biblioteca.
+
+Estadísticas
+Elige un periodo para ver los artistas, álbumes y pistas más escuchados en el V1.
+
+Carpetas excluidas
+Excluye carpetas de mezclas, aleatorio y estadísticas. Siguen en búsquedas y biblioteca. Puedes mezclar dentro de la carpeta.
+
+Excepciones de artista
+Pulsa + y añade el nombre completo para que un separador no lo divida.
+
+Detectar cambios
+Al encender y cuando la microSD vuelve al reproductor, al reinsertarla, expulsarla del ordenador o tras la transferencia Wi-Fi, las canciones nuevas de las carpetas elegidas para el escaneo se añaden a la biblioteca y las borradas se quitan, sin volver a escanearla. La comprobación se hace en segundo plano, con un icono en la barra de estado.
+
+Detectar canciones modificadas
+Detectar cambios también vuelve a leer las canciones modificadas desde el escaneo, por ejemplo con etiquetas nuevas. Comprueba la fecha de cada archivo, así que tarda más.
+
+Una canción con varios artistas o géneros en una etiqueta, como A & B o A feat. B, aparece bajo cada nombre. Elige los símbolos que los separan.
+
+Unir álbumes
+Las canciones con el mismo álbum en la misma carpeta forman un solo álbum, aunque los artistas sean distintos.
+
+Forma de la carátula
+Se aplica a Normal, Waveform y Alternativo. Los diseños a pantalla completa conservan su forma.
+
+Color de la portada
+El botón de reproducción y la barra de progreso adoptan el color principal de la portada. Anterior y siguiente mantienen su color.
+
+Botón de reproducción clásico
+Reproducir y pausa se muestran sobre un círculo relleno, como en el reproductor original. Desactivado deja solo el símbolo.
+
+Mostrar año de grabación
+En los diseños personalizados, muestra el año de los metadatos en lugar del formato. Sin año, se mantiene el formato. Estándar no cambia.
+
+Barra de avance a la izquierda
+La barra recorre el borde izquierdo de la portada en lugar de su pie. La portada pierde unos píxeles de ancho.
+
+Listas primero
+Intercambia el lugar de Explorar y Listas cuando está activo.
+
+Mostrar Now Playing al iniciar
+Al encender abre Now Playing con la última pista. Requiere Recordar pista.
+
+El diseno Waveform solo funciona para las pistas locales.
+
+Loop A-B
+La fila del loop A-B en el menú de reproducción en curso. Si se apaga, se oculta para quienes nunca marcan puntos.
+
+Al final de un álbum empieza el siguiente en orden alfabético, en vez de repetir el mismo. El modo de repetición ya no decide qué sigue a la última pista.
+
+Al tocar un artista o un género se abren sus álbumes en lugar de sus pistas. Desactivada, vuelve a la lista de pistas.
+
+Cuadrícula de álbumes
+Álbumes como portadas, cuatro por pantalla, en lugar de filas de nombres. Las demás listas conservan sus filas.
+
+Portadas de carpetas al explorar
+Muestra portadas en la lista; si no hay imagen, muestra una portada neutra. Solo en la carpeta Music y sus subcarpetas.
+
+Cuadrícula de portadas al explorar
+Muestra carpetas y pistas en una cuadrícula, incluso si la opción anterior está desactivada. Solo en la carpeta Music y sus subcarpetas.
+
+Ir a la canción actual
+Todas las canciones, Álbumes, Artistas, Artistas del álbum y Géneros se abren en lo que suena: la propia canción, o su álbum, artista o género.
+
+Mostrar artista
+Muestra el artista bajo el título en las listas elegidas: el de la canción en las canciones, el del álbum en los álbumes y, dentro de un álbum, el de la canción cuando no es el del álbum.
+
+Usar artista de la canción
+Muestra el artista de la canción en lugar del artista del álbum en Now Playing, el Centro de control y el salvapantallas. Si la canción no tiene artista, se mantiene el del álbum.
+
+Al final de una carpeta la reproducción continúa en la siguiente: primero los demás álbumes del mismo artista, luego las pistas sueltas de su carpeta, y solo después otro artista. Tras la última carpeta se vuelve a la primera. Solo para carpetas abiertas desde Explorar, no para las listas de la biblioteca.
+
+Al iniciar una lista en orden aleatorio, usar el aleatorio continuo en lugar del normal.
+
+Permitir eliminar pistas
+Eliminar una pista de una selección o mientras se reproduce la borra definitivamente de la tarjeta microSD. No se puede recuperar.
+
+Por diseño. Para audio sin pérdida superior a 16 bits o 48 kHz y DSD. Album Art Max reserva las esquinas para texto.
+
+Diseño del logo
+Se aplica a todos los diseños.

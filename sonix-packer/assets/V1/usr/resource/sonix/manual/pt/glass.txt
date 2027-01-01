@@ -1,8 +1,8 @@
-PARA QUE SERVE
-Escolher o papel de parede.
+Papel de parede
+Aparece com a paleta Vidro líquido. Automático segue o estilo. No tema Vidro líquido, Automático e Vidro líquido mostram o mesmo fundo azul e violeta. Orbit usa cinza e azul-petróleo. Para usar uma foto, copie um JPG ou PNG para Wallpaper na raiz do cartão e selecione em Fundo. A capa desfocada tem prioridade sobre a foto, e a foto sobre os fundos internos.
 
-COMO USAR
-Coloque suas próprias imagens no cartão e escolha uma na lista.
+Escurecer fundo
+Quão escuro o fundo fica atrás do vidro. Direita mais escuro, esquerda mais claro.
 
-LIMITES
-O papel de parede só aparece com a paleta Vidro líquido.
+Capa desfocada
+Mostra a capa do álbum atual, desfocada, atrás dos menus e listas no lugar do papel de parede.

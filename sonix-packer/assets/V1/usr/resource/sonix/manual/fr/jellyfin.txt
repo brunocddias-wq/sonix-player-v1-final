@@ -1,0 +1,5 @@
+Écoutez votre serveur Jellyfin. Demandez son adresse et un compte à la personne qui le gère. Entrez cette URL dans les réglages puis utilisez vos identifiants ou Quick Connect. Ouvrez un album.
+
+Saisissez l'adresse du serveur puis connectez-vous via Quick Connect ou identifiants. Seul un jeton révocable est enregistré, jamais le mot de passe.
+
+Saisissez ce code dans Jellyfin → Quick Connect ou scannez le QR
