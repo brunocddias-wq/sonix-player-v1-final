@@ -1,0 +1,2 @@
+# Versions that are verified and published but stay prereleases (never Latest).
+2.0.0
