@@ -2,7 +2,8 @@
 // Usage: node matrix.mjs <outDir>   (needs `make web-emu` in sonix-player/)
 import fs from "node:fs";
 import path from "node:path";
-import { Emulator, encodePng } from "./harness.mjs";
+import os from "node:os";
+import { Emulator, DEMO_LIBRARY, encodePng } from "./harness.mjs";
 
 const out = process.argv[2] || "screenshots/1.9.3";
 const looks = [
@@ -14,7 +15,18 @@ const looks = [
 ];
 const langs = [["pt", "Português BR"], ["en", "English"]];
 const sizes = [["grande", "true"], ["compacto", "false"]];
-const pages = [["home", "home"], ["mais", "more"], ["streaming", "streaming"], ["config", "settings"]];
+const pages = [["home", "home"], ["musica", "music"], ["streaming", "streaming"], ["audiobooks", "audiobooks"], ["dac", "dac"], ["mais", "more"], ["config", "settings"]];
+const TPL = path.join(os.tmpdir(), "sonix-lib-template");
+
+// One real first-run scan of DEMO_LIBRARY; every capture run starts from a copy of its SD card.
+async function ensureTemplate() {
+	if (fs.existsSync(path.join(TPL, "sd", "Music"))) return;
+	const emu = new Emulator({ ini: { ui: { theme: "dark", language: "English" } }, sd: DEMO_LIBRARY, workdir: TPL });
+	await emu.start();
+	emu.send("N home"); await emu.settle(1200);
+	await emu.scanLibrary();
+	await emu.stop();
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function sheet(tiles, cols) {
@@ -29,7 +41,9 @@ function sheet(tiles, cols) {
 
 async function one([name, theme, style], [, lang], [, large]) {
 	const tiles = [];
-	const emu = new Emulator({ ini: { ui: { theme, home_style: style, large_menu: large, language: lang } } });
+	const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "sonix-cap-"));
+	fs.cpSync(path.join(TPL, "sd"), path.join(workdir, "sd"), { recursive: true });
+	const emu = new Emulator({ workdir, ini: { ui: { theme, home_style: style, large_menu: large, language: lang } } });
 	await emu.start();
 	for (const [, nav] of pages) {
 		emu.send(`N ${nav}`); await emu.settle(1200);
@@ -41,6 +55,7 @@ async function one([name, theme, style], [, lang], [, large]) {
 }
 
 fs.mkdirSync(out, { recursive: true });
+await ensureTemplate();
 const jobs = [];
 for (const look of looks) jobs.push(look);
 const conc = 3; let idx = 0;
@@ -51,7 +66,7 @@ async function worker() {
 		for (const l of langs) for (const s of sizes) {
 			try { tiles.push(...await one(look, l, s)); } catch (e) { console.error(look[0], l[0], s[0], e.message.slice(0, 200)); }
 		}
-		fs.writeFileSync(path.join(out, `${look[0]}.png`), sheet(tiles, 5));
+		fs.writeFileSync(path.join(out, `${look[0]}.png`), sheet(tiles, 8));
 		console.log("ok", look[0], tiles.length);
 	}
 }

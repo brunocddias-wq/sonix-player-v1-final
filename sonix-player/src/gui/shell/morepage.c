@@ -188,12 +188,12 @@ static void more_list_add_entries(const grid_entry_t *entries, int count) {
 // That was the 1.9.2 rule, and it cut the captions: a 240 px panel gives a
 // third-column tile about 72 px, which is not enough for "Transferir" or the
 // longer names of other languages. On the V1 the page is therefore one column
-// of full-width rows (see gridpage_set_adaptive) that scrolls, so every entry
-// shows its whole name on a comfortable touch target. Other boards keep the
-// two/three column rule.
+// of two-column tiles like every other menu (gridpage.c wraps a long name and
+// scrolls the page), so the grid themes keep one shape throughout. Other
+// boards keep the two/three column rule.
 static int more_grid_columns(int count) {
 	if (bp_is_tempotec_v1()) {
-		return 1;
+		return 2;
 	}
 	return count > 2 * MORE_GRID_ROWS ? 3 : 2;
 }
@@ -363,9 +363,6 @@ void morepage_init(gui_config_t *cfg) {
 	// Dark and Light retain the established two-column grid. Tokyo Night uses a
 	// compact, single-column list whose rows share the Settings list styling.
 	more_grid = gridpage_build(morepage_screen, cfg, entries, count, more_grid_columns(count), MORE_GRID_ROWS, true);
-	if (bp_is_tempotec_v1()) {
-		gridpage_set_adaptive(more_grid, cfg, more_grid_columns(count), MORE_GRID_ROWS, true);
-	}
 	if (bp_is_tempotec_v1()) {
 		more_list = settingsrow_page(morepage_screen, cfg, "more");
 		player_sheet_attach_drag(more_list, true);

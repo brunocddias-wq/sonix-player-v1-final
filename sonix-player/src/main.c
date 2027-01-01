@@ -33,6 +33,9 @@
 #include "src/gui/settings/settings.h"
 #ifdef HOST_WEB_EMU
 #include "src/gui/library/music.h"
+#include "src/gui/library/audiobooks.h"
+#include "src/gui/audio/dachub.h"
+#include "src/gui/wireless/wireless.h"
 #include "src/gui/shell/main_menu.h"
 #include "src/gui/shell/morepage.h"
 #include "src/gui/shell/switcher.h"
@@ -128,6 +131,9 @@ static void host_shot_poll_cb(lv_timer_t *timer) {
 		else if (!strcmp(nav, "music")) target = music_screen;
 		else if (!strcmp(nav, "streaming")) target = streaming_screen;
 		else if (!strcmp(nav, "settings")) target = settings_screen;
+		else if (!strcmp(nav, "audiobooks")) target = audiobooks_screen;
+		else if (!strcmp(nav, "dac")) target = dachub_screen;
+		else if (!strcmp(nav, "wireless")) target = wireless_screen;
 		else if (!strcmp(nav, "home")) target = main_menu_screen;
 		if (target) switch_screen_no_history(target);
 		return;

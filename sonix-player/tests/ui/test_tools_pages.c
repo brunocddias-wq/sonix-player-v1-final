@@ -1274,25 +1274,26 @@ static void check_more_page(gui_config_t *cfg, const char *tag) {
 		assert(lv_obj_get_width(entry) <= (int32_t)cfg->screen_width);
 		assert(area.x1 >= 0 && area.x2 < (int32_t)cfg->screen_width);
 		if (tiles && bp_is_tempotec_v1()) {
-			// On the V1 More is one column of full-width rows that scrolls: a
-			// 72 px third-column tile cut "Transferir" and the longer names.
+			// On the V1 a grid theme keeps the two-column grid on every menu,
+			// More included: the page scrolls, and a long name wraps on to a
+			// second line at a word boundary instead of ending in an ellipsis.
 			assert(scrolls);
-			assert(lv_obj_get_height(entry) >= 44);
-			assert(lv_obj_get_width(entry) >= (int32_t)cfg->screen_width - 3 * (int32_t)cfg->padding);
-			// The whole name: either it fits on a line at the size in use, or
-			// it wraps instead of ending in an ellipsis.
+			assert(lv_obj_get_width(entry) >= 90);
+			assert(lv_obj_get_width(entry) <= (int32_t)cfg->screen_width / 2);
 			lv_obj_t *name = NULL;
 			for (uint32_t c = 0; c < lv_obj_get_child_count(entry); c++) {
 				lv_obj_t *child = lv_obj_get_child(entry, c);
 				if (lv_obj_check_type(child, &lv_label_class)) name = child;
 			}
 			assert(name);
+			const lv_font_t *font = lv_obj_get_style_text_font(name, LV_PART_MAIN);
 			lv_point_t size;
-			lv_text_get_size(&size, lv_label_get_text(name), lv_obj_get_style_text_font(name, LV_PART_MAIN), 0, 0,
-							 LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			lv_text_get_size(&size, lv_label_get_text(name), font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
 			assert(size.x <= lv_obj_get_width(name) || lv_label_get_long_mode(name) == LV_LABEL_LONG_WRAP);
 			if (lv_label_get_long_mode(name) == LV_LABEL_LONG_WRAP) {
-				assert(lv_obj_get_height(name) <= lv_obj_get_height(entry) - 4);
+				lv_text_get_size(&size, lv_label_get_text(name), font, 0, 0, lv_obj_get_width(name), LV_TEXT_FLAG_NONE);
+				assert(lv_obj_get_height(name) >= size.y);
+				assert(lv_obj_get_y2(name) <= lv_obj_get_height(entry));
 			}
 		} else if (tiles) {
 			if (!scrolls) {
