@@ -27,6 +27,7 @@
 #include "src/gui/settings/musicsettings.h"
 #include "src/gui/library/playlistpage.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -896,6 +897,7 @@ static lv_obj_t *sel_fav_btn;
 static lv_obj_t *sel_add_btn;
 static lv_obj_t *sel_close_btn;
 
+static lv_obj_t *help_button;
 static void update_corner_buttons(void);
 
 static void row_update_selection(row_t *row) {
@@ -1266,8 +1268,9 @@ static void update_corner_buttons(void) {
 	show_if(sel_fav_btn, selecting);
 	show_if(sel_add_btn, selecting);
 	show_if(sel_close_btn, selecting);
+	show_if(help_button, !selecting);
 	if (title_label) {
-		settingsrow_title_corner_slots(title_label, config, selecting ? 4 : 2);
+		settingsrow_title_corner_slots(title_label, config, selecting ? 4 : 3);
 	}
 }
 
@@ -2020,6 +2023,8 @@ void browser_init(gui_config_t *cfg) {
 	sel_add_btn = corner_button(cfg, 1, &icon_list_plus, sel_add_cb);
 	sel_fav_btn = corner_button(cfg, 2, &icon_star_plus, sel_fav_cb);
 	sel_queue_btn = corner_button(cfg, 3, &icon_list_queue, sel_queue_cb);
+	// After the shuffle; the selection buttons take the row over while choosing.
+	help_button = manual_attach_help(browser_screen, NULL, cfg, "music", 2, 0);
 	lv_obj_add_event_cb(browser_screen, screen_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 
 	int content_top = settingsrow_content_top(cfg);

@@ -1,6 +1,7 @@
 #include "src/gui/wireless/listentogether.h"
 #include "src/system/net/listentogether.h"
 #include "src/gui/streaming/streaming.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 
@@ -111,7 +112,6 @@ static void listentogether_refresh_theme(void) {
 }
 
 void listentogether_page_init(gui_config_t *cfg) {
-	(void)cfg;
 	if (listentogether_screen) return;
 
 	listentogether_screen = lv_obj_create(NULL);
@@ -120,6 +120,8 @@ void listentogether_page_init(gui_config_t *cfg) {
 	lv_obj_add_style(listentogether_screen, &theme_style_screen, 0);
 	listentogether_apply_ground();
 	theme_register_refresh(listentogether_refresh_theme);
+
+	manual_attach_help(listentogether_screen, NULL, cfg, "cast", 0, 0);
 
 	lv_obj_t *cont = lv_obj_create(listentogether_screen);
 	lv_obj_set_size(cont, LV_PCT(92), LV_PCT(88));

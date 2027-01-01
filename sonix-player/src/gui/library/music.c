@@ -23,6 +23,7 @@
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/popover.h"
 #include "src/gui/shell/scrolltext.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -905,7 +906,7 @@ static void music_refresh_theme(void) {
 	if (music_cfg && music_cfg->screen_width < 320 && music_title) {
 		// Three buttons on the compact header whatever the theme: see
 		// compact_search_in_corner().
-		settingsrow_title_corner_slots(music_title, music_cfg, 3);
+		settingsrow_title_corner_slots(music_title, music_cfg, 4); // three buttons and the "?"
 	}
 	int style = profile_style();
 	lv_color_t browse_fill = theme_now_playing_fill();
@@ -989,7 +990,7 @@ void music_init(gui_config_t *cfg) {
 
 	bool compact_header = cfg->screen_width < 320;
 	music_title = settingsrow_title(music_screen, cfg, "music");
-	settingsrow_title_corner_slots(music_title, cfg, compact_header ? 3 : 5);
+	settingsrow_title_corner_slots(music_title, cfg, compact_header ? 4 : 6); // the buttons, then the "?"
 
 	lv_obj_t *settings_btn = corner_button(cfg, 0, &icon_music_settings);
 	lv_obj_add_event_cb(settings_btn, switch_screen_cb, LV_EVENT_CLICKED, musicsettings_screen);
@@ -1016,6 +1017,9 @@ void music_init(gui_config_t *cfg) {
 		lv_obj_t *stats_btn = corner_button(cfg, 4, &icon_chart_column);
 		lv_obj_add_event_cb(stats_btn, stats_cb, LV_EVENT_CLICKED, NULL);
 	}
+
+	// Last in the row, beside the buttons above.
+	manual_attach_help(music_screen, NULL, cfg, "music", compact_header ? 3 : 5, 0);
 
 	empty_panel = gridpage_empty_panel(music_screen, cfg, &icon_music_note, "music_no_database", scan_cb);
 	lv_obj_add_event_cb(music_screen, screen_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);

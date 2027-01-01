@@ -1,0 +1,13 @@
+PARA QUE SERVE
+Enviar o que você ouve para o Last.fm e para o ListenBrainz (scrobble), sem abrir nenhum app.
+
+COMO USAR
+- Last.fm: entre com a sua conta na página Last.fm (em Configurações).
+- ListenBrainz: cole o seu token de usuário na página ListenBrainz.
+- Depois de entrar, as faixas que você ouve passam a ser registradas sozinhas.
+
+REQUISITOS
+Wi-Fi conectado para enviar. Cada serviço pode ser ligado ou desligado em Configurações → Plugins.
+
+LIMITES
+Precisa de conta no serviço. O token do ListenBrainz é pessoal: não compartilhe.

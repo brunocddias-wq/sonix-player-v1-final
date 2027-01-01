@@ -10,6 +10,12 @@ HOW TO USE
 FORMATS
 FLAC, MP3, Opus, Ogg, M4A (ALAC/AAC), WAV, WavPack, APE, AIFF and DSD.
 
+MORE IN MUSIC
+- Playlists: create and play your lists on the Playlists page.
+- Stats: what you listen to most, worked out from your listening history.
+- Search: find tracks, albums and artists in the library.
+- Sound settings: see the chapter Sound and equalisers. Last.fm and ListenBrainz: see the Scrobbling chapter.
+
 LIBRARY
 Use Settings → Music → Scan music library when you copy new music to the card and it does not show up. If Detect changes is on, the V1 also checks the card when a transfer ends.
 

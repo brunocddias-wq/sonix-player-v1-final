@@ -13,3 +13,15 @@ lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cf
 	(void)screen; (void)title; (void)cfg; (void)chapter; (void)slot; (void)other_buttons;
 	return NULL;
 }
+lv_obj_t *manual_attach_help_auto(lv_obj_t *screen, gui_config_t *cfg, const char *chapter) {
+	(void)screen; (void)cfg; (void)chapter;
+	return NULL;
+}
+void manual_attach_all(gui_config_t *cfg) { (void)cfg; }
+lv_obj_t *manual_page_by_name(const char *name) {
+	(void)name;
+	return NULL;
+}
+void manual_register_page(const char *name, lv_obj_t *screen, const char *chapter) {
+	(void)name; (void)screen; (void)chapter;
+}

@@ -8,5 +8,5 @@ Extras on the More page.
 - Vault: passwords protected by a 4 to 12 digit PIN, up to 200 entries, no cloud. There is no recovery: a forgotten PIN means losing everything.
 - Notes and Calculator.
 - Games: Flappy Bird, 2048, Snake, Dino and Game Boy (when included).
-- Pet.
+- Pet: a small virtual pet on the screen that you can customise.
 Each item can be switched on or off in Settings → Plugins.

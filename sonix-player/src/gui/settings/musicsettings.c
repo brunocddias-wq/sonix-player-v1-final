@@ -24,6 +24,7 @@
 #include "src/gui/settings/listenbrainzsettings.h"
 #include "src/gui/library/medialist.h"
 #include "src/gui/library/music.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -83,6 +84,7 @@ static void filter_row_cb(lv_event_t *e) {
 static void build_filter_page(gui_config_t *cfg) {
 	dacfilter_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(dacfilter_screen, cfg, "musicsettings_filters");
+	manual_register_page("dacfilter", dacfilter_screen, "sound");
 
 	for (int i = 0; i < 4; i++) {
 		settingsrow_add(container, FILTER_NAMES[i], &filter_checks[i], filter_row_cb, (void *)(intptr_t)i);
@@ -425,6 +427,7 @@ static void fade_slider_cb(lv_event_t *e) {
 static void build_fade_page(gui_config_t *cfg) {
 	fade_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(fade_screen, cfg, "musicsettings_fade_crossfade");
+	manual_register_page("fade", fade_screen, "sound");
 	settingsrow_title_corner_slots(settingsrow_page_title(fade_screen), cfg, 0);
 
 	fade_card = settingsrow_toggle_slider(container, "fade", FADE_STEPS, &fade_switch, &fade_value,
@@ -506,6 +509,7 @@ static void soundfield_loaded_cb(lv_event_t *e) {
 static void build_soundfield_page(gui_config_t *cfg) {
 	soundfield_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(soundfield_screen, cfg, "musicsettings_soundfield");
+	manual_register_page("soundfield", soundfield_screen, "sound");
 
 	soundfield_card = settingsrow_toggle_slider(container, "musicsettings_soundfield", SOUNDFIELD_STEPS, &soundfield_switch,
 											   &soundfield_value, &soundfield_slider, soundfield_toggle_cb,
@@ -619,6 +623,7 @@ static void crossfeed_loaded_cb(lv_event_t *e) {
 static void build_crossfeed_page(gui_config_t *cfg) {
 	crossfeed_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(crossfeed_screen, cfg, "musicsettings_crossfeed");
+	manual_register_page("crossfeed", crossfeed_screen, "sound");
 
 	settingsrow_title_corner_slots(settingsrow_page_title(crossfeed_screen), cfg, 1);
 	corner_button(crossfeed_screen, cfg, 0, &icon_reset, crossfeed_reset_cb, NULL);
@@ -698,6 +703,7 @@ static void balance_slider_cb(lv_event_t *e) {
 static void build_balance_page(gui_config_t *cfg) {
 	balance_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(balance_screen, cfg, "musicsettings_channel_balance");
+	manual_register_page("balance", balance_screen, "sound");
 
 	balance_card = settingsrow_toggle_slider(container, "musicsettings_balance", BALANCE_STEPS, &balance_switch,
 											 &balance_value, &balance_slider, balance_toggle_cb, balance_slider_cb);
@@ -787,6 +793,7 @@ static void vlimit_loaded_cb(lv_event_t *e) {
 static void build_volume_limit_page(gui_config_t *cfg) {
 	vlimit_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(vlimit_screen, cfg, "musicsettings_volume_limit");
+	manual_register_page("vlimit", vlimit_screen, "sound");
 
 	settingsrow_toggle(container, "on", &vlimit_switch, vlimit_toggle_cb);
 
@@ -1054,6 +1061,7 @@ static void refresh_mseb_sliders_values(void) {
 static void build_mseb_page(gui_config_t *cfg) {
 	mseb_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(mseb_screen, cfg, "mseb");
+	manual_register_page("mseb", mseb_screen, "sound");
 
 	settingsrow_toggle(container, "on", &mseb_enable_switch, mseb_enable_cb);
 	if (mseb_get_enabled()) {
@@ -1256,6 +1264,7 @@ static void refresh_eq_sliders(void) {
 static void build_eq_page(gui_config_t *cfg) {
 	eq_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(eq_screen, cfg, "equaliser");
+	manual_register_page("eq", eq_screen, "sound");
 
 	settingsrow_toggle(container, "on", &eq_enable_switch, eq_enable_cb);
 	if (eq_get_enabled()) {

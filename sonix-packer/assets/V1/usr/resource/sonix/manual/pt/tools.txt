@@ -8,5 +8,5 @@ Extras da página Mais.
 - Cofre (Vault): senhas protegidas por PIN de 4 a 12 dígitos, até 200 entradas, sem nuvem. Não há recuperação: PIN esquecido significa perder tudo.
 - Notas e Calculadora.
 - Jogos: Flappy Bird, 2048, Cobra, Dino e Game Boy (quando incluído).
-- Mascote.
+- Mascote: um bichinho virtual na tela, que você pode personalizar.
 Cada item pode ser ligado ou desligado em Configurações → Plugins.

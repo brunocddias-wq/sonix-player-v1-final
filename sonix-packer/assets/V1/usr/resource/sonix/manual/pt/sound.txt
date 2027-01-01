@@ -1,0 +1,19 @@
+PARA QUE SERVE
+Ajustar o som do V1 ao seu gosto e ao seu fone. Tudo fica em Configurações → Música.
+
+O QUE HÁ AQUI
+- Equalizador: bandas de graves a agudos, com presets que você pode salvar.
+- PEQ: equalizador paramétrico, com a curva de resposta e as bandas. Permite buscar perfis AutoEq para o seu fone.
+- MSEB: ajuste de som com presets próprios, salvos como arquivos pequenos no cartão (pasta .local/MSEB).
+- Campo sonoro e Crossfeed: deixam a escuta em fones mais natural, misturando um pouco de cada canal no outro.
+- Balanço de canais: corrige diferença de volume entre esquerdo e direito.
+- Filtros: o filtro digital do conversor de áudio (DAC).
+- Fade e Crossfade: transição suave entre as faixas.
+- Limite de volume: define o volume máximo, para proteger o ouvido e o fone.
+
+DICAS
+- Mexa em um ajuste por vez e compare com ele desligado.
+- EQ, PEQ e MSEB atuam sobre o mesmo sinal: evite somar reforços nos três, para não distorcer.
+
+LIMITES
+- Alguns ajustes dependem da saída usada (fone, Bluetooth ou DAC USB).

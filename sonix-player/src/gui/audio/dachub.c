@@ -40,16 +40,19 @@ typedef struct {
 	void (*action)(void);
 } connection_t;
 
+// Both DACs (cable, then Bluetooth) lead, side by side, with Wi-Fi under the
+// cable one and the Bluetooth output for headphones under the Bluetooth DAC;
+// the remaining connections follow, CarPlay last.
 static const connection_t CONNECTIONS[] = {
 	{"dac_tile_usb", &icon_menu_dac, &icon_usbaudioout, THEME_SEMANTIC_CYAN, &dacpage_screen, NULL},
-	{"bluetooth", &icon_menu_bluetooth, &icon_bluetooth, THEME_SEMANTIC_PURPLE, &btsettings_screen, NULL},
 	{"dac_tile_receiver", &icon_menu_bluetooth, &icon_bluetooth, THEME_SEMANTIC_PURPLE, NULL, open_bluetooth_dac},
-	{"carplay", &icon_menu_carplay, &icon_carplay_glyph, THEME_SEMANTIC_GREEN, &carplay_screen, NULL},
+	{"wi_fi", &icon_menu_wifi_settings, &icon_wifi, THEME_SEMANTIC_BLUE, &wifisettings_screen, NULL},
+	{"bluetooth", &icon_menu_bluetooth, &icon_bluetooth, THEME_SEMANTIC_PURPLE, &btsettings_screen, NULL},
 	{"airplay", &icon_menu_airplay, &icon_airplay_quick, THEME_SEMANTIC_CYAN, &airplay_screen, NULL},
 	{"dlna", &icon_menu_dlna, &icon_dlna_quick, THEME_SEMANTIC_BLUE, &dlna_screen, NULL},
 	{"transfer", &icon_menu_wifi_transfer, &icon_wifi_transfer_quick, THEME_SEMANTIC_GREEN, &wifitransfer_screen, NULL},
 	{"sonixlink", &icon_menu_sonixlink, &icon_sonixlink_quick, THEME_SEMANTIC_AMBER, &sonixlink_screen, NULL},
-	{"wi_fi", &icon_menu_wifi_settings, &icon_wifi, THEME_SEMANTIC_BLUE, &wifisettings_screen, NULL},
+	{"carplay", &icon_menu_carplay, &icon_carplay_glyph, THEME_SEMANTIC_GREEN, &carplay_screen, NULL},
 };
 #define CONNECTION_COUNT ((int)(sizeof(CONNECTIONS) / sizeof(CONNECTIONS[0])))
 
