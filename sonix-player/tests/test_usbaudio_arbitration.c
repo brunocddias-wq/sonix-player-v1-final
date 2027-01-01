@@ -28,6 +28,7 @@ static time_t fake_time(time_t *out) { if (out) *out = fake_now; return fake_now
 /* The arbitration under test reads the DAC-mode flag; the device module that
  * owns it is not linked here, and the mode is off. */
 bool usb_dac_mode(void) { return false; }
+void volume_profile_set_output(volume_output_t out) { (void)out; }
 #undef time
 
 bool usb_vbus_present(void) { return fake_vbus; }
