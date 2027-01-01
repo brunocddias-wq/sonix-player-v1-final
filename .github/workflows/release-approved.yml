@@ -61,7 +61,7 @@ jobs:
       - name: Keep candidates as prereleases and Latest on the newest stable
         run: |
           set -euo pipefail
-          cand="$(grep -v '^#' .github/prerelease-versions.txt 2>/dev/null | tr -d '\r' | sed '/^$/d' || true)"
+          cand="$(grep -v '^#' "$GITHUB_WORKSPACE/.github/prerelease-versions.txt" 2>/dev/null | tr -d '\r' | sed '/^$/d' || true)"
           for c in $cand; do
             if gh release view "$c" --repo "$REPO" >/dev/null 2>&1; then
               gh release edit "$c" --repo "$REPO" --prerelease --latest=false
@@ -176,7 +176,7 @@ jobs:
           # A candidate listed in .github/prerelease-versions.txt is verified like any
           # other release but stays a prerelease: "Latest" (what OTA offers) is
           # only moved by a later commit that takes it off that list.
-          if grep -qxF "$v" <(grep -v '^#' .github/prerelease-versions.txt 2>/dev/null | tr -d '\r'); then
+          if grep -qxF "$v" <(grep -v '^#' "$GITHUB_WORKSPACE/.github/prerelease-versions.txt" 2>/dev/null | tr -d '\r'); then
             echo "### Published $v as a prerelease (candidate; Latest unchanged)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
