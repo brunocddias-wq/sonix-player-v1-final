@@ -2237,7 +2237,7 @@ $(BUILD)/test_networkmusic_ui: $(NETWORKMUSIC_UI_OBJ)
 
 # Use the WASM paths in just these UI objects, on the same headless LVGL as
 # the native test. Native network backends are deliberately not linked.
-LAN_PREVIEW_SRC = tests/ui/test_streaming_preview.c src/gui/streaming/streaming.c \
+LAN_PREVIEW_SRC = tests/ui/test_streaming_preview.c src/gui/streaming/streaming.c src/gui/streaming/ytmusic_icon.c \
                   src/gui/streaming/networkmusicpage.c
 LAN_PREVIEW_SHARED = $(NETWORKMUSIC_UI_COMMON) $(ROOT)/src/system/net/networkcredentials.c \
                      $(ROOT)/src/system/core/json.c $(ROOT)/src/gui/shell/gridpage.c $(ROOT)/src/gui/shell/glassicons.c $(ROOT)/src/gui/pet/peticon.c \
