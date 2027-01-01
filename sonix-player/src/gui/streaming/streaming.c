@@ -135,6 +135,7 @@ void streaming_init(gui_config_t *cfg) {
 	// Dark and Light keep their established two-column grid. Tokyo Night on the
 	// V1 gets the same destinations as a compact, icon-led list.
 	streaming_grid = gridpage_build(streaming_screen, cfg, entries, count, 2, 3, true);
+	gridpage_set_adaptive(streaming_grid, cfg, 2, 3, false);
 	if (bp_is_tempotec_v1()) {
 		streaming_list_build(cfg);
 	} else {

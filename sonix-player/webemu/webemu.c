@@ -195,6 +195,22 @@ static int button_code_for_name(const char *name) {
 	return -1;
 }
 
+static pthread_mutex_t nav_lock = PTHREAD_MUTEX_INITIALIZER;
+static char nav_name[32];
+static bool nav_pending;
+
+bool webemu_take_nav_request(char *out, size_t cap) {
+	bool had;
+	pthread_mutex_lock(&nav_lock);
+	had = nav_pending;
+	if (had && out && cap) {
+		snprintf(out, cap, "%s", nav_name);
+	}
+	nav_pending = false;
+	pthread_mutex_unlock(&nav_lock);
+	return had;
+}
+
 static void handle_command_line(char *line) {
 	if (!line || !line[0]) {
 		return;
@@ -222,6 +238,13 @@ static void handle_command_line(char *line) {
 				input_host_button(code, down != 0);
 			}
 		}
+		return;
+	}
+	if (line[0] == 'N' && line[1] == ' ') {
+		pthread_mutex_lock(&nav_lock);
+		snprintf(nav_name, sizeof(nav_name), "%s", line + 2);
+		nav_pending = true;
+		pthread_mutex_unlock(&nav_lock);
 		return;
 	}
 	if (line[0] == 'S') {

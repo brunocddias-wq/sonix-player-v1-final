@@ -72,7 +72,7 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 		*icon = &icon_airplay_quick;
 		*tone = THEME_SEMANTIC_CYAN;
 	} else if (strcmp(label, "carplay") == 0) {
-		*icon = &icon_carplay_row;
+		*icon = &icon_carplay_glyph;
 		*tone = THEME_SEMANTIC_GREEN;
 	} else if (strcmp(label, "transfer") == 0) {
 		*icon = &icon_wifi_transfer_quick;
@@ -184,7 +184,19 @@ static void more_list_add_entries(const grid_entry_t *entries, int count) {
 // tiles stay big enough for the 112 px menu art.
 #define MORE_GRID_ROWS 3
 
-static int more_grid_columns(int count) { return count > 2 * MORE_GRID_ROWS ? 3 : 2; }
+//
+// That was the 1.9.2 rule, and it cut the captions: a 240 px panel gives a
+// third-column tile about 72 px, which is not enough for "Transferir" or the
+// longer names of other languages. On the V1 the page is therefore one column
+// of full-width rows (see gridpage_set_adaptive) that scrolls, so every entry
+// shows its whole name on a comfortable touch target. Other boards keep the
+// two/three column rule.
+static int more_grid_columns(int count) {
+	if (bp_is_tempotec_v1()) {
+		return 1;
+	}
+	return count > 2 * MORE_GRID_ROWS ? 3 : 2;
+}
 
 // Everything More holds. The array stays constant; more_entries_build() copies
 // it and swaps the library entry for whichever of the two libraries the home
@@ -195,7 +207,9 @@ static const grid_entry_t MORE_ENTRIES[] = {
 	{"wi_fi", &icon_menu_wifi_settings, &wifisettings_screen, NULL},
 	{"bluetooth", &icon_menu_bluetooth, &btsettings_screen, NULL},
 	{"airplay", &icon_menu_airplay, &airplay_screen, NULL},
-	{"carplay", &icon_carplay, &carplay_screen, NULL},
+	// The tile art is the same 112 px turned-back stack its neighbours use;
+	// 1.9.2 passed a 16 px picture here, which is why it drew half their size.
+	{"carplay", &icon_menu_carplay, &carplay_screen, NULL},
 	{"transfer", &icon_menu_wifi_transfer, &wifitransfer_screen, NULL},
 	{"sonixlink", &icon_menu_sonixlink, &sonixlink_screen, NULL},
 	{"dlna", &icon_menu_dlna, &dlna_screen, NULL},
@@ -349,6 +363,9 @@ void morepage_init(gui_config_t *cfg) {
 	// Dark and Light retain the established two-column grid. Tokyo Night uses a
 	// compact, single-column list whose rows share the Settings list styling.
 	more_grid = gridpage_build(morepage_screen, cfg, entries, count, more_grid_columns(count), MORE_GRID_ROWS, true);
+	if (bp_is_tempotec_v1()) {
+		gridpage_set_adaptive(more_grid, cfg, more_grid_columns(count), MORE_GRID_ROWS, true);
+	}
 	if (bp_is_tempotec_v1()) {
 		more_list = settingsrow_page(morepage_screen, cfg, "more");
 		player_sheet_attach_drag(more_list, true);
