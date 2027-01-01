@@ -1,0 +1,153 @@
+name: Publish approved release
+
+# Publishes a version that was expressly approved (.github/approved-releases.txt)
+# once the firmware build and the WebAssembly build/tests both passed for the
+# very same commit on main. It uses the workflow's own GITHUB_TOKEN
+# (contents: write) and creates the tag and release itself, so nothing depends
+# on a tag push starting another workflow (events made by GITHUB_TOKEN do not).
+#
+# Order: prerelease (never "Latest") -> attach v1.upt and v1_md5.txt from the
+# artifact this commit's build produced -> download them back and compare size,
+# MD5 and SHA-256 -> only then mark Latest. If any check fails the prerelease
+# and its tag are removed; earlier releases are never touched.
+
+on:
+  workflow_run:
+    workflows:
+      - Build TempoTec V1 firmware
+      - TempoTec V1 Web Emulator (WASM & GitHub Pages)
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit on main to publish (empty = the current main tip). Still must be approved and green.
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-approved
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Pick the commit
+        id: sha
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            sha="${{ inputs.commit }}"
+            [ -n "$sha" ] || sha="$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          else
+            sha="${{ github.event.workflow_run.head_sha }}"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+
+      - name: Is this commit an approved, unpublished version on main?
+        id: gate
+        run: |
+          set -euo pipefail
+          sha="${{ steps.sha.outputs.sha }}"
+          proceed=false
+          version="$(jq -r .OS_version sonix-packer/assets/V1/usr/resource/sonix/components/system-info.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if ! grep -qxF "$version" <(grep -v '^#' .github/approved-releases.txt | tr -d '\r'); then
+            echo "$version is not listed in .github/approved-releases.txt; nothing to publish."
+          elif ! git merge-base --is-ancestor "$sha" origin/main 2>/dev/null && [ "$(gh api "repos/$REPO/commits/main" --jq .sha)" != "$sha" ]; then
+            echo "::warning::$sha is not on main; experimental builds are never published."
+          elif gh release view "$version" --repo "$REPO" >/dev/null 2>&1; then
+            echo "release $version already exists; nothing to publish."
+          elif git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null 2>&1; then
+            echo "::warning::tag $version exists without a release; leaving it alone."
+          else
+            proceed=true
+          fi
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
+
+      - name: Both builds must have passed for this exact commit
+        id: green
+        if: steps.gate.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          sha="${{ steps.sha.outputs.sha }}"
+          ok=true
+          for wf in build-tempotec-v1.yml web-emulator-pages.yml; do
+            id="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$sha&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
+            if [ -z "$id" ]; then
+              echo "$wf has no successful run for $sha yet; waiting for the other workflow to finish."
+              ok=false
+            else
+              echo "$wf run $id succeeded for $sha"
+              [ "$wf" = build-tempotec-v1.yml ] && echo "build_run=$id" >> "$GITHUB_OUTPUT"
+            fi
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the firmware this commit's build produced
+        if: steps.green.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          sha="${{ steps.sha.outputs.sha }}"
+          mkdir -p "$RUNNER_TEMP/fw"
+          gh run download "${{ steps.green.outputs.build_run }}" --repo "$REPO" -n "sonix-tempotec-v1-$sha" -D "$RUNNER_TEMP/fw"
+          cd "$RUNNER_TEMP/fw"
+          ls -l v1.upt v1_md5.txt BUILD-REPORT.txt
+          grep -q "^Commit: $sha" BUILD-REPORT.txt
+          want="$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
+          test "$(md5sum v1.upt | cut -c1-32)" = "$want"
+          test "$(stat -c%s v1.upt)" -gt 1000000
+          sha256sum v1.upt | cut -d' ' -f1 > "$RUNNER_TEMP/want.sha256"
+          stat -c%s v1.upt > "$RUNNER_TEMP/want.size"
+          echo "artifact is this commit's image: md5 $want"
+
+      - name: Create the prerelease and attach the image
+        if: steps.green.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          v="${{ steps.gate.outputs.version }}"
+          notes="docs/release-$v.md"
+          [ -f "$notes" ] || { echo "Sonix $v" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
+          gh release create "$v" --repo "$REPO" --target "${{ steps.sha.outputs.sha }}" \
+            --title "Sonix $v" --notes-file "$notes" --prerelease --latest=false
+          gh release upload "$v" "$RUNNER_TEMP/fw/v1.upt" "$RUNNER_TEMP/fw/v1_md5.txt" --repo "$REPO"
+
+      - name: Check what the release really serves, then mark Latest
+        if: steps.green.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          v="${{ steps.gate.outputs.version }}"
+          cleanup() {
+            echo "::error::verification failed; removing the unpublished $v prerelease and its tag."
+            gh release delete "$v" --repo "$REPO" --cleanup-tag --yes || true
+          }
+          trap cleanup ERR
+          mkdir -p "$RUNNER_TEMP/back"
+          gh release download "$v" --repo "$REPO" -D "$RUNNER_TEMP/back" -p v1.upt -p v1_md5.txt
+          cd "$RUNNER_TEMP/back"
+          test "$(stat -c%s v1.upt)" = "$(cat "$RUNNER_TEMP/want.size")"
+          test "$(sha256sum v1.upt | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/want.sha256")"
+          test "$(md5sum v1.upt | cut -c1-32)" = "$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
+          tag_sha="$(gh api "repos/$REPO/git/ref/tags/$v" --jq .object.sha)"
+          [ "$(gh api "repos/$REPO/git/tags/$tag_sha" --jq .object.sha 2>/dev/null || echo "$tag_sha")" = "${{ steps.sha.outputs.sha }}" ]
+          trap - ERR
+          gh release edit "$v" --repo "$REPO" --prerelease=false --latest
+          {
+            echo "### Published $v as Latest"
+            echo "commit ${{ steps.sha.outputs.sha }}"
+            echo "v1.upt $(cat "$RUNNER_TEMP/want.size") bytes, SHA-256 $(cat "$RUNNER_TEMP/want.sha256"), MD5 $(md5sum v1.upt | cut -c1-32)"
+          } >> "$GITHUB_STEP_SUMMARY"

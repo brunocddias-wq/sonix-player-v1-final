@@ -1,0 +1,4 @@
+# Versions approved for automatic publication (one per line).
+# release-approved.yml publishes a version only when it is listed here, when
+# OS_version in system-info.json matches, and when the tag does not exist yet.
+1.9.5
