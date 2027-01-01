@@ -6,7 +6,8 @@
 
 /* Stub audio_external_* and audio_set_pcm_tap_cb for unit testing */
 void audio_set_pcm_tap_cb(void (*cb)(const void *, int, int, int, int)) { (void)cb; }
-void audio_set_external_release_cb(bool (*cb)(void)) { (void)cb; }
+void audio_external_release_register(bool (*cb)(void)) { (void)cb; }
+void audio_external_release_unregister(bool (*cb)(void)) { (void)cb; }
 bool audio_external_begin_exclusive_latency(int sr, int ch, int bits, int ms) {
 	(void)sr; (void)ch; (void)bits; (void)ms;
 	return true;

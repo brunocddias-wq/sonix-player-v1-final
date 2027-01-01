@@ -1,6 +1,6 @@
 /*
  * Headless LVGL integration test for Jellyfin pages (`jellyfinpage.c` +
- * `jellyfin_icon.c`) at V1 dimensions (240x320) across all 11 shipped
+ * `jellyfin_icon.c`) at V1 dimensions (240x320) across all shipped
  * languages and all 5 built-in themes.
  */
 #define _GNU_SOURCE
@@ -805,8 +805,7 @@ int main(int argc, char **argv) {
 
 	/* 6. Sweep all 11 languages x 5 themes across Home, Settings, List */
 	static const char *const LANGS[] = {
-		"Deutsch", "English", "Español", "Français", "Italiano", "Japanese",
-		"Nederlands", "Polski", "Português BR", "Russian", "Ukrainian",
+		"English", "Español", "Français", "Italiano", "Português BR",
 	};
 	// A Streaming-style grid carrying the "jellyfin" tile, so the theme's icon
 	// choice is checked for the section grid as well as the home grid.

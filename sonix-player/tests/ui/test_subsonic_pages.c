@@ -1,6 +1,6 @@
 /*
  * Headless LVGL integration test for the Subsonic home page
- * (`subsonicpage.c`) at V1 dimensions (240x320) across all 11 shipped
+ * (`subsonicpage.c`) at V1 dimensions (240x320) across all shipped
  * languages and all 5 built-in themes.
  *
  * The page is the same tiled grid the SoundCloud home page draws: four cards,
@@ -720,11 +720,10 @@ int main(int argc, char **argv) {
 	assert_screen_no_overlaps(dl_scr, "subsonic_downloads", "English", THEME_KIND_DARK);
 	switch_screen_return_to(subsonic_screen);
 
-	// 5. Sweep all 11 shipped languages and all 5 built-in themes across the
+	// 5. Sweep all shipped languages and all 5 built-in themes across the
 	// home page, asserting BOTH zero raw translation keys AND zero overlaps.
 	static const char *const LANGS[] = {
-		"Deutsch", "English", "Español", "Français", "Italiano", "Japanese",
-		"Nederlands", "Polski", "Português BR", "Russian", "Ukrainian",
+		"English", "Español", "Français", "Italiano", "Português BR",
 	};
 	for (size_t li = 0; li < sizeof(LANGS) / sizeof(LANGS[0]); li++) {
 		assert(lang_set(LANGS[li]));

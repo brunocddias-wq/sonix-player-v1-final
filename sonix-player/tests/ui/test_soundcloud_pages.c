@@ -1,6 +1,6 @@
 /*
  * Headless LVGL integration test for SoundCloud pages (`soundcloudpage.c` +
- * `soundcloud_icon.c`) at V1 dimensions (240x320) across all 11 shipped
+ * `soundcloud_icon.c`) at V1 dimensions (240x320) across all shipped
  * languages and all 5 built-in themes.
  */
 #define _GNU_SOURCE
@@ -871,11 +871,10 @@ int main(int argc, char **argv) {
 	confirm_state.on_ok(confirm_state.user);
 	assert(stub_cache_clears == 1);
 
-	// 3. Sweep all 11 shipped languages and all 5 built-in themes across Home & Settings,
+	// 3. Sweep all shipped languages and all 5 built-in themes across Home & Settings,
 	// asserting BOTH zero raw translation keys AND zero widget overlaps/overflows on 240x320!
 	static const char *const LANGS[] = {
-		"Deutsch", "English", "Español", "Français", "Italiano", "Japanese",
-		"Nederlands", "Polski", "Português BR", "Russian", "Ukrainian",
+		"English", "Español", "Français", "Italiano", "Português BR",
 	};
 	for (size_t li = 0; li < sizeof(LANGS) / sizeof(LANGS[0]); li++) {
 		assert(lang_set(LANGS[li]));

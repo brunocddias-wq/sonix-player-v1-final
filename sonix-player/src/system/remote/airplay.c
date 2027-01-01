@@ -919,7 +919,7 @@ static void *ctl_worker(void *unused) {
 void airplay_set_enabled(bool on) {
 	// Registered here rather than at startup: this is the first moment there is
 	// anything to hand back, and it costs nothing to set again.
-	audio_set_external_release_cb(airplay_release_output);
+	audio_external_release_register(airplay_release_output);
 
 	pthread_mutex_lock(&ctl_lock);
 

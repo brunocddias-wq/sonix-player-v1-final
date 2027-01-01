@@ -203,9 +203,7 @@ static void check_languages(const char *dir, lv_obj_t *screen, lv_obj_t *gain_ca
 		/* Verify "ReplayGain" capitalization (no "Replay gain" / "Replay Gain") and Sound Check keys in every language. */
 		assert(strstr(tr("musicsettings_replay_gain"), "Replay gain") == NULL);
 		assert(strstr(tr("musicsettings_replay_gain"), "Replay Gain") == NULL);
-		if (strcmp(language, "Japanese") != 0) {
-			assert(strcmp(tr("musicsettings_replay_gain"), "ReplayGain") == 0);
-		}
+		assert(strcmp(tr("musicsettings_replay_gain"), "ReplayGain") == 0);
 		assert(strcmp(tr("musicsettings_sound_check"), "musicsettings_sound_check") != 0);
 		assert(strcmp(tr("soundcheck_adaptive"), "soundcheck_adaptive") != 0);
 		assert(strcmp(tr("soundcheck_consistent"), "soundcheck_consistent") != 0);

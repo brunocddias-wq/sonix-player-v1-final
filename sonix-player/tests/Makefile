@@ -198,7 +198,7 @@ $(BUILD)/test_sdbench: $(SDBENCH_SRC) $(ROOT)/src/system/device/sdbench.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SDBENCH_SRC) $(LDFLAGS) $(LDLIBS)
 
 # Every sd_health_* literal used by the page must be present, with a value, in
-# all eleven shipped language files; no stale keys and no silent truncation at
+# all shipped language files; no stale keys and no silent truncation at
 # lang.c's MAX_ENTRIES. The rest of the INIs have historical language-specific
 # keys, so this check is deliberately scoped to the new page.
 sdhealth-keys:
@@ -1222,7 +1222,7 @@ CHARGE_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(CHARGE_SRC)) \
              $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(UI_LVGL_SRC))
 
 # The LRCLIB results list, preview and Apply flow on the 240x320 panel across
-# all eleven shipped languages and all five V1 palettes.
+# all shipped languages and all five V1 palettes.
 LYRICSEARCH_SRC = $(ROOT)/tests/ui/test_lyricsearch.c \
                   $(ROOT)/src/gui/nowplaying/lyricsearch.c \
                   $(ROOT)/src/gui/shell/settingsrow.c \

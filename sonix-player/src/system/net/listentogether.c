@@ -417,7 +417,7 @@ static void *client_rx_worker(void *arg) {
 	lt_sync_resampler_t resampler;
 	lt_sync_resampler_init(&resampler, target_frames);
 
-	audio_set_external_release_cb(client_release_cb);
+	audio_external_release_register(client_release_cb);
 
 	uint8_t pkt_buf[sizeof(lt_pkt_header_t) + LT_PACKET_FRAMES * 4];
 	int16_t chunk_in[LT_PACKET_FRAMES * 2];
@@ -518,7 +518,7 @@ static void *client_rx_worker(void *arg) {
 	if (audio_started) {
 		audio_external_end();
 	}
-	audio_set_external_release_cb(NULL);
+	audio_external_release_unregister(client_release_cb);
 	close(fd);
 	return NULL;
 }
