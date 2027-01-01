@@ -58,6 +58,29 @@ jobs:
         with:
           ref: ${{ steps.sha.outputs.sha }}
 
+      - name: Keep candidates as prereleases and Latest on the newest stable
+        run: |
+          set -euo pipefail
+          cand="$(grep -v '^#' .github/prerelease-versions.txt 2>/dev/null | tr -d '\r' | sed '/^$/d' || true)"
+          for c in $cand; do
+            if gh release view "$c" --repo "$REPO" >/dev/null 2>&1; then
+              gh release edit "$c" --repo "$REPO" --prerelease --latest=false
+              echo "candidate $c kept as prerelease"
+            fi
+          done
+          stable=""
+          for v in $(grep -v '^#' .github/approved-releases.txt | tr -d '\r' | sed '/^$/d' | sort -V -r); do
+            grep -qxF "$v" <<<"$cand" && continue
+            if gh release view "$v" --repo "$REPO" >/dev/null 2>&1; then stable="$v"; break; fi
+          done
+          if [ -n "$stable" ]; then
+            cur="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"
+            if [ "$cur" != "$stable" ]; then
+              gh release edit "$stable" --repo "$REPO" --prerelease=false --latest
+              echo "Latest restored to $stable (was $cur)"
+            fi
+          fi
+
       - name: Is this commit an approved, unpublished version on main?
         id: gate
         run: |
