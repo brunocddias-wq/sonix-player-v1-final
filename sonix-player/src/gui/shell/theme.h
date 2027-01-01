@@ -225,6 +225,11 @@ bool theme_is_monochrome(void);
 // palette into the same layouts; see theme_set_custom_tokyo_layout().
 bool theme_uses_function_glyphs(void);
 
+// Which icon family the tiles and list rows draw, independent of the layout
+// facet: the classic coloured artwork or the function glyphs. Follows the
+// theme unless the Icons facet says otherwise.
+bool theme_icon_glyphs(void);
+
 // The switch behind the custom branch of theme_uses_function_glyphs(): config
 // is the single copy, read on every gate call rather than cached, so flipping
 // it in Appearance needs no invalidation dance.

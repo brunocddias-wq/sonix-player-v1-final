@@ -23,6 +23,7 @@
 #include "src/gui/settings/bootpicpage.h"
 #include "src/gui/settings/glassbgpage.h"
 #include "src/gui/shell/glassbg.h"
+#include "src/gui/shell/profile_style.h"
 #include "src/gui/settings/iconsetpage.h"
 #include "src/gui/settings/themefilepage.h"
 #include "src/system/core/config.h"
@@ -1190,6 +1191,159 @@ void appearance_section(lv_obj_t *parent, const char *key) {
 	lv_label_set_text(heading, tr(key));
 }
 
+// ---------------------------------------------------------------------------
+// Mix and match: palette, layout, cards, icons and wallpaper chosen one by one.
+// Each facet stores only its own key (0 = follow the theme), so any
+// combination is valid and the theme keeps supplying every default the user
+// did not touch. "Restore theme default" clears the four facets at once.
+// ---------------------------------------------------------------------------
+enum { FACET_ROW_PALETTE, FACET_ROW_LAYOUT, FACET_ROW_CARDS, FACET_ROW_ICONS, FACET_ROW_WALL, FACET_ROWS };
+#define FACET_MAX_PILLS 7
+static lv_obj_t *facet_pills[FACET_ROWS][FACET_MAX_PILLS];
+static lv_obj_t *facet_box, *facet_tile[6];
+static const char *const FACET_KEYS[FACET_ROWS] = {NULL, "layout_mode", "card_shape", "icon_mode", "wallpaper_mode"};
+static const char *const FACET_TITLES[FACET_ROWS] = {"facet_palette", "facet_layout", "facet_cards", "facet_icons", "facet_wall"};
+static const char *const FACET_LABELS[FACET_ROWS][FACET_MAX_PILLS] = {
+	{"appearance_dark", "appearance_light", "appearance_tokyo_night", "appearance_amber_short", "appearance_oled",
+	 "appearance_liquid_glass", "appearance_custom"},
+	{"facet_layout_theme", "facet_layout_grid", "facet_layout_list"},
+	{"facet_cards_theme", "facet_cards_square", "facet_cards_soft", "facet_cards_round"},
+	{"facet_icons_theme", "facet_icons_classic", "facet_icons_glyph"},
+	{"facet_wall_theme", "facet_wall_default", "facet_wall_orbit"},
+};
+static const int FACET_COUNTS[FACET_ROWS] = {7, 3, 4, 3, 3};
+
+static int facet_value(int row) {
+	return row == FACET_ROW_PALETTE ? (int)theme_get_kind() : ui_facet(FACET_KEYS[row], FACET_COUNTS[row] - 1);
+}
+
+// The miniature home: six tiles in the layout, shape and icon family the
+// facets describe right now, on the palette's own colours.
+static void facet_preview_paint(void) {
+	if (!facet_box) {
+		return;
+	}
+	bool list = home_layout_is_list(home_style());
+	bool glyph = theme_icon_glyphs();
+	int radius = LV_MIN(profile_radius(profile_style(), bp_tile_radius()), list ? 6 : 14);
+	lv_obj_set_style_bg_color(facet_box, theme()->screen_bg, 0);
+	lv_obj_set_style_border_width(facet_box, 1, 0);
+	lv_obj_set_style_border_color(facet_box, theme()->text_secondary, 0);
+	lv_obj_set_style_border_opa(facet_box, LV_OPA_40, 0);
+	for (int i = 0; i < 6; i++) {
+		lv_obj_t *tile = facet_tile[i];
+		lv_obj_set_size(tile, list ? lv_pct(100) : lv_pct(48), list ? 9 : 19);
+		lv_obj_set_style_radius(tile, radius, 0);
+		lv_obj_set_style_bg_color(tile, theme()->surface, 0);
+		lv_obj_t *dot = lv_obj_get_child(tile, 0);
+		lv_obj_set_style_bg_color(dot, glyph ? theme()->accent : theme()->text_primary, 0);
+		lv_obj_set_style_radius(dot, glyph ? 2 : LV_RADIUS_CIRCLE, 0);
+		lv_obj_set_size(dot, list ? 4 : 7, list ? 4 : 7);
+		lv_obj_set_style_bg_color(lv_obj_get_child(tile, 1), theme()->text_secondary, 0);
+	}
+}
+
+static void facet_refresh(void) {
+	for (int row = 0; row < FACET_ROWS; row++) {
+		int current = facet_value(row);
+		for (int i = 0; i < FACET_COUNTS[row]; i++) {
+			if (facet_pills[row][i]) {
+				settingsrow_pill_active(facet_pills[row][i], i == current);
+			}
+		}
+	}
+	facet_preview_paint();
+}
+
+// One repaint path for every facet: the same full re-theme a palette change
+// uses, so pages re-read the layout, shape and icon decisions.
+static void facet_apply(void) {
+	config_save();
+	theme_set_kind(theme_get_kind());
+	glassbg_sync();
+	facet_refresh();
+}
+
+static void facet_cb(lv_event_t *e) {
+	intptr_t packed = (intptr_t)lv_event_get_user_data(e);
+	int row = (int)(packed >> 8), value = (int)(packed & 0xff);
+	if (row == FACET_ROW_PALETTE) {
+		if (value == THEME_KIND_CUSTOM && !theme_reload_custom()) {
+			toast_error("appearance_custom_invalid");
+			return;
+		}
+		theme_set_kind((theme_kind_t)value);
+		glassbg_sync();
+		facet_refresh();
+		return;
+	}
+	config_set_int("ui", FACET_KEYS[row], value);
+	facet_apply();
+}
+
+static void facet_restore_cb(lv_event_t *e) {
+	(void)e;
+	for (int row = 1; row < FACET_ROWS; row++) {
+		config_set_int("ui", FACET_KEYS[row], 0);
+	}
+	facet_apply();
+}
+
+static void build_facets(lv_obj_t *container) {
+	appearance_section(container, "looks_combine");
+
+	facet_box = lv_obj_create(container);
+	lv_obj_set_size(facet_box, lv_pct(100), 84);
+	lv_obj_set_style_bg_opa(facet_box, LV_OPA_COVER, 0);
+	lv_obj_set_style_border_width(facet_box, 0, 0);
+	lv_obj_set_style_radius(facet_box, 10, 0);
+	lv_obj_set_style_pad_all(facet_box, 5, 0);
+	lv_obj_set_style_pad_gap(facet_box, 3, 0);
+	lv_obj_set_scrollable(facet_box, false);
+	lv_obj_set_event_bubble(facet_box, true);
+	lv_obj_set_flex_flow(facet_box, LV_FLEX_FLOW_ROW_WRAP);
+	for (int i = 0; i < 6; i++) {
+		lv_obj_t *tile = lv_obj_create(facet_box);
+		lv_obj_set_style_border_width(tile, 0, 0);
+		lv_obj_set_style_pad_all(tile, 0, 0);
+		lv_obj_set_style_pad_left(tile, 4, 0);
+		lv_obj_set_style_pad_gap(tile, 4, 0);
+		lv_obj_set_scrollable(tile, false);
+		lv_obj_set_flex_flow(tile, LV_FLEX_FLOW_ROW);
+		lv_obj_set_flex_align(tile, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+		lv_obj_set_style_bg_opa(tile, LV_OPA_COVER, 0);
+		lv_obj_t *dot = lv_obj_create(tile);
+		lv_obj_set_style_border_width(dot, 0, 0);
+		lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+		lv_obj_t *bar = lv_obj_create(tile);
+		lv_obj_set_size(bar, 22, 3);
+		lv_obj_set_style_border_width(bar, 0, 0);
+		lv_obj_set_style_bg_opa(bar, LV_OPA_50, 0);
+		lv_obj_set_style_radius(bar, 2, 0);
+		facet_tile[i] = tile;
+	}
+
+	for (int row = 0; row < FACET_ROWS; row++) {
+		lv_obj_t *pills;
+		settingsrow_pills(container, FACET_TITLES[row], &pills);
+		for (int i = 0; i < FACET_COUNTS[row]; i++) {
+			lv_obj_t *pill = settingsrow_pill(pills, FACET_LABELS[row][i], i, facet_cb);
+			lv_obj_remove_event_cb(pill, facet_cb);
+			lv_obj_add_event_cb(pill, facet_cb, LV_EVENT_CLICKED, (void *)(intptr_t)((row << 8) | i));
+			facet_pills[row][i] = pill;
+		}
+	}
+	settingsrow_action(container, "facet_restore", facet_restore_cb, NULL);
+
+	lv_obj_t *note = lv_label_create(container);
+	lv_obj_add_style(note, &theme_style_text_dim, 0);
+	lv_obj_set_style_text_font(note, &font_ui_14, 0);
+	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
+	lv_obj_set_width(note, lv_pct(100));
+	lv_label_set_text(note, tr("facet_note"));
+	facet_refresh();
+}
+
 void appearance_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
 	// When profiles own the entry point, keep the editors on their own
@@ -1252,7 +1406,10 @@ void appearance_init(gui_config_t *cfg) {
 		}
 
 	}
-	if (profiles_attach) appearance_section(container, "looks_colors");
+	if (profiles_attach) {
+		build_facets(container);
+		appearance_section(container, "looks_colors");
+	}
 	// Which Themes/*.ini file Custom wears, the way Boot picture names its
 	// picture: a row into a page that lists the card's files. A pill per
 	// file crowded the theme row the moment there was more than one, and a
@@ -1270,8 +1427,7 @@ void appearance_init(gui_config_t *cfg) {
 	// with the note it applies to and only changes what Custom dresses with,
 	// never which palette is selected.
 	custom_tokyo_switch = NULL;
-	lv_obj_t *custom_layout = settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
-	if (compact) lv_obj_set_height(custom_layout, 76);
+	settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
 	if (theme_custom_tokyo_layout()) {
 		lv_obj_add_state(custom_tokyo_switch, LV_STATE_CHECKED);
 	}
@@ -1644,6 +1800,7 @@ void appearance_init(gui_config_t *cfg) {
 }
 
 void appearance_sync_profile(void) {
+	facet_refresh();
 	lv_obj_set_state(tint_toggle, LV_STATE_CHECKED, theme_dynamic_tint());
 	lv_obj_set_state(borders_toggle, LV_STATE_CHECKED, theme_glass_borders_hidden());
 	lv_obj_set_state(glass_artwork_toggle, LV_STATE_CHECKED, glassbg_artwork_enabled());

@@ -49,7 +49,9 @@ const lv_image_dsc_t *glassbg_source(void) {
 	}
 	// Orbit starts from lead grey and petrol blue; the other glass looks keep
 	// the original blue/purple artwork.
-	return profile_style() == 1 ? &glass_wallpaper_orbit_dsc : &glass_wallpaper_dsc;
+	int wall = ui_wallpaper_mode();
+	bool orbit = wall ? wall == FACET_WALL_ORBIT : profile_style() == 1;
+	return orbit ? &glass_wallpaper_orbit_dsc : &glass_wallpaper_dsc;
 }
 
 bool glassbg_artwork_enabled(void) {

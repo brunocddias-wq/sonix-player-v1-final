@@ -31,6 +31,7 @@
 #include "src/gui/settings/ota_auto.h"
 #include "src/gui/settings/powersettings.h"
 #include "src/gui/settings/settings.h"
+#include "src/gui/settings/appearance.h"
 #ifdef HOST_WEB_EMU
 #include "src/gui/library/music.h"
 #include "src/gui/library/audiobooks.h"
@@ -127,10 +128,23 @@ static void host_shot_poll_cb(lv_timer_t *timer) {
 	char nav[32];
 	if (webemu_take_nav_request(nav, sizeof(nav))) {
 		lv_obj_t *target = NULL;
+		if (!strncmp(nav, "scroll:", 7)) {
+			// Test harness: scroll the page body to an exact offset.
+			lv_obj_t *scr = lv_screen_active();
+			for (uint32_t i = 0; scr && i < lv_obj_get_child_count(scr); i++) {
+				lv_obj_t *c = lv_obj_get_child(scr, i);
+				if (lv_obj_get_scroll_bottom(c) + lv_obj_get_scroll_top(c) > 0) {
+					lv_obj_scroll_to_y(c, atoi(nav + 7), LV_ANIM_OFF);
+					break;
+				}
+			}
+			return;
+		}
 		if (!strcmp(nav, "more")) target = morepage_screen;
 		else if (!strcmp(nav, "music")) target = music_screen;
 		else if (!strcmp(nav, "streaming")) target = streaming_screen;
 		else if (!strcmp(nav, "settings")) target = settings_screen;
+		else if (!strcmp(nav, "appearance")) target = appearance_screen;
 		else if (!strcmp(nav, "audiobooks")) target = audiobooks_screen;
 		else if (!strcmp(nav, "dac")) target = dachub_screen;
 		else if (!strcmp(nav, "wireless")) target = wireless_screen;
