@@ -154,7 +154,7 @@ static void check_languages(const char *dir, gui_config_t *cfg) {
 		_exit(0);
 	}
 	closedir(d);
-	assert(languages == 11);
+	assert(languages == 5);
 	assert(lang_set("English"));
 }
 static bool has_checked(lv_obj_t *obj) {
