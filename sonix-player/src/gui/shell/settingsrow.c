@@ -17,7 +17,6 @@
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/nowplaying/player.h"
-#include "src/gui/shell/main_menu.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
@@ -40,7 +39,7 @@ static bool glyph_rows(void) {
 	if (icons) return icons == FACET_ICONS_GLYPH;
 	return theme_uses_function_glyphs() || ui_layout_mode() == FACET_LAYOUT_LIST;
 }
-static bool dense_rows(void) { return compact_rows() && !main_menu_large(); }
+static bool dense_rows(void) { return ui_density_dense(); }
 static int row_height(void) { return compact_rows() ? (dense_rows() ? 42 : 56) : ROW_HEIGHT; }
 static int toggle_slider_open_h(void) { return compact_rows() ? (dense_rows() ? 96 : 112) : TOGGLE_SLIDER_OPEN_H; }
 

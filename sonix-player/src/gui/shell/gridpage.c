@@ -1,5 +1,4 @@
 #include "src/gui/shell/profile_style.h"
-#include "src/gui/shell/main_menu.h"
 #include "gridpage.h"
 
 #include "lvgl/lvgl.h"
@@ -35,7 +34,7 @@ static bool compact_grid(void) { return bp_is_tempotec_v1(); }
 // 14 px caption and a smaller glyph, so more tiles are visible before the page
 // scrolls. The decision is made here once, for every menu and theme.
 #define DENSE_TILE_H 54
-static bool dense_grid(void) { return compact_grid() && !main_menu_large(); }
+static bool dense_grid(void) { return ui_density_dense(); }
 static const lv_font_t *tile_font(void) { return dense_grid() ? &font_ui_14 : bp_tile_label_font(); }
 static int grid_gap(void) { return compact_grid() ? 6 : GRID_GAP; }
 

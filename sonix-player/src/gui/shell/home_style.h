@@ -1,4 +1,5 @@
 #pragma once
+#include "src/gui/board_profile.h"
 #include "src/system/core/config.h"
 #include <string.h>
 
@@ -52,4 +53,11 @@ static inline int ui_wallpaper_mode(void) { return ui_facet("wallpaper_mode", 2)
 static inline bool home_layout_is_list(int style) {
 	int mode = ui_layout_mode();
 	return mode ? mode == FACET_LAYOUT_LIST : home_is_list(style);
+}
+
+// Grande / Compacto, decided in one place. Compacto (large_menu = false) is
+// the dense density every list, grid page and the home read from; the setting
+// itself lives in [ui] so it is independent of the theme and survives updates.
+static inline bool ui_density_dense(void) {
+	return bp_is_tempotec_v1() && !config_get_bool("ui", "large_menu", true);
 }

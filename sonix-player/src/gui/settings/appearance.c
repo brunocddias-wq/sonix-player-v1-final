@@ -1427,7 +1427,7 @@ void appearance_init(gui_config_t *cfg) {
 	// with the note it applies to and only changes what Custom dresses with,
 	// never which palette is selected.
 	custom_tokyo_switch = NULL;
-	lv_obj_t *custom_layout = settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
+	settingsrow_toggle(container, "appearance_custom_tokyo_layout", &custom_tokyo_switch, custom_tokyo_cb);
 	if (theme_custom_tokyo_layout()) {
 		lv_obj_add_state(custom_tokyo_switch, LV_STATE_CHECKED);
 	}
