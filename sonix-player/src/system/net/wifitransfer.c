@@ -9,6 +9,7 @@ wifitransfer_result_t wifitransfer_start(uint32_t accent_rgb) {
 }
 bool wifitransfer_get_enabled(void) { return false; }
 bool wifitransfer_running(void) { return false; }
+bool wifitransfer_busy(void) { return false; }
 bool wifitransfer_take_upload_complete(void) { return false; }
 bool wifitransfer_get_info(wifitransfer_info_t *out) { (void)out; return false; }
 void wifitransfer_release_card(void) {}
@@ -107,6 +108,13 @@ bool wifitransfer_available(void) { return true; }
 // Keep the power and playback guards active until the card has been released.
 bool wifitransfer_get_enabled(void) { return atomic_load(&enabled); }
 bool wifitransfer_running(void) { return wifitransfer_get_enabled(); }
+
+bool wifitransfer_busy(void) {
+	pthread_mutex_lock(&lock);
+	bool busy = transfer_http_busy(server);
+	pthread_mutex_unlock(&lock);
+	return busy;
+}
 
 bool wifitransfer_get_info(wifitransfer_info_t *out) {
 	pthread_mutex_lock(&lock);

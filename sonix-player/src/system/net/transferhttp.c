@@ -44,6 +44,7 @@ struct transfer_http {
 	pthread_t thread;
 	atomic_bool stopping, running;
 	atomic_uint upload_ready_at; // monotonic ms; zero means nothing pending
+	atomic_int busy;             // file operations in flight (upload, download, move, delete)
 	const char *page;
 	size_t page_size;
 	uint16_t port;
@@ -655,6 +656,7 @@ static int dispatch(transfer_http_t *s, int client, request_t *r) {
 		return list(s, client, dir, path, hidden);
 	}
 	int status;
+	atomic_fetch_add(&s->busy, 1);
 	if (downloading) status = download(s, client, dir, leaf, head);
 	else if (uploading) {
 		status = upload(s, client, r, dir, leaf);
@@ -672,6 +674,7 @@ static int dispatch(transfer_http_t *s, int client, request_t *r) {
 		struct stat info;
 		if (status == 409 && stat_entry(s, dir, leaf, &info) == 0 && S_ISDIR(info.st_mode)) status = 204;
 	}
+	atomic_fetch_sub(&s->busy, 1);
 	close(dir);
 	return status;
 }
@@ -794,6 +797,7 @@ fail:
 uint16_t transfer_http_port(const transfer_http_t *s) { return s->port; }
 const char *transfer_http_code(const transfer_http_t *s) { return s->code; }
 bool transfer_http_running(const transfer_http_t *s) { return s && atomic_load(&s->running); }
+bool transfer_http_busy(const transfer_http_t *s) { return s && atomic_load(&s->busy) > 0; }
 
 bool transfer_http_take_upload_complete(transfer_http_t *s) {
 	if (!transfer_http_running(s)) return false;

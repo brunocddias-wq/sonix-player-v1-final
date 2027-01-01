@@ -8,6 +8,7 @@
 #include "src/system/net/carplay.h"
 #include "src/system/net/wifi.h"
 #include "src/system/net/wifitransfer.h"
+#include "src/gui/wireless/wifitransfer.h"
 #include <string.h>
 #ifndef HOST_BUILD
 #include <fcntl.h>
@@ -231,6 +232,14 @@ static void car_off(void) {
 	hide_details();
 }
 
+bool carplay_page_release(void) {
+	bool was_on = carplay_running() || ap_timer || *ap_join || atomic_load(&ap_state) != AP_IDLE;
+	if (was_on) car_off();
+	return was_on;
+}
+
+bool carplay_page_settling(void) { return atomic_load(&ap_state) == AP_BUSY; }
+
 static void forget_receiver(lv_event_t *event) {
 	(void)event;
 	car_off();
@@ -280,9 +289,15 @@ static void car_changed(lv_event_t *event) {
 		return;
 	}
 	if (wifitransfer_running()) {
-		car_off();
-		gui_notify_popup("carplay_conflict");
-		return;
+		// Never cut a file in flight. An idle session is closed the way its own
+		// switch closes it, and the user is told why before CarPlay starts.
+		if (wifitransfer_busy()) {
+			car_off();
+			gui_notify_popup("carplay_transfer_busy");
+			return;
+		}
+		wifitransfer_page_stop();
+		gui_notify_popup("carplay_transfer_closed");
 	}
 	if (own_wifi()) {
 		if (ap_timer) return;
@@ -344,6 +359,11 @@ static void car_loaded(lv_event_t *event) {
 		gui_notify_popup("carplay_reconnect");
 	}
 }
+#endif
+
+#ifdef HOST_BUILD
+bool carplay_page_release(void) { return false; }
+bool carplay_page_settling(void) { return false; }
 #endif
 
 void carplay_page_init(gui_config_t *cfg) {

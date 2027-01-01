@@ -67,6 +67,8 @@ lv_obj_t *dlna_screen, *sonixlink_screen, *wifitransfer_screen;
 bool wifi_interface_address(char *out, size_t size) { (void)out; (void)size; return false; }
 void bluetooth_carplay_hold(bool active) { (void)active; }
 bool wifitransfer_running(void) { return false; }
+bool wifitransfer_busy(void) { return false; }
+void wifitransfer_page_stop(void) {}
 bool wifi_get_enabled(void) { return false; }
 void wifi_set_enabled_transient(bool on) { (void)on; }
 bool wifi_busy(void) { return false; }
