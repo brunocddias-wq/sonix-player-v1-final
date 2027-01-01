@@ -2,6 +2,7 @@
 #include "profiles.h"
 
 #include "src/gui/shell/manual.h"
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
