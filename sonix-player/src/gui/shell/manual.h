@@ -28,6 +28,7 @@ bool manual_open(const char *chapter);
 // (0 = the corner), that opens `chapter`. `title` is the page heading, which is
 // narrowed to clear the button and the `other_buttons` already on the row.
 // Returns the button.
+bool manual_place_help(lv_obj_t *button, gui_config_t *cfg, int slot);
 lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cfg, const char *chapter, int slot,
 							 int other_buttons);
 

@@ -96,7 +96,6 @@ void dachub_init(gui_config_t *cfg) {
 	} else {
 		settingsrow_title(dachub_screen, cfg, "connections");
 	}
-	manual_attach_help(dachub_screen, NULL, cfg, "connections", 0, 0);
 	dachub_refresh_theme();
 	theme_register_refresh(dachub_refresh_theme);
 	player_sheet_attach_drag(dachub_screen, true);

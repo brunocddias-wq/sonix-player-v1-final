@@ -2230,7 +2230,9 @@ static void update_corner_buttons(void) {
 		settingsrow_place_corner_button(dl_btn, qobuz_cfg, slot++);
 	}
 	if (qobuz_cfg && help_btn) {
-		settingsrow_place_corner_button(help_btn, qobuz_cfg, slot++);
+		if (manual_place_help(help_btn, qobuz_cfg, slot)) {
+			slot++;
+		}
 	}
 	if (qobuz_cfg && qobuz_screen) {
 		settingsrow_title_corner_slots(settingsrow_page_title(qobuz_screen), qobuz_cfg, slot);

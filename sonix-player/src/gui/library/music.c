@@ -1018,8 +1018,6 @@ void music_init(gui_config_t *cfg) {
 		lv_obj_add_event_cb(stats_btn, stats_cb, LV_EVENT_CLICKED, NULL);
 	}
 
-	// Last in the row, beside the buttons above.
-	manual_attach_help(music_screen, NULL, cfg, "music", compact_header ? 3 : 5, 0);
 
 	empty_panel = gridpage_empty_panel(music_screen, cfg, &icon_music_note, "music_no_database", scan_cb);
 	lv_obj_add_event_cb(music_screen, screen_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
