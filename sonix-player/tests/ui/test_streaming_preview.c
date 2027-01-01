@@ -13,8 +13,12 @@
 #include "src/gui/shell/theme.h"
 #include "src/gui/streaming/networkmusicpage.h"
 #include "src/gui/streaming/streaming.h"
+#include "src/gui/streaming/ytmusicpage.h"
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
+#include "src/system/device/system.h"
+#include "src/system/playback/device_state.h"
+#include "src/system/streaming/ytmusic.h"
 
 // Keep unrelated streaming add-ons off: these two destinations have no plugin
 // switch and must remain visible even with the rest of Streaming empty.
@@ -28,6 +32,15 @@ void subsonicpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void jellyfinpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void audiobookshelfpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
 void soundcloudpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
+
+// YouTube Music stays unbuilt here like the add-ons above, but streaming_init()
+// seeds its core unconditionally, so those calls must succeed.
+void ytmusic_init(void) {}
+void ytmusic_set_cache_root(const char *sd_root) { (void)sd_root; }
+const char *storage_sd_root(void) { return NULL; }
+void ytmusicpage_init(gui_config_t *cfg) { (void)cfg; abort(); }
+bool ytmusicpage_prepare_track(char *path, size_t path_size) { (void)path; (void)path_size; abort(); }
+void device_state_add_prepare_cb(device_state_prepare_cb cb) { (void)cb; abort(); }
 
 lv_font_t font_ui_14, font_ui_16, font_ui_18, font_ui_20, font_ui_20_bold;
 lv_font_t font_ui_22, font_ui_22_bold, font_ui_24, font_ui_24_bold, font_ui_26, font_ui_28, font_ui_32;
@@ -92,6 +105,10 @@ static void check_disabled(const char *label) {
 static void check_pages(theme_kind_t theme) {
 	theme_set_kind(theme);
 	switch_screen(streaming_screen);
+	// A streaming add-on's destination is built only while its Plugins switch is
+	// on, and YouTube Music's is off here; the two LAN destinations are not
+	// add-ons and have to be listed anyway.
+	assert(!find_label(streaming_screen, "YouTube Music"));
 	lv_obj_t *menu = lv_obj_get_parent(button("Network folders"));
 	assert(lv_obj_get_style_flex_flow(menu, LV_PART_MAIN) ==
 		   (theme == THEME_KIND_DARK ? LV_FLEX_FLOW_ROW_WRAP : LV_FLEX_FLOW_COLUMN));

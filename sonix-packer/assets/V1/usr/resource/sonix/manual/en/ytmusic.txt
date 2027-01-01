@@ -1,0 +1,24 @@
+YouTube Music searches and plays music from the YouTube Music catalogue. It is not an official Google service: it works the way the website does and can stop if Google changes something.
+
+Getting started
+1. Turn on YouTube Music in Settings > Plugins and connect Wi-Fi.
+2. Open Streaming > YouTube Music. No account is needed to search, explore or listen.
+The site's access key is fetched automatically. If that fails, the cog has a way to supply it from the card.
+
+The home page
+Explore: the store's front page, one row per carousel. Top songs: the charts. Favourites: your likes plus songs hearted on the V1. Podcasts: podcast search and episode lists. The magnifier searches songs, albums and playlists.
+
+Listening
+Tap a song to play it. It starts once enough has arrived and the rest downloads behind it; the screen shows progress. Albums and playlists open their own page.
+
+Favourites
+The player's heart and the row menu keep a song on the V1 only. This does not change your Google account. With an imported session, your account's liked songs show too.
+
+Account (optional)
+There is no Google sign-in. To see your account's likes and playlists, sign in at music.youtube.com on a computer, export the cookies (cookies.txt) or copy the Cookie line, save it as ytmusic_session.txt in the card root, then tap Import a session from the card in the cog. The card copy is deleted afterwards. If it stops working, import a new one.
+
+The cog
+Playback source (automatic, a relay on your network, or this device only), sleep timer, audio quality (High or Standard, which uses less data), region and language of recommendations, and which rows the home page shows.
+
+Limits
+Songs play over the network and are cached temporarily; offline use is not guaranteed.

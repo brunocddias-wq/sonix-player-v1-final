@@ -1669,7 +1669,7 @@ $(BUILD)/test_stockkeys_ui: $(ROOT)/build_gen/streamkeys_key.h $(STOCKKEYS_UI_OB
 
 .PHONY: ui
 ui: wifitransfer-ui batteryprofile-ui sdhealth-ui sdhealth-keys musictiles
-ui: $(BUILD)/test_sleeve_hold
+ui: $(BUILD)/test_ytmusic_pages $(BUILD)/test_sleeve_hold
 ui: $(BUILD)/test_browser_grid $(BUILD)/test_qobuzgenregrid $(BUILD)/test_main_menu $(BUILD)/test_screensaver $(BUILD)/test_tools_pages $(BUILD)/test_wifi_pages $(BUILD)/test_chargescreen $(BUILD)/test_power_display $(BUILD)/test_touch_wake $(BUILD)/test_lyricsearch $(BUILD)/test_games $(BUILD)/test_peq_profiles $(BUILD)/test_quickpanel_layout $(BUILD)/test_bootlogo $(BUILD)/test_btreceiversession $(BUILD)/test_home_swipe $(BUILD)/test_switcher_scroll $(BUILD)/test_corners $(BUILD)/test_playbutton $(BUILD)/test_musicsettings_rows $(BUILD)/test_albumgrid_ui $(BUILD)/test_stats $(BUILD)/test_volume_overlay $(BUILD)/test_playerdeck $(BUILD)/test_vinylayout $(BUILD)/test_stickerlayout $(BUILD)/test_waveform_overlay $(BUILD)/test_hiresbadge_ui $(BUILD)/test_statusbar_ui $(BUILD)/test_stockkeys_ui $(BUILD)/test_tidal_pages $(BUILD)/test_soundcloud_pages $(BUILD)/test_qobuz_pages $(BUILD)/test_jellyfin_pages $(BUILD)/test_fwupdate $(BUILD)/test_ota_auto $(BUILD)/test_liquidglass $(BUILD)/test_coverflow_glass
 	$(BUILD)/test_sleeve_hold ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_qobuzgenregrid
@@ -1712,6 +1712,7 @@ ui: $(BUILD)/test_browser_grid $(BUILD)/test_qobuzgenregrid $(BUILD)/test_main_m
 	$(BUILD)/test_tidal_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language arranged
 	$(BUILD)/test_soundcloud_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_qobuz_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
+	$(BUILD)/test_ytmusic_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_jellyfin_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_fwupdate
 	$(BUILD)/test_ota_auto
@@ -1752,6 +1753,11 @@ $(BUILD)/test_tidal_pages: $(TIDALPAGE_OBJ)
 # snprintf() cuts them short where they are not. That stays a warning for this
 # one object, as it does for the tag and cover tests above.
 $(BUILD)/ui/src/gui/streaming/tidalpage.o: UI_CFLAGS += -Wno-error=format-truncation
+
+# ytmusicpage.c carries the same snprintf()-may-truncate warnings as Tidal's
+# search code, partial popover_item_t initializers, and LVGL calls the 9.6
+# headers mark deprecated; all three are warnings in the firmware build too.
+$(BUILD)/ui/src/gui/streaming/ytmusicpage.o: UI_CFLAGS += -Wno-error=format-truncation -Wno-error=missing-field-initializers -Wno-error=deprecated-declarations
 
 $(BUILD)/test_lyricsearch: $(LYRICSEARCH_OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)

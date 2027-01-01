@@ -1,0 +1,24 @@
+YouTube Music busca y reproduce música del catálogo de YouTube Music. No es un servicio oficial de Google: funciona como la web y puede dejar de funcionar si Google cambia algo.
+
+Empezar
+1. Activa YouTube Music en Ajustes > Plugins y conecta el Wi-Fi.
+2. Abre Streaming > YouTube Music. No hace falta cuenta para buscar, explorar ni escuchar.
+La clave de acceso del sitio se obtiene sola. Si falla, el engranaje permite darla desde la tarjeta.
+
+Pantalla de inicio
+Explorar: la portada, una fila por carrusel. Éxitos: las listas. Favoritos: tus me gusta y las canciones marcadas con el corazón en el V1. Podcasts: búsqueda y episodios. La lupa busca canciones, álbumes y listas.
+
+Escuchar
+Toca una canción para reproducirla. Empieza cuando ha llegado una parte y el resto se descarga detrás; la pantalla muestra el progreso.
+
+Favoritos
+El corazón del reproductor y el menú de la fila guardan la canción solo en el V1. No cambia tu cuenta de Google. Con una sesión importada también aparecen los me gusta de tu cuenta.
+
+Cuenta (opcional)
+No hay inicio de sesión con Google. Para ver los me gusta y listas de tu cuenta: entra en music.youtube.com en un ordenador, exporta las cookies (cookies.txt) o copia la línea Cookie, guárdala como ytmusic_session.txt en la raíz de la tarjeta y toca Importar una sesión desde la tarjeta en el engranaje. Si deja de funcionar, importa otra.
+
+Engranaje
+Fuente de reproducción (automática, relay en tu red o solo este aparato), temporizador, calidad de audio (Alta o Estándar), región e idioma de las recomendaciones y filas de la pantalla de inicio.
+
+Límites
+Se reproduce por red con caché temporal; el uso sin conexión no está garantizado.
