@@ -138,6 +138,11 @@ static bool read_slot(int index, look_t *a) {
 static bool install(const look_t *a) {
 	const int *v=a->v;
 	bool ok=true;
+	theme_begin_update();
+	config_set_int("ui","layout_mode",v[LAYOUT]);
+	config_set_int("ui","card_shape",v[CARDS]);
+	config_set_int("ui","icon_mode",v[ICONFAM]);
+	config_set_int("ui","wallpaper_mode",v[WALL]);
 	config_set_int("ui","home_style",v[STYLE]);
 	config_set("ui","home_order",a->order);
 	config_set_int("ui","home_hidden",v[HIDE]);
@@ -165,11 +170,6 @@ static bool install(const look_t *a) {
 	else theme_set_accent(v[ACCENT]-1);
 	theme_set_dynamic_tint(v[TINT]);
 	theme_set_glass_borders_hidden(v[BORDERLESS]);
-	config_set_int("ui","layout_mode",v[LAYOUT]);
-	config_set_int("ui","card_shape",v[CARDS]);
-	config_set_int("ui","icon_mode",v[ICONFAM]);
-	config_set_int("ui","wallpaper_mode",v[WALL]);
-	theme_set_kind(theme_get_kind());
 	glassbg_sync();
 	player_cover_tint_set(v[COVER]);
 	player_layout_set(v[PLAYER]);
@@ -184,6 +184,7 @@ static bool install(const look_t *a) {
 	quickpanel_set_level_pair(v[PAIR]);
 	quickpanel_set_both_sliders(v[BOTH]);
 	theme_repaint();
+	theme_end_update();
 	appearance_sync_profile();
 	return ok;
 }

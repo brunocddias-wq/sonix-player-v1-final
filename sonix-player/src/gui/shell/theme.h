@@ -250,6 +250,9 @@ void theme_set_icon_sources(theme_glyph_mode_fn_t glyphs, theme_semantic_color_f
 // machinery itself (palette_generation and the refresh callbacks) is what
 // runs.
 void theme_repaint(void);
+// Pair on the UI thread without yielding. Nested updates flush at outer end.
+void theme_begin_update(void);
+void theme_end_update(void);
 
 // Tokyo Night's blue, cyan, violet, green, amber, red and muted roles. Amber
 // on Black and OLED map every icon role to their accent; in Dark/Light they
