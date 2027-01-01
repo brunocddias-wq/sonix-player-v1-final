@@ -39,7 +39,7 @@ static const char *profile_name(int index) {
 	return index == 6 ? tr("profiles_graphite") : names[index];
 }
 static const char *const slots[] = {"look1","look2","look3","look4","look5","look6","look7","look_previous","look_original"};
-static const char *const tiles[] = {"music","streaming","audiobooks","dac","more","settings"};
+static const char *const tiles[] = {"music","streaming","audiobooks","connections","more","settings"};
 static gui_config_t *config;
 static lv_obj_t *individual, *chooser, *detail, *preview, *picks[14], *sizes[2], *reset_row, *actions[6], *visibility[6], *up[6];
 static lv_obj_t *active_label, *apply_label, *undo_row, *original_row, *save_row;

@@ -202,17 +202,8 @@ static int more_grid_columns(int count) {
 // it and swaps the library entry for whichever of the two libraries the home
 // screen is not showing.
 static const grid_entry_t MORE_ENTRIES[] = {
-	// What the Wireless tile used to open, straight on this page: the tile is
-	// gone from the home screen and Audiobooks has its slot.
-	{"wi_fi", &icon_menu_wifi_settings, &wifisettings_screen, NULL},
-	{"bluetooth", &icon_menu_bluetooth, &btsettings_screen, NULL},
-	{"airplay", &icon_menu_airplay, &airplay_screen, NULL},
-	// The tile art is the same 112 px turned-back stack its neighbours use;
-	// 1.9.2 passed a 16 px picture here, which is why it drew half their size.
-	{"carplay", &icon_menu_carplay, &carplay_screen, NULL},
-	{"transfer", &icon_menu_wifi_transfer, &wifitransfer_screen, NULL},
-	{"sonixlink", &icon_menu_sonixlink, &sonixlink_screen, NULL},
-	{"dlna", &icon_menu_dlna, &dlna_screen, NULL},
+	// The radios and links (Wi-Fi, Bluetooth, AirPlay, CarPlay, transfer,
+	// SonixLink, DLNA) live on the home screen's Connections page now.
 #if GB_CORE
 	// The Game Boy emulator. Present only when the binary was built with
 	// GB=1 (see the Makefile).
