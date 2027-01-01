@@ -1,3 +1,6 @@
 Asigna acciones a Anterior, Pausa y Siguiente. Pulsa dos veces para la acción doble. Mantén la segunda pulsación para una pulsación larga.
 
 Asigna Volver, Inicio o En reproducción. En Energía bloquea anterior y siguiente con la pantalla apagada sin bloquear volumen.
+
+Paso del volumen
+En Ajustes > Sistema, Paso del volumen define cuánto cambia el nivel cada pulsación de los botones de volumen (1%, 2%, 5% y las demás opciones).

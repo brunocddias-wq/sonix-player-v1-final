@@ -39,3 +39,6 @@ Aggiungi i tuoi font .ttf o .otf nella cartella Fonts nella radice della scheda 
 
 Luminosità all'avvio
 Modifica la luminosità dello schermo durante l’avvio.
+
+Salvaschermo
+Il visualizzatore del salvaschermo ha gli stili Pulse Lines e Tape Deck + MicroEQ, scelti nelle sue impostazioni. Anche i set di icone della scheda (come l'esempio SimpleDark) si applicano in Aspetto.

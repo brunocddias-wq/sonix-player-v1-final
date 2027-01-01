@@ -5,3 +5,6 @@ HOW TO USE
 Choose the action for each button (Previous, Play/Pause, Next). Under Double click, two quick presses do the chosen action; holding on the second press acts like holding the button.
 
 Map Back, Home or Now Playing. Power settings can lock Previous and Next with the screen off while keeping volume active.
+
+Volume step
+In Settings > System, Volume step sets how much each press of the volume buttons changes the level (1%, 2%, 5% and the other options on screen).

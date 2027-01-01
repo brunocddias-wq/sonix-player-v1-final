@@ -51,3 +51,6 @@ Add your own .ttf or .otf font in the Fonts folder on the root of your SD Card.
 
 Boot brightness
 Change how bright the screen is while booting.
+
+Screensaver
+The screensaver visualiser gained the Pulse Lines and Tape Deck + MicroEQ styles, chosen in the screensaver settings. Icon sets from the card (such as the SimpleDark example) are applied in Appearance too.

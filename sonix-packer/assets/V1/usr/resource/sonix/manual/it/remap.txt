@@ -1,3 +1,6 @@
 Assegna le azioni a Indietro, Pausa e Avanti. Premi due volte per il doppio clic. Tieni premuto la seconda volta per una pressione lunga.
 
 Assegna Indietro, Inizio o In riproduzione. In Alimentazione blocca precedente e successivo a schermo spento mantenendo il volume.
+
+Passo del volume
+In Impostazioni > Sistema, Passo del volume stabilisce di quanto cambia il livello a ogni pressione dei tasti volume (1%, 2%, 5% e le altre opzioni).

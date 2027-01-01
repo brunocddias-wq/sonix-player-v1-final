@@ -39,3 +39,6 @@ Ajoutez vos polices .ttf ou .otf dans le dossier Fonts à la racine de la carte 
 
 Luminosité au démarrage
 Change la luminosité de l’écran pendant le démarrage.
+
+Économiseur d'écran
+Le visualiseur de l'économiseur d'écran propose les styles Pulse Lines et Tape Deck + MicroEQ, choisis dans ses réglages. Les jeux d'icônes de la carte (comme l'exemple SimpleDark) s'appliquent aussi dans Apparence.
