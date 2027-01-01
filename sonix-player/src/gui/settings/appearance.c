@@ -4,6 +4,7 @@
 #include "src/gui/shell/manual.h"
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "lvgl/lvgl.h"
@@ -29,11 +30,13 @@
 #include "src/gui/settings/themefilepage.h"
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 #include "src/system/device/bootlogo.h"
 #include "src/system/device/bootpic.h"
 #include "src/system/device/power.h"
 #include "src/system/device/sharpen.h"
 #include "src/system/device/system.h"
+#include "src/system/device/fontdownload.h"
 
 lv_obj_t *appearance_screen;
 static void (*profiles_attach)(lv_obj_t *);
@@ -41,6 +44,7 @@ void appearance_profiles_entry(void (*attach)(lv_obj_t *)) { profiles_attach = a
 
 static lv_obj_t *theme_buttons[THEME_KIND_CUSTOM + 1];
 static lv_obj_t *custom_tokyo_switch;
+static lv_obj_t *original_layout_switch;
 // The two rows that name card content: which Themes file Custom wears, and
 // which Icons folder the interface draws with. Both open a page of their own
 // rather than listing the content here, so both only carry the current name.
@@ -302,6 +306,71 @@ static void font_pills_rebuild(void) {
 static void font_pills_reload_cb(lv_event_t *e) {
 	(void)e;
 	font_pills_rebuild();
+}
+
+typedef struct {
+	char sd_root[512];
+	bool installed;
+} font_download_job_t;
+
+static atomic_bool font_download_busy;
+static char font_download_sd_root[512];
+
+static void font_download_done(void *user) {
+	font_download_job_t *job = user;
+	atomic_store(&font_download_busy, false);
+	toast_busy_end();
+	if (job->installed && fonts_reload()) {
+		font_pills_rebuild();
+		toast_success(tr("downloaded"));
+	} else {
+		toast_error(job->installed ? tr("appearance_font_failed") : tr("download_failed"));
+	}
+	free(job);
+}
+
+static void *font_download_worker(void *user) {
+	font_download_job_t *job = user;
+	thread_be_low_priority("font download");
+	job->installed = fontdownload_install(job->sd_root);
+	if (!gui_post(font_download_done, job)) {
+		atomic_store(&font_download_busy, false);
+		free(job);
+	}
+	return NULL;
+}
+
+static void font_download_cb(lv_event_t *e) {
+	(void)e;
+	if (switcher_back_drag_active()) return;
+	if (!gui_card_available()) {
+		toast_error(tr("download_no_card"));
+		return;
+	}
+	if (fontdownload_present(font_download_sd_root)) {
+		if (fonts_reload()) toast_success(tr("downloaded"));
+		else toast_error(tr("appearance_font_failed"));
+		return;
+	}
+	if (atomic_exchange(&font_download_busy, true)) return;
+
+	font_download_job_t *job = calloc(1, sizeof(*job));
+	if (!job) {
+		atomic_store(&font_download_busy, false);
+		toast_error(tr("download_failed"));
+		return;
+	}
+	snprintf(job->sd_root, sizeof(job->sd_root), "%s", font_download_sd_root);
+	toast_busy(tr("downloading"));
+	pthread_t thread;
+	if (pthread_create(&thread, NULL, font_download_worker, job) != 0) {
+		atomic_store(&font_download_busy, false);
+		free(job);
+		toast_busy_end();
+		toast_error(tr("download_failed"));
+		return;
+	}
+	pthread_detach(thread);
 }
 
 // Paints the active theme choice. Dark and Light keep their original filled
@@ -778,6 +847,15 @@ static void custom_tokyo_cb(lv_event_t *e) {
 	appearance_preview_refresh();
 }
 
+// Reflow all registered pages immediately, without changing the palette.
+static void original_layout_cb(lv_event_t *e) {
+	(void)e;
+	theme_set_original_layout(lv_obj_has_state(original_layout_switch, LV_STATE_CHECKED));
+	theme_repaint();
+	refresh_buttons();
+	appearance_preview_refresh();
+}
+
 #define BOOT_LIGHT_COUNT ((BOOTLOGO_LIGHT_MAX - BOOTLOGO_LIGHT_MIN) / BOOTLOGO_LIGHT_STEP + 1)
 
 // ---------------------------------------------------------------------------
@@ -1040,7 +1118,7 @@ static void appearance_preview_refresh(void) {
 		lv_label_set_text(theme_palette_title, tr(title));
 	}
 	if (function_glyph_card) {
-		lv_obj_set_hidden(function_glyph_card, !show);
+		lv_obj_set_hidden(function_glyph_card, !show || !theme_uses_function_glyphs());
 	}
 
 	// The background picture and its dim are Liquid Glass alone: the other
@@ -1425,6 +1503,13 @@ void appearance_init(gui_config_t *cfg) {
 	// keep the two card-backed selectors together in Appearance.
 	settingsrow_add(container, "appearance_icon_set", &iconset_value, switch_screen_cb, iconsetpage_screen);
 
+	// The original layout is a global override, independent of the palette.
+	original_layout_switch = NULL;
+	settingsrow_toggle(container, "appearance_original_layout", &original_layout_switch, original_layout_cb);
+	if (theme_original_layout()) {
+		lv_obj_add_state(original_layout_switch, LV_STATE_CHECKED);
+	}
+
 	// A custom palette may also wear the Tokyo-style layout; the switch sits
 	// with the note it applies to and only changes what Custom dresses with,
 	// never which palette is selected.
@@ -1742,6 +1827,13 @@ void appearance_init(gui_config_t *cfg) {
 	lv_obj_add_style(font_note, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(font_note, &font_ui_22, 0);
 	lv_label_set_text(font_note, tr("appearance_font_note"));
+	settingsrow_action(container, "appearance_font_download", font_download_cb, NULL);
+	lv_obj_t *font_download_note = lv_label_create(container);
+	lv_label_set_long_mode(font_download_note, LV_LABEL_LONG_WRAP);
+	lv_obj_set_width(font_download_note, lv_pct(100));
+	lv_obj_add_style(font_download_note, &theme_style_text_dim, 0);
+	lv_obj_set_style_text_font(font_download_note, &font_ui_22, 0);
+	lv_label_set_text(font_download_note, tr("appearance_font_download_note"));
 
 	// Whether the status bar prints the charge as a number as well as drawing it.
 	settingsrow_toggle(container, "appearance_battery_percentage", &battery_percent_toggle, battery_percent_cb);

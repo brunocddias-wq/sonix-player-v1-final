@@ -159,6 +159,12 @@ void gridpage_set_tile_icon_style(lv_obj_t *grid, int index, const lv_image_dsc_
 		return;
 	}
 
+	// A selected SD image has its own pixels and colours, not a tintable mask.
+	// Draw it directly, including under Liquid Glass, instead of baking a badge.
+	if (theme_icon_has_art(source)) {
+		recolor = false;
+	}
+
 	// Liquid Glass dresses every tinted menu glyph as an iOS-style app badge:
 	// a coloured squircle with the white glyph baked in. The badge is a single
 	// ARGB8888 picture, so it needs no recolour and no decorative halo, and it
@@ -391,9 +397,8 @@ static bool gridpage_tokyo_icon(const char *label, const lv_image_dsc_t **icon, 
 	return false;
 }
 
-// Dark and Light give Jellyfin the same stacked-card artwork its Streaming and
-// home-grid siblings wear, while Custom -- the other non-glyph theme -- and the
-// function-glyph themes keep the original flat icons (see gridpage_tokyo_icon).
+// Dark and Light give Jellyfin the same stacked-card artwork its Streaming
+// and home-grid siblings wear. Custom in its default layout keeps flat icons.
 static void gridpage_classic_icon(const char *label, const lv_image_dsc_t **icon) {
 	theme_kind_t kind = theme_get_kind();
 	if (kind != THEME_KIND_DARK && kind != THEME_KIND_LIGHT) {
