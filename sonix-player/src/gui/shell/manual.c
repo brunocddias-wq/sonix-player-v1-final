@@ -209,25 +209,54 @@ static bool help_has(lv_obj_t *screen) {
 	return false;
 }
 
+// Where the mark goes. In the corner row it takes a place like any button, but
+// on the 240 px screen a row of three already leaves a heading too narrow to
+// read, so from the fourth place on the mark sits just under the row, at the
+// right edge, and the heading keeps its width. True when it is in the row.
+bool manual_place_help(lv_obj_t *button, gui_config_t *cfg, int slot) {
+	if (cfg && cfg->screen_width < 320 && slot >= 3) {
+		int size = 24;
+		lv_obj_set_size(button, size, size);
+		lv_obj_align(button, LV_ALIGN_TOP_RIGHT, -cfg->padding,
+					 cfg->padding + cfg->top_bar_height + settingsrow_corner_button_size(cfg) - 6);
+		return false;
+	}
+	settingsrow_place_corner_button(button, cfg, slot);
+	return true;
+}
+
 lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cfg, const char *chapter, int slot,
 							 int other_buttons) {
 	if (helped_count < HELP_MAX) {
 		helped[helped_count++] = screen;
 	}
 	lv_obj_t *button = lv_btn_create(screen);
-	settingsrow_place_corner_button(button, cfg, slot);
+	bool in_row = manual_place_help(button, cfg, slot);
 	lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_border_width(button, 0, 0);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_set_style_pad_all(button, 0, 0);
-	lv_obj_t *mark = lv_label_create(button);
-	lv_label_set_text(mark, "?");
+	// A small circled "i": discreet, and drawn rather than a glyph because the
+	// fonts have no circled-i character.
+	lv_obj_t *ring = lv_obj_create(button);
+	lv_obj_remove_flag(ring, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_size(ring, 18, 18);
+	lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
+	lv_obj_set_style_bg_opa(ring, LV_OPA_TRANSP, 0);
+	lv_obj_set_style_pad_all(ring, 0, 0);
+	lv_obj_set_style_opa(ring, LV_OPA_70, 0);
+	lv_obj_t *mark = lv_label_create(ring);
+	lv_label_set_text(mark, "i");
 	lv_obj_add_style(mark, &theme_style_text, 0);
-	lv_obj_set_style_text_font(mark, &font_ui_24, 0);
+	lv_obj_set_style_text_font(mark, &font_ui_14, 0);
 	lv_obj_center(mark);
+	lv_obj_set_style_border_width(ring, 2, 0);
+	lv_obj_set_style_border_color(ring, lv_obj_get_style_text_color(mark, LV_PART_MAIN), 0);
+	lv_obj_center(ring);
 	lv_obj_add_event_cb(button, chapter_cb, LV_EVENT_CLICKED, (void *)chapter);
 	if (title) {
-		settingsrow_title_corner_slots(title, cfg, other_buttons + 1);
+		// Out of the row, the mark takes no corner place from the heading.
+		settingsrow_title_corner_slots(title, cfg, other_buttons + (in_row ? 1 : 0));
 	}
 	return button;
 }
@@ -280,15 +309,12 @@ typedef struct {
 } help_page_t;
 
 static const help_page_t HELP_PAGES[] = {
-	{"music", &music_screen, "music"},
 	{"browser", &browser_screen, "browse"},
 	{"playlists", &playlistpage_screen, "playlists"},
 	{"files", &filespage_screen, "files"},
 	{"stats", &stats_screen, "stats"},
 	{"search", &search_screen, "search"},
 	{"libraryscan", &libraryscan_screen, "libscan"},
-	{"settings", &settings_screen, "system"},
-	{"musicsettings", &musicsettings_screen, "sound"},
 	{"language", &language_screen, "language"},
 	{"power", &powersettings_screen, "battery"},
 	{"plugins", &plugins_screen, "plugins"},
@@ -310,7 +336,6 @@ static const help_page_t HELP_PAGES[] = {
 	{"btreceiver", &btreceiverpage_screen, "dac"},
 	{"airpods", &airpodspage_screen, "bluetooth"},
 	{"wifi", &wifisettings_screen, "wifi"},
-	{"wireless", &wireless_screen, "connections"},
 	{"notes", &notes_screen, "notes"},
 	{"vault", &vault_screen, "vault"},
 	{"ebooks", &ebookpage_screen, "ebooks"},

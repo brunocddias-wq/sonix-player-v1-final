@@ -2907,10 +2907,16 @@ static void refresh_corner_buttons(void) {
 			continue;
 		}
 		if (shown[i]) {
-			if (g_cfg) {
-				settingsrow_place_corner_button(buttons[i], g_cfg, slots);
+			if (buttons[i] == help_btn && g_cfg) {
+				if (manual_place_help(buttons[i], g_cfg, slots)) {
+					slots++;
+				}
+			} else {
+				if (g_cfg) {
+					settingsrow_place_corner_button(buttons[i], g_cfg, slots);
+				}
+				slots++;
 			}
-			slots++;
 			lv_obj_set_hidden(buttons[i], false);
 		} else {
 			lv_obj_set_hidden(buttons[i], true);

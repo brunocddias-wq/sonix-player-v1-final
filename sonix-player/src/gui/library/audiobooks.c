@@ -1876,7 +1876,7 @@ static void build_section_page(gui_config_t *cfg) {
 	shelf_screen = lv_obj_create(NULL);
 	lv_obj_add_style(shelf_screen, &theme_style_screen, 0);
 	lv_obj_t *shelf_title = settingsrow_title(shelf_screen, cfg, "audiobook_shelf");
-	manual_attach_help(shelf_screen, shelf_title, cfg, "audiobooks", 0, 0);
+	(void)shelf_title;
 	lv_obj_add_event_cb(shelf_screen, shelf_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(shelf_screen, shelf_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 	switcher_attach_back_gesture(shelf_screen);

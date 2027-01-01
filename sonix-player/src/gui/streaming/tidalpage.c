@@ -4553,7 +4553,9 @@ static void update_corner_buttons(void) {
 		}
 	}
 	if (help_btn) {
-		settingsrow_place_corner_button(help_btn, tidal_cfg, slot++);
+		if (manual_place_help(help_btn, tidal_cfg, slot)) {
+			slot++;
+		}
 	}
 	if (tidal_screen && tidal_cfg) {
 		settingsrow_title_corner_slots(settingsrow_page_title(tidal_screen), tidal_cfg, slot);

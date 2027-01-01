@@ -8,6 +8,10 @@ bool manual_open(const char *chapter) {
 	(void)chapter;
 	return false;
 }
+bool manual_place_help(lv_obj_t *button, gui_config_t *cfg, int slot) {
+	(void)button; (void)cfg; (void)slot;
+	return true;
+}
 lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cfg, const char *chapter, int slot,
 							 int other_buttons) {
 	(void)screen; (void)title; (void)cfg; (void)chapter; (void)slot; (void)other_buttons;
