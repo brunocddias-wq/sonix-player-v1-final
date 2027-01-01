@@ -5244,7 +5244,7 @@ void tidalpage_init(gui_config_t *cfg) {
 	// told the corner is taken, or its text runs underneath them.
 	settingsrow_title_corner_slots(settingsrow_page_title(tidal_screen), cfg, 3);
 	tidal_cfg = cfg;
-	help_btn = manual_attach_help(tidal_screen, NULL, cfg, "streaming", 3, 0);
+	help_btn = manual_attach_help(tidal_screen, NULL, cfg, "tidal", 3, 0);
 	settings_btn = corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	search_btn = corner_button(cfg, 1, &icon_search, open_search_cb);
 	downloads_btn = corner_button(cfg, 2, &icon_podcast_downloaded, open_downloads_cb);

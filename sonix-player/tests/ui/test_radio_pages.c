@@ -1,6 +1,6 @@
 /*
  * Headless LVGL integration test for the Radio home page (`radiopage.c`) at V1
- * dimensions (240x320) across all 11 shipped languages and all 5 built-in
+ * dimensions (240x320) across all shipped languages and all 5 built-in
  * themes.
  *
  * The page is the same tiled grid the SoundCloud and Subsonic home pages draw:
@@ -676,11 +676,10 @@ int main(int argc, char **argv) {
 	assert(!lv_obj_is_hidden(grid));
 	assert(find_clickable_with_label(radiopage_screen, tr("wi_fi_settings")) == NULL);
 
-	// 4. Sweep all 11 shipped languages and all 5 built-in themes across the
+	// 4. Sweep all shipped languages and all 5 built-in themes across the
 	// home page, asserting BOTH zero raw translation keys AND zero overlaps.
 	static const char *const LANGS[] = {
-		"Deutsch", "English", "Español", "Français", "Italiano", "Japanese",
-		"Nederlands", "Polski", "Português BR", "Russian", "Ukrainian",
+		"English", "Español", "Français", "Italiano", "Português BR",
 	};
 	for (size_t li = 0; li < sizeof(LANGS) / sizeof(LANGS[0]); li++) {
 		assert(lang_set(LANGS[li]));

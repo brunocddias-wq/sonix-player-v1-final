@@ -1336,9 +1336,34 @@ static snd_pcm_t *gapless_take(int channels, int rate, int bits, snd_pcm_uframes
 // retry loop is about to find busy anyway, so a stale read costs at worst one
 // request that was not needed, or one that arrives a moment late.
 static snd_pcm_t *external_pcm;
-static bool (*external_release_cb)(void);
+// Several sources can be switched on at once (the AirPlay receiver, Listen
+// Together, the Bluetooth receiver), and a single slot meant the last to
+// register took the hand-back away from the others: the Bluetooth receiver
+// then held the PCM against every local track ("Device or resource busy").
+#define EXTERNAL_RELEASE_MAX 6
+static bool (*external_release_cbs[EXTERNAL_RELEASE_MAX])(void);
+static pthread_mutex_t external_release_lock = PTHREAD_MUTEX_INITIALIZER;
 
-void audio_set_external_release_cb(bool (*cb)(void)) { external_release_cb = cb; }
+void audio_external_release_register(bool (*cb)(void)) {
+	if (!cb) return;
+	pthread_mutex_lock(&external_release_lock);
+	int free_slot = -1;
+	bool have = false;
+	for (int i = 0; i < EXTERNAL_RELEASE_MAX; i++) {
+		if (external_release_cbs[i] == cb) have = true;
+		else if (!external_release_cbs[i] && free_slot < 0) free_slot = i;
+	}
+	if (!have && free_slot >= 0) external_release_cbs[free_slot] = cb;
+	pthread_mutex_unlock(&external_release_lock);
+}
+
+void audio_external_release_unregister(bool (*cb)(void)) {
+	pthread_mutex_lock(&external_release_lock);
+	for (int i = 0; i < EXTERNAL_RELEASE_MAX; i++) {
+		if (external_release_cbs[i] == cb) external_release_cbs[i] = NULL;
+	}
+	pthread_mutex_unlock(&external_release_lock);
+}
 
 // Asks whoever holds the output for it back, if anyone does.
 //
@@ -1354,8 +1379,19 @@ void audio_set_external_release_cb(bool (*cb)(void)) { external_release_cb = cb;
 // Never fires on the external path itself: audio_external_begin_latency() only
 // reaches open_pcm_device() with external_pcm still NULL.
 static void release_external_output(void) {
-	if (external_pcm && external_release_cb) {
-		external_release_cb();
+	if (!external_pcm) {
+		return;
+	}
+	bool (*cbs[EXTERNAL_RELEASE_MAX])(void);
+	pthread_mutex_lock(&external_release_lock);
+	memcpy(cbs, external_release_cbs, sizeof(cbs));
+	pthread_mutex_unlock(&external_release_lock);
+	for (int i = 0; i < EXTERNAL_RELEASE_MAX; i++) {
+		if (cbs[i]) {
+			bool freed = cbs[i]();
+			fprintf(stderr, "audio[%ld]: PCM owner asked to hand the output back: %s\n", log_ms(),
+					freed ? "will release" : "refused (still playing)");
+		}
 	}
 }
 

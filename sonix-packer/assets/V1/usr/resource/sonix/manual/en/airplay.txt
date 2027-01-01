@@ -1,0 +1,13 @@
+WHAT IT IS FOR
+Playing on the V1 what is on an iPhone, iPad or Mac, through AirPlay.
+
+HOW TO USE
+1. Connections → AirPlay → switch on.
+2. On the phone, choose the V1 in the AirPlay list.
+It stays on after you leave the screen; the music keeps going until a phone starts sending audio. The screen shows Waiting for an AirPlay connection.
+
+REQUIREMENTS
+Wi-Fi connected and devices on the same network. Guest networks sometimes isolate devices.
+
+LIMITS
+Not every firmware includes AirPlay (the screen says so).

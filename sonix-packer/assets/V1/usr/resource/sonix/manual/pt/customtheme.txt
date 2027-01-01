@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Criar o seu próprio tema.
+
+COMO USAR
+Copie o modelo para a pasta Themes do cartão, edite o arquivo .ini (custom.ini) e selecione em Aparência → Custom.

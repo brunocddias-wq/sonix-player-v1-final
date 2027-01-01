@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Creating your own theme.
+
+HOW TO USE
+Copy the template to the Themes folder on the card, edit the .ini file (custom.ini) and select it in Appearance → Custom.

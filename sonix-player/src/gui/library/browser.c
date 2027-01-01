@@ -2024,7 +2024,7 @@ void browser_init(gui_config_t *cfg) {
 	sel_fav_btn = corner_button(cfg, 2, &icon_star_plus, sel_fav_cb);
 	sel_queue_btn = corner_button(cfg, 3, &icon_list_queue, sel_queue_cb);
 	// After the shuffle; the selection buttons take the row over while choosing.
-	help_button = manual_attach_help(browser_screen, NULL, cfg, "music", 2, 0);
+	help_button = manual_attach_help(browser_screen, NULL, cfg, "browse", 2, 0);
 	lv_obj_add_event_cb(browser_screen, screen_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 
 	int content_top = settingsrow_content_top(cfg);

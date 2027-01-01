@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Creating and playing playlists.
+
+HOW TO USE
+Tap New playlist to create one and a playlist to play it.

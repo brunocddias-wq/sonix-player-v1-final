@@ -1,5 +1,5 @@
 WHAT IT IS FOR
-Sending files to the V1's card from a phone or computer browser, and controlling the V1 with the SonixLink app.
+Sending files to the V1's card from a phone or computer browser,.
 
 FILE TRANSFER
 1. Insert a microSD card and connect the V1 and the other device to the same Wi-Fi.
@@ -17,9 +17,6 @@ RULES
 
 SWITCHING WITH CARPLAY
 If CarPlay is on, Transfer turns it off by itself and tells you. If a transfer is uploading or downloading a file, CarPlay will not start until it finishes.
-
-SONIXLINK
-Connections → SonixLink → switch on to control the player from the SonixLink app on your phone, over Wi-Fi or Bluetooth. It stays on when you leave the screen.
 
 NETWORK FOLDERS (THE OTHER WAY)
 In Streaming → Network folders the V1 downloads music from your own WebDAV or FTP server to the card.

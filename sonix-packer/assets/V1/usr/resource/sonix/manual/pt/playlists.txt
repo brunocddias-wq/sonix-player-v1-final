@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Criar e tocar listas de reprodução.
+
+COMO USAR
+Toque em Nova lista para criar e em uma lista para tocá-la.

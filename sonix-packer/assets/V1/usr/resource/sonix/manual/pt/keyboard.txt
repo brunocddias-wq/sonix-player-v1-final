@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Escolher o layout do teclado da tela.
+
+COMO USAR
+Configurações → Layout do teclado e toque no layout que quer usar; o atual aparece em Em uso.

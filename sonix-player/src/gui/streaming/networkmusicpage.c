@@ -484,7 +484,7 @@ void networkmusic_page_init(gui_config_t *config) {
 	}
 	networkmusic_screen = lv_obj_create(NULL);
 	lv_obj_t *menu = settingsrow_page(networkmusic_screen, cfg, "Network folders");
-	manual_attach_help(networkmusic_screen, settingsrow_page_title(networkmusic_screen), cfg, "streaming", 0, 0);
+	manual_attach_help(networkmusic_screen, settingsrow_page_title(networkmusic_screen), cfg, "netfolders", 0, 0);
 	settingsrow_add_icon(settingsrow_add(menu, "WebDAV", NULL, choose_profile, NULL), &icon_folder, THEME_SEMANTIC_CYAN);
 	settingsrow_add_icon(settingsrow_add(menu, "FTP", NULL, choose_profile, (void *)(uintptr_t)SHARE_FTP),
 						 &icon_folder, THEME_SEMANTIC_BLUE);

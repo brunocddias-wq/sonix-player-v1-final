@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Writing and keeping text notes on the V1.
+
+HOW TO USE
+Tap New note to write; tap a note to open and edit it. It can be switched off in Settings → Plugins.

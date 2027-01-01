@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Tirar pastas dos mixes sem tirá-las da biblioteca.
+
+COMO FUNCIONA
+As músicas destas pastas continuam na biblioteca e na busca, mas não entram no Para você, no Smart Mix, no aleatório nem nas estatísticas. Tocar a própria pasta em aleatório ainda funciona.

@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Adjusting bass, mids and treble.
+
+HOW TO USE
+Move the bands and save presets under your own name. Change one setting at a time and compare with it switched off.
+
+TIP
+EQ, PEQ and MSEB act on the same signal: avoid boosting in all three, to prevent distortion.

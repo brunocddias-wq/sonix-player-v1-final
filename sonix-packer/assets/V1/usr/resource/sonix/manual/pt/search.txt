@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Encontrar faixas, álbuns e artistas da biblioteca.
+
+COMO USAR
+Digite no campo Pesquisar; os resultados aparecem conforme você digita.

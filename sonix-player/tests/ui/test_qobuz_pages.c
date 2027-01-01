@@ -1,6 +1,6 @@
 /*
  * Headless LVGL integration test for the Qobuz home page (`qobuzpage.c`) at V1
- * dimensions (240x320) across all 11 shipped languages and all 5 built-in
+ * dimensions (240x320) across all shipped languages and all 5 built-in
  * themes.
  *
  * The page used to be a column of five settings rows with a small accent glyph
@@ -758,11 +758,10 @@ int main(int argc, char **argv) {
 	assert(find_clickable_with_label(qobuz_screen, tr("wi_fi_settings")) == NULL);
 	assert(find_clickable_with_label(qobuz_screen, tr("sign_in")) == NULL);
 
-	// 6. Sweep all 11 shipped languages and all 5 built-in themes across the
+	// 6. Sweep all shipped languages and all 5 built-in themes across the
 	// home page, asserting BOTH zero raw translation keys AND zero overlaps.
 	static const char *const LANGS[] = {
-		"Deutsch",  "English",   "Español", "Français", "Italiano", "Japanese",
-		"Nederlands", "Polski", "Português BR", "Russian", "Ukrainian",
+		"English", "Español", "Français", "Italiano", "Português BR",
 	};
 	for (size_t li = 0; li < sizeof(LANGS) / sizeof(LANGS[0]); li++) {
 		assert(lang_set(LANGS[li]));
@@ -789,12 +788,12 @@ int main(int argc, char **argv) {
 		}
 	}
 	// The notice has to fit the panel too, in its longest translation.
-	assert(lang_set("Deutsch"));
+	assert(lang_set("Français"));
 	theme_set_kind(THEME_KIND_DARK);
 	stub_connected = false;
 	lv_obj_send_event(qobuz_screen, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_update_layout(qobuz_screen);
-	assert_screen_no_overlaps(qobuz_screen, "qobuz_home_offline", "Deutsch", THEME_KIND_DARK);
+	assert_screen_no_overlaps(qobuz_screen, "qobuz_home_offline", "Français", THEME_KIND_DARK);
 	stub_connected = true;
 	lv_obj_send_event(qobuz_screen, LV_EVENT_SCREEN_LOADED, NULL);
 

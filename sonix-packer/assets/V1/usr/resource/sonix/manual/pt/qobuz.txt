@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Tocar o Qobuz no V1, com a sua conta.
+
+COMO USAR
+Em Streaming → Qobuz, entre com a sua conta e navegue ou busque músicas. Em Configurações do Qobuz você escolhe a qualidade.
+
+REQUISITOS
+Conta do Qobuz, chaves de aplicativo (veja Configurações → Plugins e a configuração a partir do firmware original) e Wi-Fi conectado.

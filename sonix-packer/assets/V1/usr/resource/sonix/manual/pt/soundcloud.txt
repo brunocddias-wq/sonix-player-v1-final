@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Buscar e tocar músicas do SoundCloud.
+
+COMO USAR
+Em Streaming → SoundCloud, use a busca no canto ou abra Faixas curtidas, Reposts e Playlists. A conta é opcional e se configura em Configurações da conta.
+
+REQUISITOS
+Wi-Fi conectado. O serviço pode ser desligado em Configurações → Plugins.

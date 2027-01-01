@@ -1,0 +1,13 @@
+PARA QUE SERVE
+Tocar no V1 o que está no iPhone, iPad ou Mac, pelo AirPlay.
+
+COMO USAR
+1. Conexões → AirPlay → ligue.
+2. No celular, escolha o V1 na lista de AirPlay.
+Fica ligado mesmo depois de sair da tela; a música continua até um celular começar a enviar áudio. A tela mostra Aguardando uma conexão AirPlay.
+
+REQUISITOS
+Wi-Fi conectado e os aparelhos na mesma rede. Redes de convidados às vezes isolam aparelhos.
+
+LIMITES
+Nem todo firmware inclui o AirPlay (a tela avisa).

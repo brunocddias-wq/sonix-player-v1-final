@@ -235,7 +235,7 @@ static void wifi_row_cb(lv_event_t *e) {
 
 void airplay_page_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(airplay_screen, cfg, "airplay");
-	manual_attach_help(airplay_screen, settingsrow_page_title(airplay_screen), cfg, "cast", 0, 0);
+	manual_attach_help(airplay_screen, settingsrow_page_title(airplay_screen), cfg, "airplay", 0, 0);
 
 	settingsrow_toggle(container, "airplay", &toggle, toggle_changed_cb);
 

@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Reading EPUB books on the V1.
+
+HOW TO USE
+Put the EPUB files on the card and tap a book to read. The corner buttons open the bookmarks and the reading settings (reading bar and more).

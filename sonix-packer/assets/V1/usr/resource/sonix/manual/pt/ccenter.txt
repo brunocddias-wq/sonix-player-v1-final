@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Escolher os atalhos da central de controle.
+
+COMO USAR
+A central (atalhos rápidos e o que está tocando) abre por um gesto de deslizar a partir da borda. Aqui você liga ou desliga os atalhos; Em uso mostra quantos estão ativos.

@@ -1,0 +1,13 @@
+PARA QUE SERVE
+Baixar músicas de um servidor seu para o cartão microSD.
+
+COMO USAR
+1. Em Streaming → Pastas de rede, escolha WebDAV ou FTP.
+2. Informe o endereço do servidor, o usuário e a senha.
+3. Navegue pelas pastas e baixe as músicas para o cartão.
+
+DICA
+Use HTTPS (WebDAV) ou FTPS para conexão criptografada.
+
+REQUISITOS
+Wi-Fi conectado e cartão microSD.

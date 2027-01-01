@@ -121,7 +121,7 @@ void listentogether_page_init(gui_config_t *cfg) {
 	listentogether_apply_ground();
 	theme_register_refresh(listentogether_refresh_theme);
 
-	manual_attach_help(listentogether_screen, NULL, cfg, "cast", 0, 0);
+	manual_attach_help(listentogether_screen, NULL, cfg, "listen", 0, 0);
 
 	lv_obj_t *cont = lv_obj_create(listentogether_screen);
 	lv_obj_set_size(cont, LV_PCT(92), LV_PCT(88));

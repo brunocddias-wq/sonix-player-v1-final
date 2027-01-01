@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Keeping folders out of mixes without removing them from the library.
+
+HOW IT WORKS
+Tracks in these folders stay in the library and search, but are left out of For you, Smart Mix, shuffle and statistics. Shuffling the folder itself still works.

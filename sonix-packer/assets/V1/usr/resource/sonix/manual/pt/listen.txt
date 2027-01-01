@@ -1,0 +1,11 @@
+PARA QUE SERVE
+Ouvir a mesma música em dois V1 ao mesmo tempo, pela rede local.
+
+COMO USAR
+Em Streaming → Listen Together, um V1 toca em Iniciar anfitrião e o outro em Entrar na transmissão.
+
+REQUISITOS
+Os dois V1 na mesma rede Wi-Fi.
+
+LIMITES
+Não funciona no emulador de navegador.

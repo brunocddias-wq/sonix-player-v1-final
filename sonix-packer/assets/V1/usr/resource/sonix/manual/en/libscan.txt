@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Updating the library when you copy new music to the card.
+
+HOW TO USE
+Tap Scan and wait. With Detect changes on, the V1 also checks the card when a transfer ends.

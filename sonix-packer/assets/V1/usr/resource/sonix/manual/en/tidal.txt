@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Playing Tidal on the V1, with your account.
+
+HOW TO USE
+In Streaming → Tidal, sign in with your account and browse or search for music. You can also download tracks to listen without a network.
+
+REQUIREMENTS
+A Tidal account, application keys (see Settings → Plugins and the set-up from the stock firmware) and Wi-Fi connected.

@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Choosing the image shown when the V1 starts.
+
+HOW TO USE
+Put your own images on the card so they appear in the list, then tap the one you want.

@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Seeing the battery state and comparing settings.
+
+HOW TO USE
+Settings → System → Battery profile shows level, voltage and charge limit, and compares two playback settings with estimates.
+
+LIMITS
+They are estimates, not measured current.

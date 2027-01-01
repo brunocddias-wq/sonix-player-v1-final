@@ -1,0 +1,6 @@
+WHAT IT IS FOR
+Browsing the folders and files on the microSD card.
+
+HOW TO USE
+- Tap a folder to open it.
+- The + button creates something new; each item's menu (three dots) shows its actions.

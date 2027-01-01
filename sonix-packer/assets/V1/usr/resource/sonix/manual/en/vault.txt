@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Keeping passwords protected by a PIN.
+
+HOW TO USE
+Create a 4 to 12 digit PIN and add entries (up to 200). Nothing goes to the cloud.
+
+WARNING
+There is no recovery: if you forget the PIN, everything is lost.

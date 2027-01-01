@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Enviar ao ListenBrainz o que você ouve.
+
+COMO USAR
+Cole o seu token de usuário na página ListenBrainz. Depois as faixas são registradas sozinhas.
+
+REQUISITOS
+Conta no ListenBrainz e Wi-Fi conectado. O token é pessoal: não compartilhe. Pode ser desligado em Configurações → Plugins.

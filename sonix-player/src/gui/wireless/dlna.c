@@ -543,7 +543,7 @@ void dlna_page_init(gui_config_t *cfg) {
 
 	lv_obj_t *container = settingsrow_page(dlna_screen, cfg, "dlna");
 	settingsrow_title_corner_slots(settingsrow_page_title(dlna_screen), cfg, 1);
-	manual_attach_help(dlna_screen, settingsrow_page_title(dlna_screen), cfg, "cast", 1, 1);
+	manual_attach_help(dlna_screen, settingsrow_page_title(dlna_screen), cfg, "dlna", 1, 1);
 
 	cast_btn = lv_btn_create(dlna_screen);
 	settingsrow_place_corner_button(cast_btn, cfg, 0);

@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Finding tracks, albums and artists in the library.
+
+HOW TO USE
+Type in the Search field; results appear as you type.

@@ -6,7 +6,7 @@ Six blocks: Music, Streaming, Audiobooks, Connections, More and Settings. One ta
 - Music: your library on the card.
 - Streaming: content services (Subsonic/Navidrome, Jellyfin, Tidal, Qobuz, SoundCloud, radio, podcasts).
 - Audiobooks: your audiobook shelf.
-- Connections: everything that links the V1 to another device (USB DAC, Bluetooth, Phone/CarPlay, AirPlay, DLNA, Transfer, SonixLink, Wi-Fi).
+- Connections: everything that links the V1 to another device (DAC via cable, DAC via Bluetooth, Wi-Fi, Bluetooth, AirPlay, DLNA, Transfer, SonixLink, CarPlay).
 - More: tools and extras.
 - Settings: device settings.
 
@@ -23,4 +23,4 @@ Settings → Appearance → Menu size: Large (easier to read and tap) or Compact
 BEFORE YOU START
 - Put your music in the Music folder of the microSD card.
 - In Settings → Music → Scan music library, scan the library so tracks show up.
-- To use streaming, Phone/CarPlay, AirPlay, DLNA or Transfer, connect the V1 to Wi-Fi in Connections → Wi-Fi.
+- To use streaming, CarPlay, AirPlay, DLNA or Transfer, connect the V1 to Wi-Fi in Connections → Wi-Fi.

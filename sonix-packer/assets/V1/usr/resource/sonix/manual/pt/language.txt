@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Escolher o idioma da interface.
+
+COMO USAR
+Configurações → Idioma e toque no idioma desejado.

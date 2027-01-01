@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Sending what you listen to to ListenBrainz.
+
+HOW TO USE
+Paste your user token on the ListenBrainz page. After that, tracks are recorded automatically.
+
+REQUIREMENTS
+A ListenBrainz account and Wi-Fi connected. The token is personal: do not share it. It can be switched off in Settings → Plugins.

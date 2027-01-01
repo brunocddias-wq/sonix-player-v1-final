@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Choosing the interface language.
+
+HOW TO USE
+Settings → Language and tap the language you want.

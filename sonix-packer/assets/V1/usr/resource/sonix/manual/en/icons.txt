@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Changing the interface icon set.
+
+HOW TO USE
+Sets can be loaded from the card without updating the firmware. Pick one from the list.

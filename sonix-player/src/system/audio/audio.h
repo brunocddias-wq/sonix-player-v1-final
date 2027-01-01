@@ -260,7 +260,8 @@ bool audio_output_is_bluetooth(void);
 // receiver is switched on, so nothing on that side notices that the phone has
 // finished. Registered by airplay.c; nothing else has the problem (the
 // emulator holds the output only while its own screen is up).
-void audio_set_external_release_cb(bool (*cb)(void));
+void audio_external_release_register(bool (*cb)(void));
+void audio_external_release_unregister(bool (*cb)(void));
 
 bool audio_external_begin(int sample_rate, int channels, int bits);
 

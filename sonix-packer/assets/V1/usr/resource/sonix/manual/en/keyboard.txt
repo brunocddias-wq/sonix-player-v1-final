@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Choosing the on-screen keyboard layout.
+
+HOW TO USE
+Settings → Keyboard layout and tap the layout you want; the current one shows under In use.

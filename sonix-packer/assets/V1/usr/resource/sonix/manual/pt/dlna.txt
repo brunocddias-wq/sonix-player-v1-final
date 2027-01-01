@@ -1,0 +1,10 @@
+PARA QUE SERVE
+Enviar faixas do celular ou de outro app ao V1 por DLNA.
+
+COMO USAR
+1. Conexões → DLNA → ligue.
+2. Use um app de DLNA no celular e envie faixas ao V1.
+Precisa de cartão microSD: a faixa recebida é gravada lá (Baixando a faixa... / Tocando do DLNA). Fica ligado ao sair da tela.
+
+REQUISITOS
+Wi-Fi conectado e os aparelhos na mesma rede.

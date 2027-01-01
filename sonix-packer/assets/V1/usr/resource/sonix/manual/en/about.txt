@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Showing the device and firmware version information.
+
+TIP
+Tap Build number 5 times to switch on developer options (see the Logs chapter).

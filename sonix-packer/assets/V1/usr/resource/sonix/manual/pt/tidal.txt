@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Tocar o Tidal no V1, com a sua conta.
+
+COMO USAR
+Em Streaming → Tidal, entre com a sua conta e navegue ou busque músicas. Também é possível baixar faixas para ouvir sem rede.
+
+REQUISITOS
+Conta do Tidal, chaves de aplicativo (veja Configurações → Plugins e a configuração a partir do firmware original) e Wi-Fi conectado.

@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Connecting the V1 to a Wi-Fi network.
+
+HOW TO USE
+Connections → Wi-Fi → switch Wi-Fi on, choose the network and type the password.
+
+WHAT NEEDS IT
+Streaming, CarPlay, AirPlay, DLNA, Transfer, SonixLink and updates use Wi-Fi.

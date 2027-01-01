@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Choosing the control centre's shortcuts.
+
+HOW TO USE
+The control centre (quick shortcuts and what is playing) opens with a swipe from the edge. Here you switch shortcuts on or off; In use shows how many are active.

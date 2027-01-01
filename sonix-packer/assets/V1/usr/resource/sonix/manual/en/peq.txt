@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+A parametric equaliser, with the response curve and the bands.
+
+HOW TO USE
+Edit each band and save presets. It can search AutoEq profiles for your headphones.
+
+TIP
+EQ, PEQ and MSEB act on the same signal: avoid boosting in all three.

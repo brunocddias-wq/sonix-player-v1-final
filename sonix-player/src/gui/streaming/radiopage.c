@@ -1524,7 +1524,7 @@ void radiopage_init(gui_config_t *cfg) {
 	lv_obj_add_event_cb(hub_search_btn, search_cb, LV_EVENT_CLICKED, NULL);
 
 	// The help mark closes the row, to the left of the search, like on the other pages.
-	manual_attach_help(radiopage_screen, NULL, cfg, "streaming", 4, 0);
+	manual_attach_help(radiopage_screen, NULL, cfg, "radio", 4, 0);
 
 	// Four destinations, so two square tiles fill the panel under the heading
 	// exactly: the grid is sized from the space that is left, and there is

@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+A smooth transition between tracks (fade and crossfade).
+
+HOW TO USE
+Switch on and adjust the length.

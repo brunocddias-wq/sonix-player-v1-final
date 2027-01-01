@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Mostrar as informações do aparelho e da versão do firmware.
+
+DICA
+Toque 5 vezes em Número da compilação para ligar as opções do desenvolvedor (veja o capítulo Logs).

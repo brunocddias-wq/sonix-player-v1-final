@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Mudar a ação dos botões físicos do V1.
+
+COMO USAR
+Escolha a ação de cada botão (Anterior, Play/Pausa, Próxima). Em Duplo clique, dois toques rápidos fazem a ação escolhida; segurar no segundo toque age como segurar o botão.

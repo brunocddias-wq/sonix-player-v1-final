@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Trocar o conjunto de ícones da interface.
+
+COMO USAR
+Os conjuntos podem ser carregados do cartão, sem atualizar o firmware. Escolha um na lista.

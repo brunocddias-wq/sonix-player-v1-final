@@ -359,7 +359,16 @@ typedef enum {
 	SESSION_OVER,	// nothing more to try: the mode ends
 	SESSION_AGAIN,	// the configuration moved; open whatever replaced it
 	SESSION_NO_PCM, // there is nothing to open right now, which may be temporary
+	SESSION_PARKED, // local playback asked for the output; wait for the sender to play again
 } session_t;
+
+// Local playback (or another mode) asking for the output while this session
+// holds it. Without this the receiver kept the PCM for as long as a phone was
+// linked, and every local track met "Device or resource busy". The request is
+// a flag, never a wait: the capture thread, the only one allowed to close the
+// PCM, sees it within one poll (CAPTURE_WAIT_MS) and lets go.
+static volatile bool release_req;
+static volatile bool holding_output;
 
 // One session on one PCM. `may_guess` is for the last attempt only: half way
 // through a codec change the fallback numbers would describe the transport that
@@ -450,6 +459,9 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 		return SESSION_OVER;
 	}
 
+	holding_output = true;
+	release_req = false;
+	fprintf(stderr, "btreceiver: PCM owner=receiver (%s %u Hz %u bit)\n", info.codec[0] ? info.codec : "?", rate, in_bits);
 	fprintf(stderr, "btreceiver: %s is sending %s %u Hz %u ch %u bit\n", mac, info.codec[0] ? info.codec : "?", rate,
 			channels, in_bits);
 
@@ -457,6 +469,7 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 	set_error(session, NULL);
 
 	bool again = false;
+	bool parked = false;
 	bool heard = false;
 	int empty = 0;
 	uint32_t began = now_ms();
@@ -476,6 +489,13 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 		bool go = running && session == session_id;
 		pthread_mutex_unlock(&lock);
 		if (!go) {
+			break;
+		}
+		if (release_req) {
+			release_req = false;
+			parked = true;
+			fprintf(stderr, "btreceiver: output asked for by local playback; handing it back (%u ms after it opened)\n",
+					(unsigned)(now_ms() - began));
 			break;
 		}
 
@@ -634,8 +654,12 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 	free(wide);
 	audio_external_end();
 	snd_pcm_close(pcm);
+	holding_output = false;
+	if (parked) {
+		fprintf(stderr, "btreceiver: output released (PCM owner=none)\n");
+	}
 	*heard_out = heard;
-	return again ? SESSION_AGAIN : SESSION_OVER;
+	return parked ? SESSION_PARKED : again ? SESSION_AGAIN : SESSION_OVER;
 }
 
 // How long the sender is given to come back with a new PCM before the mode
@@ -735,6 +759,45 @@ static bool wait_for_pcm(unsigned session, char *mac, size_t mac_size, char *nam
 		usleep(SENDER_POLL_MS * 1000);
 	}
 	return false;
+}
+
+// After the output was handed back: waits for the sender to go from not playing
+// to playing, so a phone that is merely connected or paused does not take the
+// output back. True when it is time to open again (or the sender has gone and
+// the normal path should decide), false when the mode ended.
+static bool wait_parked(unsigned session) {
+	bool seen_idle = !bluetooth_receiver_playing();
+	while (session_live(session)) {
+		bool playing = bluetooth_receiver_playing();
+		if (!playing) {
+			seen_idle = true;
+		} else if (seen_idle) {
+			fprintf(stderr, "btreceiver: the sender is playing again; taking the output back\n");
+			return true;
+		}
+		if (!bluetooth_receiver_peer_connected()) {
+			return true;
+		}
+		usleep(SENDER_POLL_MS * 1000);
+	}
+	return false;
+}
+
+// Asked by audio.c when a local track needs the output. True: it is free or
+// will be within one poll. False: the phone is playing right now and keeps it.
+static bool btreceiver_release_output(void) {
+	if (!holding_output) {
+		return true;
+	}
+	pthread_mutex_lock(&lock);
+	bool playing = sounding();
+	pthread_mutex_unlock(&lock);
+	if (playing) {
+		fprintf(stderr, "btreceiver: output request refused; the sender is playing\n");
+		return false;
+	}
+	release_req = true;
+	return true;
 }
 
 static void *capture_worker(void *arg) {
@@ -859,6 +922,17 @@ static void *capture_worker(void *arg) {
 		if (result == SESSION_OVER) {
 			break;
 		}
+		if (result == SESSION_PARKED) {
+			// The output now belongs to local playback. Come back only when the
+			// sender starts playing again (or goes): reopening at once would
+			// take it straight back from the track that asked for it.
+			if (!wait_parked(session)) {
+				break;
+			}
+			blind = false;
+			guessed = false;
+			continue;
+		}
 
 		pthread_mutex_lock(&lock);
 		bool go = running && session == session_id;
@@ -933,6 +1007,7 @@ bool btreceiver_start(void) {
 	// One PCM takes one writer, and in this mode the player is not playing
 	// anything of its own.
 	audio_stop();
+	audio_external_release_register(btreceiver_release_output);
 
 	pthread_mutex_lock(&lock);
 	memset(&state, 0, sizeof(state));

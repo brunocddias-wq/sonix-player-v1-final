@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Switching the V1's Bluetooth on and connecting headphones and other devices.
+
+HOW TO USE
+1. Connections → Bluetooth → switch Bluetooth on.
+2. Search for the device, pair and connect.
+3. In Bluetooth audio you adjust the codec in use. AirPods have a page of their own.
+Receiver mode (the V1 receiving audio from a phone) is in Connections → DAC via Bluetooth.
