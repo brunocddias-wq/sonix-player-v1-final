@@ -1,3 +1,5 @@
 Toca un campo para escribir. Usa la tecla de símbolos para signos especiales.
 
 Elige la distribución del teclado en Ajustes.
+
+Elige teclas planas y cuadradas para reducir el espacio.

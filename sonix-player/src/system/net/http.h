@@ -38,7 +38,13 @@
 // Returns false on any failure, leaving *out untouched. `limit` caps how much
 // body is kept; a longer response is truncated rather than allowed to eat the
 // heap.
-#define HTTP_MAX_REDIRECTS 5
+//
+// Podcast enclosure URLs from the big networks go through a chain of
+// analytics and attribution redirects (podtrac, pdst.fm, mgln.ai, pscrb.fm,
+// claritaspod.com, megaphone) before the audio itself: eight or more hops is
+// ordinary, and five cut off shows like The Daily, Pod Save America and The
+// Yard. Twenty still bounds a loop while leaving room for those chains.
+#define HTTP_MAX_REDIRECTS 20
 bool http_get(const char *url, char **out, size_t *out_len, size_t limit, int timeout_secs);
 
 // The same, for callers talking to an API rather than a radio station.
@@ -60,6 +66,11 @@ bool http_get_ex(const char *url, const char *extra_headers, bool want_error_bod
 // holds the URL of the last hop -- per thread, like http_last_error(), and
 // overwritten by the next request on the same thread, so copy it immediately.
 const char *http_last_final_url(void);
+
+// The total size from the last response's Content-Range header (the number
+// after the "/"), or 0 when there was none. Used by streaming downloads to
+// know the full file size before the transfer finishes.
+uint64_t http_last_content_range_total(void);
 
 // ---------------------------------------------------------------------------
 // Requests that are not GET

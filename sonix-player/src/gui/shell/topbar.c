@@ -25,6 +25,7 @@
 #include "src/system/bluetooth/bluetooth.h"
 #include "src/system/device/clock.h"
 #include "src/system/core/config.h"
+#include "src/system/core/utils.h"
 #include "src/system/playback/device_state.h"
 #include "src/system/bluetooth/btreceiver.h"
 #include "src/system/device/led.h"
@@ -204,7 +205,14 @@ static lv_timer_t *radio_timer;
 static int cavity_x, cavity_y, cavity_w, cavity_h;
 
 static void compact_status_icon(lv_obj_t *icon, const lv_image_dsc_t *source) {
-	if (!topbar_compact || !icon || !source) {
+	if (!icon || !source) {
+		return;
+	}
+	if (!topbar_compact) {
+		// Sources downscaled by the set loader are their built-in size
+		// already, so this only ever re-caps a full-resolution glyph (the
+		// Wi-Fi arc) at the size the bar was designed around.
+		theme_icon_fit_scale(icon, source, 34);
 		return;
 	}
 
@@ -616,12 +624,17 @@ void topbar_refresh_radios(void) {
 					glyph = &icon_wifi_high;
 				}
 				lv_image_set_src(wifi_icon, glyph);
+				// The high-bars glyph can arrive at full resolution from an
+				// icon set while the rest are downscaled to the built-in size;
+				// keep the status slot's metrics for whichever arc is shown.
+				compact_status_icon(wifi_icon, glyph);
 				lv_obj_set_style_image_opa(wifi_icon, LV_OPA_COVER, 0);
 			} else {
 				// On but attached to nothing: the full arc, faded. The empty
 				// glyph is a single dot at this size and reads as a speck of dust
 				// rather than a radio.
 				lv_image_set_src(wifi_icon, &icon_wifi_max);
+				compact_status_icon(wifi_icon, &icon_wifi_max);
 				lv_obj_set_style_image_opa(wifi_icon, RADIO_IDLE_OPA, 0);
 			}
 		}
@@ -911,9 +924,15 @@ static void jack_timer_cb(lv_timer_t *timer) {
 	// The status LED needs to follow PCM changes even outside Now Playing and
 	// when the battery has not changed. Reuse the same device-state snapshot.
 	bool playing = state.status == AUDIO_STATUS_PLAYING;
+	// The decoder's DSD multiplier is the primary signal. Also use the
+	// container suffix as a fallback: DSF/DFF can arrive through a virtual
+	// Subsonic path, and the LED should still identify the source as DSD if
+	// decoder telemetry is momentarily unavailable at this poll boundary.
+	bool dsd_source = audio_get_dsd_multiple() > 0 || has_extension(state.current_file, ".dsf") ||
+				  has_extension(state.current_file, ".dff");
 	led_update_playback(playing, state.stream_sample_rate,
 						playing && !state.live && podcastcache_is_episode(state.current_file),
-						playing && !state.live && audio_get_dsd_multiple() > 0);
+						playing && !state.live && dsd_source);
 }
 
 // The slower poll: volume persistence, playback glyph and special LED modes.
@@ -952,7 +971,7 @@ static void timer_update_cb(lv_timer_t *timer) {
 	usbdac_state_t dac;
 	usbdac_get_state(&dac);
 	bool dac_live = dac.active && usb_vbus_present();
-	led_set_dac(dac_live, dac_live && dac.streaming, dac.sample_rate);
+	led_set_dac(dac_live, dac_live && dac.streaming, dac.sample_rate, dac.dsd);
 }
 
 // The edge of a side group that faces the clock: the right edge of the

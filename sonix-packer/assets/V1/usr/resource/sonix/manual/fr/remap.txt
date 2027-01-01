@@ -1,1 +1,6 @@
 Affectez les actions des touches Précédent, Pause et Suivant. Appuyez deux fois pour le double clic. Maintenez la seconde pression pour un appui long.
+
+Affectez Retour, Accueil ou Lecture en cours. Dans Alimentation, bloquez précédent et suivant écran éteint en gardant le volume.
+
+Pas du volume
+Dans Réglages > Système, Pas du volume définit de combien chaque appui sur les boutons de volume change le niveau (1 %, 2 %, 5 % et les autres options).

@@ -51,3 +51,6 @@ Adicione suas fontes .ttf ou .otf na pasta Fonts na raiz do cartão SD.
 
 Brilho na inicialização
 Altere o brilho da tela durante a inicialização.
+
+Protetor de tela
+O visualizador do protetor de tela ganhou os estilos Pulse Lines e Tape Deck + MicroEQ, escolhidos nas configurações do protetor de tela. Conjuntos de ícones do cartão (como o exemplo SimpleDark) também são aplicados em Aparência.

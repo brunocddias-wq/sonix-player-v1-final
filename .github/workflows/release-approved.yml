@@ -150,6 +150,13 @@ jobs:
           echo "tag $v -> $tag_commit"
           chk test "$tag_commit" = "${{ steps.sha.outputs.sha }}"
           trap - ERR
+          # A candidate listed in .github/prerelease-versions.txt is verified like any
+          # other release but stays a prerelease: "Latest" (what OTA offers) is
+          # only moved by a later commit that takes it off that list.
+          if grep -qxF "$v" <(grep -v '^#' .github/prerelease-versions.txt 2>/dev/null | tr -d '\r'); then
+            echo "### Published $v as a prerelease (candidate; Latest unchanged)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh release edit "$v" --repo "$REPO" --prerelease=false --latest
           {
             echo "### Published $v as Latest"

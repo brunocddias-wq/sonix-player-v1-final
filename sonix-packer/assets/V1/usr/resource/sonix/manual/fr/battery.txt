@@ -21,3 +21,5 @@ Appui long affiche le menu Éteindre/Redémarrer. Désactivé : éteint aussitô
 
 Verrouiller les touches écran éteint
 Écran éteint : volume bas + marche/arrêt verrouille ou déverrouille les touches. Marche/arrêt toujours actif.
+
+Sons facultatifs au démarrage et à l’arrêt. Choisissez un son ou un WAV, FLAC ou MP3 de 4 secondes maximum. Arrêtez la musique avant l’essai.

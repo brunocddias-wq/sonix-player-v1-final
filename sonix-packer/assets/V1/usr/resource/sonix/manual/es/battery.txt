@@ -21,3 +21,5 @@ Mantener muestra el menú de apagado. Desactivado: apaga al instante.
 
 Bloquear botones con la pantalla apagada
 Con la pantalla apagada: volumen abajo + encendido bloquea o desbloquea los botones. El encendido siempre funciona.
+
+Sonidos opcionales al encender y apagar. Elige un tono o WAV, FLAC o MP3 de hasta 4 segundos. Para la música antes de probar.

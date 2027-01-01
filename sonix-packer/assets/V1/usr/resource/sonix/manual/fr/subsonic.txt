@@ -10,3 +10,5 @@ Les téléchargements sont enregistrés dans Music/Subsonic Downloads comme de s
 
 Supprimer le téléchargement
 Supprimer ce fichier de la carte. La musique reste sur le serveur.
+
+Choisissez titres, albums, artistes, listes ou dossiers. Roue dentée pour le compte, téléchargement pour les fichiers locaux. DSF et DFF exigent Raw.

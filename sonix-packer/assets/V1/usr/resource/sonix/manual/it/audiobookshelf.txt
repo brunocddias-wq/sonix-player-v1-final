@@ -1,0 +1,16 @@
+Usa il tuo server Audiobookshelf con libri e account personali. Non apre PDF o EPUB e non si collega direttamente ad Audible.
+
+Connessione
+Attiva Audiobookshelf in Impostazioni → Plugin. Riavvia se richiesto. Con Wi-Fi apri Streaming → Audiobookshelf → ingranaggio. Inserisci URL o IP e porta del server, ad esempio
+http://192.168.1.10:13378
+Inserisci utente e password. Tocca Connetti / salva e prova la connessione per verificare la sessione.
+Preferisci HTTPS. Si salva un token senza la password. Download in Music/Audiobookshelf.
+
+Ascolto
+Continua mostra i libri iniziati. Librerie apre le raccolte. Cerca esplora una libreria. Scaricati apre i libri locali. Tocca un libro per autore, narratore, serie, durata, descrizione e posizione se disponibili. Avvia o riprendi.
+
+Online
+MP3, FLAC e Opus in riproduzione diretta. Il flusso va solo avanti, senza salti liberi né ripristino al riavvio. La posizione viene inviata ogni 30 secondi e alla chiusura della sessione.
+
+Offline
+Scarica su microSD scrivibile, prima di ascoltare M4B, M4A e WAV. Apri Scaricati. La sincronizzazione successiva dei progressi locali non è garantita.

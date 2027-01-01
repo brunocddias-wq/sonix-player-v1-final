@@ -17,6 +17,7 @@
 static const addon_t ADDONS[] = {
 	{"tidal", "tidal", "addon_tidal_note", "plugins_section_services"},
 	{"qobuz", "qobuz", "addon_qobuz_note", "plugins_section_services"},
+	{"ytmusic", "YouTube Music", "Search, browse, stream and download music from YouTube Music. Requires an API key or relay.", "plugins_section_services"},
 	{"podcasts", "podcasts", "addon_podcasts_note", "plugins_section_services"},
 	// The offline catcher: feeds.txt on the card, read when Wi-Fi joins a
 	// network, new episodes downloaded into the Podcast folder. Opt-in even on
@@ -26,6 +27,9 @@ static const addon_t ADDONS[] = {
 	{"radio", "radio", "addon_radio_note", "plugins_section_services"},
 	{"subsonic", "subsonic", "addon_subsonic_note", "plugins_section_services"},
 	{"jellyfin", "jellyfin", "addon_jellyfin_note", "plugins_section_services"},
+	// Books from an Audiobookshelf server: browse, stream and download them,
+	// and keep the listening position in step with every other device.
+	{"audiobookshelf", "audiobookshelf", "addon_audiobookshelf_note", "plugins_section_services"},
 	{"soundcloud", "soundcloud", "addon_soundcloud_note", "plugins_section_services"},
 	// What talks to a pair of earbuds over the Bluetooth link: the AirPods'
 	// battery and noise control through Apple's own protocol. Off means the
@@ -108,7 +112,9 @@ static bool addon_is_default_on(const char *id) {
 	}
 	if (strcmp(id, "subsonic") == 0) return true;
 	if (strcmp(id, "jellyfin") == 0) return true;
+	if (strcmp(id, "audiobookshelf") == 0) return true;
 	if (strcmp(id, "soundcloud") == 0) return true;
+	if (strcmp(id, "ytmusic") == 0) return true;
 	if (strcmp(id, "eq") == 0) return true;
 	if (strcmp(id, "peq") == 0) return true;
 	if (strcmp(id, "mseb") == 0) return true;

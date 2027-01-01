@@ -18,6 +18,7 @@
 #include "src/system/streaming/podcastcache.h"
 #include "src/system/streaming/qobuzcache.h"
 #include "src/system/streaming/soundcloudcache.h"
+#include "src/system/streaming/audiobookshelfstream.h"
 #include "src/system/streaming/subsonicstream.h"
 #include "src/system/streaming/tidalcache.h"
 #include "src/system/streaming/radio.h"
@@ -151,14 +152,15 @@ static bool remember_enabled(void) { return config_get_int("player", "remember_t
 static bool remember_worth_saving(const device_state_t *state) {
 	return !state->live && state->current_file[0] && !qobuzcache_owns(state->current_file) &&
 		   !tidalcache_owns(state->current_file) && !soundcloudcache_is_soundcloud_path(state->current_file) &&
-		   !jellyfincache_owns(state->current_file) && !subsonicstream_owns(state->current_file);
+		   !jellyfincache_owns(state->current_file) && !subsonicstream_owns(state->current_file) &&
+		   !absstream_owns(state->current_file);
 }
 
 	static void record_current_track_play(void) {
 		if (!current_metadata_file[0] || audiobook_is_playing() || podcastcache_is_episode(current_metadata_file) ||
 			qobuzcache_owns(current_metadata_file) || tidalcache_owns(current_metadata_file) ||
 			soundcloudcache_is_soundcloud_path(current_metadata_file) || jellyfincache_owns(current_metadata_file) ||
-			subsonicstream_owns(current_metadata_file)) {
+			subsonicstream_owns(current_metadata_file) || absstream_owns(current_metadata_file)) {
 			return;
 		}
 		// A folder kept out of the mixes stays out of the counts too: what is
@@ -491,7 +493,7 @@ static void queue_persist(void) {
 		// that no longer exist, mixed in with the user's own tracks. The RAM
 		// bridge's source IDs are transient for the same reason.
 		if (qobuzcache_owns(path) || tidalcache_owns(path) || soundcloudcache_is_soundcloud_path(path) ||
-			jellyfincache_owns(path) || subsonicstream_owns(path)) {
+			jellyfincache_owns(path) || subsonicstream_owns(path) || absstream_owns(path)) {
 			from_stream = true;
 			break;
 		}
@@ -1721,6 +1723,15 @@ static bool resolve_ready_for_crossfade(const char *raw, char *out, size_t out_s
 		snprintf(out, out_size, "%s", raw);
 		return true;
 	}
+	// An Audiobookshelf queue entry is the same shape: a RAM source that is
+	// ready once its second slot has been promoted.
+	if (absstream_owns(raw)) {
+		if (!absstream_ready_for_crossfade(raw)) {
+			return false;
+		}
+		snprintf(out, out_size, "%s", raw);
+		return true;
+	}
 
 	char base[512];
 	cue_split_path(raw, base, sizeof(base));
@@ -2205,7 +2216,7 @@ bool device_state_scrub_active(double *position_out) {
 }
 
 void device_state_scrub_by(double delta) {
-	if (subsonicstream_owns(current_metadata_file)) {
+	if (subsonicstream_owns(current_metadata_file) || absstream_owns(current_metadata_file)) {
 		return;
 	}
 	double current = 0;
@@ -2254,7 +2265,7 @@ void device_state_scrub_commit(void) {
 }
 
 void device_state_seek(double seconds) {
-	if (subsonicstream_owns(current_metadata_file)) {
+	if (subsonicstream_owns(current_metadata_file) || absstream_owns(current_metadata_file)) {
 		return; // forward-only RAM source: seeking would require a new request
 	}
 	// A seek from anywhere else -- the slider, the queue -- ends a scrub that

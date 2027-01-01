@@ -15,3 +15,5 @@ Wi-Fi connected (Connections → Wi-Fi). A service switched off in Settings → 
 
 LIMITS
 Streaming depends on your connection. To listen without a network, save tracks to the card (Subsonic, Jellyfin and Podcasts allow it).
+
+See Audiobookshelf for your own audiobook server.

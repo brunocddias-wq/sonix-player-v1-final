@@ -20,3 +20,5 @@ LIMITES
 O receptor precisa de memória e do rádio Bluetooth livres; a tela avisa quando algo impede (por exemplo o stream não abriu).
 
 Conecte um celular ou computador para reproduzir por este reprodutor.
+
+Se o DAC USB não responder, confira a carga e reconecte. Para DSD via USB, use um aplicativo de origem com saída DoP.

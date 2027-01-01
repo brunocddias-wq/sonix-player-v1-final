@@ -10,3 +10,5 @@ I download vengono salvati in Music/Subsonic Downloads come normali file, nel fo
 
 Elimina download
 Rimuovi questo file dalla scheda. La musica resta sul server.
+
+Scegli brani, album, artisti, playlist o cartelle. Ingranaggio per account, download per file locali. DSF e DFF richiedono Raw.

@@ -3,6 +3,7 @@
 #include "src/system/library/cue.h"
 
 #include "src/system/decode/growfile.h"
+#include "src/system/streaming/audiobookshelfstream.h"
 #include "src/system/streaming/subsonicstream.h"
 
 #include "src/system/core/utils.h"
@@ -18,6 +19,7 @@
 
 #include <fcntl.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <stdio.h>
@@ -48,6 +50,7 @@
 typedef struct {
 	mp4_file_t *mp4;
 	aacdec_t *aac;
+	uint16_t track_volume; // MP4 tkhd, 8.8 fixed point (256 is unity)
 
 	uint32_t frame_index; // the next access unit to decode
 	uint32_t frame_total;
@@ -84,6 +87,7 @@ typedef struct {
 typedef struct {
 	mp4_file_t *mp4;
 	alacdec_t *alac;
+	uint16_t track_volume; // MP4 tkhd, 8.8 fixed point (256 is unity)
 
 	uint32_t frame_index; // the next access unit to decode
 	uint32_t frame_total;
@@ -651,7 +655,7 @@ decode_format_t decode_detect_format(const char *filepath) {
 	// extension rule; a real path gets checked against its magic so an .m4a
 	// renamed .mp3 or an Opus inside .ogg goes to the decoder that can play it.
 	if (named == DECODE_FORMAT_UNKNOWN || named == DECODE_FORMAT_SNDFILE || has_extension(filepath, ".alac") ||
-		!strchr(filepath, '/') || subsonicstream_owns(filepath)) {
+		!strchr(filepath, '/') || subsonicstream_owns(filepath) || absstream_owns(filepath)) {
 		return named;
 	}
 	decode_format_t sniffed = sniff_format(filepath);
@@ -723,6 +727,39 @@ static void aac_state_free(aac_state_t *s) {
 	free(s);
 }
 
+// ISO BMFF tkhd volume is a linear 8.8 fixed-point gain. Keep it separate
+// from ReplayGain/Sound Check: it is part of the container's track mix and
+// applies even when user loudness normalization is disabled.
+static void mp4_apply_volume_s16(short *samples, size_t count, uint16_t volume) {
+	if (!samples || volume == 0x0100) {
+		return;
+	}
+	for (size_t i = 0; i < count; i++) {
+		int64_t value = (int64_t)samples[i] * volume / 256;
+		if (value > INT16_MAX) {
+			value = INT16_MAX;
+		} else if (value < INT16_MIN) {
+			value = INT16_MIN;
+		}
+		samples[i] = (short)value;
+	}
+}
+
+static void mp4_apply_volume_s32(int32_t *samples, size_t count, uint16_t volume) {
+	if (!samples || volume == 0x0100) {
+		return;
+	}
+	for (size_t i = 0; i < count; i++) {
+		int64_t value = (int64_t)samples[i] * volume / 256;
+		if (value > INT32_MAX) {
+			value = INT32_MAX;
+		} else if (value < INT32_MIN) {
+			value = INT32_MIN;
+		}
+		samples[i] = (int32_t)value;
+	}
+}
+
 // Pulls the next access unit out of the container and pushes it through the
 // decoder. Returns false at the end of the file (or on a container error, which
 // for a book means the same thing: stop).
@@ -756,6 +793,7 @@ static bool aac_fill(decoder_t *dec) {
 			dec->channels = aacdec_channels(s->aac);
 			dec->sample_rate = aacdec_sample_rate(s->aac);
 		}
+		mp4_apply_volume_s16(s->pcm, (size_t)frames * (size_t)dec->channels, s->track_volume);
 
 		s->pcm_frames = frames;
 		s->pcm_read = 0;
@@ -806,6 +844,7 @@ static bool alac_fill(decoder_t *dec) {
 		if (frames <= 0)
 			continue; // empty or unreadable frame: carry on
 
+		mp4_apply_volume_s32(s->pcm, (size_t)frames * (size_t)dec->channels, s->track_volume);
 		s->pcm_frames = frames;
 		s->pcm_read = 0;
 
@@ -1766,14 +1805,33 @@ static int bridge_read_opus(void *source, unsigned char *out, int bytes) {
 	return bytes > 0 ? (int)streambridge_read(source, out, (size_t)bytes) : 0;
 }
 
+static size_t bridge_read_dsd(void *source, void *out, size_t bytes) {
+	return streambridge_read(source, out, bytes);
+}
+
+static bool bridge_seek_dsd(void *source, uint64_t offset) {
+	return offset <= INT64_MAX && streambridge_seek(source, (int64_t)offset, false);
+}
+
+// Whichever service produced the bridge hands it back: the two keep separate
+// leases, so a release has to go to the module that granted it.
+static void release_buffered(const char *path, streambridge_t *source) {
+	if (absstream_owns(path)) {
+		absstream_release(source);
+	} else {
+		subsonicstream_release(source);
+	}
+}
+
 static decoder_t *decoder_open_buffered(const char *path, decode_format_t format) {
 	int duration = 0;
-	streambridge_t *source = subsonicstream_acquire(path, &duration, NULL);
+	streambridge_t *source = absstream_owns(path) ? absstream_acquire(path, &duration, NULL)
+												 : subsonicstream_acquire(path, &duration, NULL);
 	if (!source) {
 		return NULL;
 	}
 	if (!streambridge_prime(source)) {
-		subsonicstream_release(source);
+		release_buffered(path, source);
 		return NULL;
 	}
 	// Fail fast if a server ignored the requested codec, returned an API error
@@ -1795,16 +1853,19 @@ static decoder_t *decoder_open_buffered(const char *path, decode_format_t format
 				break;
 			}
 		}
+	} else if (format == DECODE_FORMAT_DSD) {
+		signature = (bytes >= 4 && memcmp(head, "DSD ", 4) == 0) ||
+			(bytes >= 16 && memcmp(head, "FRM8", 4) == 0 && memcmp(head + 12, "DSD ", 4) == 0);
 	}
 	if (!signature) {
 		streambridge_fail(source, "subsonic_codec_mismatch");
-		subsonicstream_release(source);
+		release_buffered(path, source);
 		return NULL;
 	}
 	decoder_t *dec = calloc(1, sizeof(*dec));
 	if (!dec) {
 		streambridge_fail(source, "subsonic_out_of_memory");
-		subsonicstream_release(source);
+		release_buffered(path, source);
 		return NULL;
 	}
 	dec->buffered = source;
@@ -1820,7 +1881,7 @@ static decoder_t *decoder_open_buffered(const char *path, decode_format_t format
 		if (!drmp3_init(&dec->impl.mp3, bridge_read, bridge_seek_mp3, NULL, NULL, source, NULL)) {
 			free(dec);
 			streambridge_fail(source, "subsonic_codec_mismatch");
-			subsonicstream_release(source);
+			release_buffered(path, source);
 			return NULL;
 		}
 		dec->channels = (int)dec->impl.mp3.channels;
@@ -1834,7 +1895,7 @@ static decoder_t *decoder_open_buffered(const char *path, decode_format_t format
 		if (!dec->impl.flac) {
 			free(dec);
 			streambridge_fail(source, "subsonic_codec_mismatch");
-			subsonicstream_release(source);
+			release_buffered(path, source);
 			return NULL;
 		}
 		dec->channels = (int)dec->impl.flac->channels;
@@ -1846,16 +1907,28 @@ static decoder_t *decoder_open_buffered(const char *path, decode_format_t format
 		if (!dec->impl.opus) {
 			free(dec);
 			streambridge_fail(source, "subsonic_codec_mismatch");
-			subsonicstream_release(source);
+			release_buffered(path, source);
 			return NULL;
 		}
 		dec->channels = opusdec_channels(dec->impl.opus);
 		dec->sample_rate = opusdec_sample_rate(dec->impl.opus);
 		dec->total_pcm_frames = opusdec_total_frames(dec->impl.opus);
 		break;
+	case DECODE_FORMAT_DSD:
+		dec->impl.dsd = dsd_open_stream(source, bridge_read_dsd, bridge_seek_dsd);
+		if (!dec->impl.dsd) {
+			free(dec);
+			streambridge_fail(source, "subsonic_codec_mismatch");
+			release_buffered(path, source);
+			return NULL;
+		}
+		dec->channels = dsd_channels(dec->impl.dsd);
+		dec->sample_rate = dsd_output_rate(dec->impl.dsd);
+		dec->total_pcm_frames = dsd_total_frames(dec->impl.dsd);
+		break;
 	default:
 		free(dec);
-		subsonicstream_release(source);
+		release_buffered(path, source);
 		return NULL;
 	}
 	if (!dec->total_pcm_frames && duration > 0 && dec->sample_rate > 0) {
@@ -1875,7 +1948,7 @@ bool decoder_buffered_failed(const decoder_t *dec) {
 }
 
 decoder_t *decoder_open(const char *filepath, decode_format_t format) {
-	if (subsonicstream_owns(filepath)) {
+	if (subsonicstream_owns(filepath) || absstream_owns(filepath)) {
 		return decoder_open_buffered(filepath, format);
 	}
 	char sheet[512];
@@ -2123,6 +2196,7 @@ static decoder_t *decoder_open_file(const char *filepath, decode_format_t format
 				return NULL;
 			}
 			s->mp4 = mp4;
+			s->track_volume = mp4_audio_volume(mp4);
 			dec->impl.alac = s;
 			// From here on this is no longer an AAC file, and the rest of the
 			// module has to know it.
@@ -2162,6 +2236,7 @@ static decoder_t *decoder_open_file(const char *filepath, decode_format_t format
 			return NULL;
 		}
 		s->mp4 = mp4;
+		s->track_volume = mp4_audio_volume(mp4);
 		dec->impl.aac = s;
 
 		int asc_len = cfg_len;
@@ -2827,7 +2902,7 @@ void decoder_close(decoder_t *dec) {
 
 	growfile_close(growing);
 	if (dec->buffered) {
-		subsonicstream_release(dec->buffered);
+		release_buffered(dec->path, dec->buffered);
 	}
 	free(dec);
 }

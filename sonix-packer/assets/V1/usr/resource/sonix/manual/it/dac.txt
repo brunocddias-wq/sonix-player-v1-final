@@ -1,3 +1,5 @@
 Collega le cuffie al V1. Per DAC USB usa un cavo dati e scegli il V1 come uscita del computer. Per Bluetooth attiva il ricevitore e abbina dal telefono.
 
 Connetti un telefono o un computer per riprodurre qui.
+
+Ricarica e ricollega il DAC USB se non risponde. Per DSD USB scegli DoP alla sorgente.

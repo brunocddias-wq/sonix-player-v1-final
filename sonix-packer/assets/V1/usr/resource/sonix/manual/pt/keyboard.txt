@@ -3,3 +3,5 @@ Escolher o layout do teclado da tela.
 
 COMO USAR
 Configurações → Layout do teclado e toque no layout que quer usar; o atual aparece em Em uso.
+
+Ative Teclas planas e quadradas para reduzir o espaço entre as teclas.

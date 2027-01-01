@@ -39,3 +39,6 @@ Añade tus propias fuentes .ttf u .otf en la carpeta Fonts en la raíz de la tar
 
 Brillo de inicio
 Cambia el brillo de la pantalla durante el arranque.
+
+Protector de pantalla
+El visualizador del protector de pantalla incorpora los estilos Pulse Lines y Tape Deck + MicroEQ, que se eligen en sus ajustes. Los conjuntos de iconos de la tarjeta (como el ejemplo SimpleDark) también se aplican en Apariencia.

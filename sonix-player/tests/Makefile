@@ -26,8 +26,9 @@ CORE = $(ROOT)/src/system/streaming/subsonic.c \
 
 .PHONY: test sanitize clean extractkeys qobuz gbdb sdhealth sdhealth-keys
 
-test: $(BUILD)/test_subsonic
+test: $(BUILD)/test_subsonic $(BUILD)/test_dsd_stream
 	python3 run_subsonic_tests.py $(BUILD)/test_subsonic
+	$(BUILD)/test_dsd_stream
 
 # Tape Deck worker tests: a fake capture/output PCM and a real temporary card.
 .PHONY: tapedeck tools-ui
@@ -64,6 +65,28 @@ $(BUILD)/test_gbdb: test_gbdb.c $(ROOT)/src/system/gearboy/gbdb.c $(ROOT)/src/sy
 # against a real temporary card, and the pages drawn with LVGL.
 .PHONY: subsonic-all
 subsonic-all: test subsonicdl subsonic-ui
+
+# Everything Audiobookshelf: the REST client and its canned transport, the
+# download worker against a real temporary card, the RAM queue, and the home
+# page drawn with LVGL in every language and theme.
+.PHONY: audiobookshelf audiobookshelf-ui audiobookshelf-all
+audiobookshelf-all: audiobookshelf audiobookshelf-ui
+
+AUDIOBOOKSHELF_CORE = $(ROOT)/src/system/streaming/audiobookshelf.c \
+                      $(ROOT)/src/system/streaming/audiobookshelfstream.c \
+                      $(ROOT)/src/system/streaming/audiobookshelfdl.c \
+                      $(ROOT)/src/system/streaming/streambridge.c \
+                      $(ROOT)/src/system/core/json.c \
+                      $(ROOT)/src/system/core/config.c
+
+audiobookshelf: $(BUILD)/test_audiobookshelf
+	$(BUILD)/test_audiobookshelf ../../sonix-packer/assets/V1/usr/resource/sonix/language
+
+$(BUILD)/test_audiobookshelf: test_audiobookshelf.c $(AUDIOBOOKSHELF_CORE) \
+                             $(ROOT)/src/system/streaming/audiobookshelf.h $(ROOT)/src/system/streaming/audiobookshelfdl.h \
+                             $(ROOT)/src/system/streaming/audiobookshelfstream.h
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DHOST_BUILD -o $@ test_audiobookshelf.c $(AUDIOBOOKSHELF_CORE) $(LDFLAGS) $(LDLIBS)
 
 # Pseudo-files (procfs/configfs) can have zero size or reject seeking.
 .PHONY: readfile
@@ -145,7 +168,7 @@ $(BUILD)/test_subsonic: test_subsonic.c support.c $(CORE) $(shell find $(ROOT)/s
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_subsonic.c support.c $(CORE) $(LDFLAGS) $(LDLIBS)
 
 sanitize:
-	$(MAKE) BUILD=.build/sanitize CFLAGS='-O1 -g -std=gnu11 -Wall -Wextra -Werror -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections -fno-omit-frame-pointer -fsanitize=address,undefined' LDFLAGS='-Wl,--gc-sections -fsanitize=address,undefined' test soundcloud jellyfin tapedeck sdbench vault
+	$(MAKE) BUILD=.build/sanitize CFLAGS='-O1 -g -std=gnu11 -Wall -Wextra -Werror -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections -fno-omit-frame-pointer -fsanitize=address,undefined' LDFLAGS='-Wl,--gc-sections -fsanitize=address,undefined' test soundcloud jellyfin audiobookshelf tapedeck sdbench vault
 
 # The battery guard: when the player warns at five percent, when it switches
 # itself off at one, and which readings leave standby alone. The rule is its own
@@ -309,7 +332,7 @@ $(BUILD)/test_crossfade: $(XFADE_SRC) $(ROOT)/src/system/audio/crossfade.h $(ROO
 # The explicit V1 external-DAC host trial against a private fake sysfs tree.
 # Exercises the real role writes, bounded wait, rollback and crash recovery.
 .PHONY: usbhost
-usbhost: $(BUILD)/test_usbhostprobe $(BUILD)/test_usbhost_reset $(BUILD)/test_usb_ownership $(BUILD)/test_usbexport $(BUILD)/test_usb_storage $(BUILD)/test_usbaudio_arbitration $(BUILD)/test_usbaudio_volume $(BUILD)/test_usbaudio_compat $(BUILD)/test_usbhostmode $(BUILD)/test_card_release
+usbhost: $(BUILD)/test_usbhostprobe $(BUILD)/test_usbhost_reset $(BUILD)/test_usb_ownership $(BUILD)/test_usbexport $(BUILD)/test_usb_storage $(BUILD)/test_usbaudio_arbitration $(BUILD)/test_usbaudio_volume $(BUILD)/test_usbaudio_compat $(BUILD)/test_usbaudio_takeover $(BUILD)/test_usbhostmode $(BUILD)/test_card_release
 	$(BUILD)/test_usbhostprobe
 	$(BUILD)/test_usbhost_reset
 	$(BUILD)/test_usb_ownership
@@ -318,6 +341,7 @@ usbhost: $(BUILD)/test_usbhostprobe $(BUILD)/test_usbhost_reset $(BUILD)/test_us
 	$(BUILD)/test_usbaudio_arbitration
 	$(BUILD)/test_usbaudio_volume
 	$(BUILD)/test_usbaudio_compat
+	$(BUILD)/test_usbaudio_takeover
 	$(BUILD)/test_usbhostmode
 	$(BUILD)/test_card_release
 
@@ -356,6 +380,13 @@ $(BUILD)/test_usbaudio_compat: test_usbaudio_compat.c $(ROOT)/src/system/audio/u
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) -Istubs $(CFLAGS) -o $@ test_usbaudio_compat.c $(LDFLAGS) $(LDLIBS)
 
+# A card is asked what it is on a thread of its own: a device that does not
+# answer must not hold the poll, which runs on the GUI thread.
+$(BUILD)/test_usbaudio_takeover: test_usbaudio_takeover.c $(ROOT)/src/system/audio/usbaudio.c \
+                                 $(ROOT)/src/system/audio/usbaudio.h stubs/lvgl/lvgl.h stubs/alsa/asoundlib.h
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) -Istubs $(CFLAGS) -o $@ test_usbaudio_takeover.c $(LDFLAGS) $(LDLIBS)
+
 # Where the level physically happens on a USB DAC: the device's own control by
 # default, the samples the remainder, and the samples the whole of it when the
 # control cannot be believed or will not move. The mixer is a fake table; the
@@ -385,9 +416,9 @@ $(BUILD)/test_usbhostprobe: test_usbhostprobe.c $(ROOT)/src/system/audio/usbhost
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_usbhostprobe.c $(LDFLAGS) $(LDLIBS)
 
-# USB DAC PCM uses the same DSP chain while the DSD stream remains untouched.
-# The test includes usbdac.c to exercise its real format gate without building
-# the gadget or opening an audio device.
+# USB DAC PCM uses the same DSP chain while native DSD and marker-confirmed
+# DoP remain untouched. The test includes usbdac.c without building the gadget
+# or opening an audio device.
 .PHONY: usbdac-eq
 usbdac-eq: $(BUILD)/test_usbdac_eq
 	$(BUILD)/test_usbdac_eq
@@ -415,6 +446,20 @@ $(BUILD)/test_usbdac_latency: test_usbdac_latency.c $(ROOT)/src/system/audio/usb
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) -Istubs $(CFLAGS) -o $@ test_usbdac_latency.c \
 		$(ROOT)/src/system/audio/eq.c $(ROOT)/src/system/core/config.c $(ROOT)/src/system/addons/addons.c $(LDFLAGS) $(LDLIBS)
+
+# The stock sys_server request wire format, against the real client with its
+# socket calls wrapped. In particular, a command's NUL is not transmitted:
+# sys_server zeroes its receive buffer, and DLNA's length-based name escaping
+# otherwise turns the renderer launch into an invalid shell command.
+.PHONY: sysserver
+sysserver: $(BUILD)/test_sysserver
+	$(BUILD)/test_sysserver
+
+$(BUILD)/test_sysserver: test_sysserver.c $(ROOT)/src/system/device/sysserver.c \
+                         $(ROOT)/src/system/device/sysserver.h
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_sysserver.c $(ROOT)/src/system/device/sysserver.c \
+		$(LDFLAGS) -Wl,--wrap=socket,--wrap=connect,--wrap=send,--wrap=recv,--wrap=close $(LDLIBS)
 
 # The Wi-Fi worker's hidden-network join: the real wifi.c against a fake
 # wpa_cli on PATH (see test_wifi.c). Plain C, no LVGL and no radio.
@@ -444,18 +489,22 @@ $(BUILD)/test_wifitransfer_server: $(WIFITRANSFER_SRC) $(ROOT)/src/system/net/we
 # Casting to a renderer, against a real one: the Python side answers SSDP,
 # describes itself, takes the DIDL and then fetches the track the way a
 # television does -- ranges, DLNA headers, and a second connection while the
-# first is still reading. Only Wi-Fi's interface address is substituted.
+# first is still reading. Wi-Fi's address and the renderer UUID path are
+# substituted; the separate FLAC-to-WAV fallback is stubbed, not tested here.
 DLNACAST_SRC = test_dlna_cast.c $(ROOT)/src/system/remote/dlna_cast.c \
                $(ROOT)/src/system/net/http.c $(ROOT)/src/system/net/tls.c \
                $(ROOT)/src/system/core/config.c $(ROOT)/src/system/image/png_scaled.c
+DLNACAST_TEST_UUID := $(abspath $(BUILD)/dlna-cast-test-uuid)
 .PHONY: dlnacast
 dlnacast: $(BUILD)/test_dlna_cast
 	python3 run_dlna_cast_tests.py $(BUILD)/test_dlna_cast
 
 $(BUILD)/test_dlna_cast: $(DLNACAST_SRC) $(ROOT)/src/system/remote/dlna_cast.h \
+                         $(ROOT)/src/system/remote/dlna.h $(ROOT)/src/system/decode/decode.h \
                          $(ROOT)/src/system/net/http.h $(ROOT)/src/system/net/wifi.h
 	@mkdir -p $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(DLNACAST_SRC) $(LDFLAGS) $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DDLNA_UUID_PATH='"$(DLNACAST_TEST_UUID)"' \
+		-o $@ $(DLNACAST_SRC) $(LDFLAGS) $(LDLIBS)
 
 # Bluetooth's real A2DP-direction decision, startup wait policy and D-Bus
 # signal cache, with fake controller/process state. No radio or ALSA required.
@@ -650,6 +699,16 @@ $(BUILD)/test_lrclib: $(LRCLIB_SRC) $(ROOT)/src/system/library/lrclib.c \
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(LRCLIB_SRC) $(LDFLAGS) $(LDLIBS)
 
+# DSD's forward-only network source must preserve the original bits while
+# parsing a DSF header and packing alternating DoP markers.
+.PHONY: dsd-stream
+dsd-stream: $(BUILD)/test_dsd_stream
+	$(BUILD)/test_dsd_stream
+
+$(BUILD)/test_dsd_stream: test_dsd_stream.c $(ROOT)/src/system/decode/dsd.c $(ROOT)/src/system/decode/dsd.h
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_dsd_stream.c $(ROOT)/src/system/decode/dsd.c $(LDFLAGS) $(LDLIBS)
+
 # Tag reading, format sniffing, streaming Ogg comments and FLAC/Ogg ID3 skipping
 # across real containers and V1 tagdate rules. Plain C, no external codec libs.
 TAGS_DECODE_SRC = $(ROOT)/src/system/decode/decode.c \
@@ -665,6 +724,7 @@ TAGS_DECODE_SRC = $(ROOT)/src/system/decode/decode.c \
                   $(ROOT)/src/system/decode/growfile.c \
                   $(ROOT)/src/system/streaming/streambridge.c
 TAGS_SRC = test_tags.c \
+           $(ROOT)/tests/absstream_stubs.c \
            $(ROOT)/src/system/tagmanager/tagwrite.c \
            $(ROOT)/src/system/library/metadata.c \
            $(ROOT)/src/system/library/jisx0208.c \
@@ -756,6 +816,19 @@ $(BUILD)/test_http_stream: test_http_stream.c $(ROOT)/src/system/net/http.c \
                            $(ROOT)/src/system/net/tls.c
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_http_stream.c $(ROOT)/src/system/net/http.c $(ROOT)/src/system/net/tls.c $(ROOT)/src/system/core/config.c $(LDFLAGS) $(LDLIBS)
+
+# Podcast enclosure URLs pass through long chains of analytics redirects
+# (podtrac, pdst.fm, mgln.ai, pscrb.fm, megaphone), well past the old cap of
+# five. Plain C, loopback only.
+.PHONY: http-redirects
+http-redirects: $(BUILD)/test_http_redirects
+	$(BUILD)/test_http_redirects
+
+$(BUILD)/test_http_redirects: test_http_redirects.c $(ROOT)/src/system/net/http.c \
+                              $(ROOT)/src/system/net/http.h $(ROOT)/src/system/net/tls.c \
+                              $(ROOT)/src/system/image/png_scaled.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_http_redirects.c $(ROOT)/src/system/net/http.c $(ROOT)/src/system/net/tls.c $(ROOT)/src/system/image/png_scaled.c $(ROOT)/src/system/core/config.c $(LDFLAGS) $(LDLIBS)
 
 # The playback LED's stock PCM sample-rate bands and their color/pattern map.
 .PHONY: led-rate
@@ -1023,6 +1096,33 @@ UI_SRC = $(ROOT)/tests/ui/manual_stub.c $(ROOT)/tests/ui/test_main_menu.c $(ROOT
          $(ROOT)/src/system/core/config.c $(ROOT)/src/system/core/lang.c
 UI_LVGL_SRC = $(shell find $(ROOT)/lvgl/src -name '*.c' 2>/dev/null)
 UI_LVGL_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(UI_LVGL_SRC))
+
+# Power feedback: real WAV/FLAC/MP3 decoding, safe PCM and independent saved
+# choices. The audio sink is a recorder; no ALSA or downloaded media is used.
+.PHONY: powersound powersound-ui
+powersound: $(BUILD)/test_powersound
+	python3 run_powersound_tests.py $(BUILD)/test_powersound
+
+$(BUILD)/test_powersound: test_powersound.c $(ROOT)/src/system/audio/powersound.c \
+                          $(ROOT)/src/system/audio/powersound.h $(ROOT)/src/system/core/config.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_powersound.c $(ROOT)/src/system/audio/powersound.c \
+		$(ROOT)/src/system/core/config.c $(LDFLAGS) $(LDLIBS)
+
+POWERSOUND_UI_SRC = $(ROOT)/tests/ui/test_powersound.c $(ROOT)/src/gui/settings/powersettings.c \
+                    $(ROOT)/src/gui/settings/powersoundfilepage.c $(ROOT)/src/system/audio/powersound.c \
+                    $(ROOT)/src/gui/shell/settingsrow.c $(ROOT)/src/gui/shell/popover.c \
+                    $(ROOT)/src/gui/shell/theme.c $(ROOT)/src/gui/shell/icons.c \
+                    $(ROOT)/src/gui/board_profile.c $(ROOT)/src/system/core/config.c \
+                    $(ROOT)/src/system/core/lang.c $(ROOT)/tests/ui/glassbg_stub.c
+POWERSOUND_UI_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(POWERSOUND_UI_SRC)) \
+                    $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(UI_LVGL_SRC))
+powersound-ui: $(BUILD)/test_powersound_ui
+	$(BUILD)/test_powersound_ui ../../sonix-packer/assets/V1/usr/resource/sonix/language
+
+$(BUILD)/test_powersound_ui: $(POWERSOUND_UI_OBJ)
+	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+-include $(POWERSOUND_UI_OBJ:.o=.d)
 
 # The real power/charger display transitions with fake sysfs and time. Covers
 # saved 100% brightness, both wake paths, true-zero off and the PWM endpoint.
@@ -1569,7 +1669,7 @@ $(BUILD)/test_stockkeys_ui: $(ROOT)/build_gen/streamkeys_key.h $(STOCKKEYS_UI_OB
 
 .PHONY: ui
 ui: wifitransfer-ui batteryprofile-ui sdhealth-ui sdhealth-keys musictiles
-ui: $(BUILD)/test_sleeve_hold
+ui: $(BUILD)/test_ytmusic_pages $(BUILD)/test_sleeve_hold
 ui: $(BUILD)/test_browser_grid $(BUILD)/test_qobuzgenregrid $(BUILD)/test_main_menu $(BUILD)/test_screensaver $(BUILD)/test_tools_pages $(BUILD)/test_wifi_pages $(BUILD)/test_chargescreen $(BUILD)/test_power_display $(BUILD)/test_touch_wake $(BUILD)/test_lyricsearch $(BUILD)/test_games $(BUILD)/test_peq_profiles $(BUILD)/test_quickpanel_layout $(BUILD)/test_bootlogo $(BUILD)/test_btreceiversession $(BUILD)/test_home_swipe $(BUILD)/test_switcher_scroll $(BUILD)/test_corners $(BUILD)/test_playbutton $(BUILD)/test_musicsettings_rows $(BUILD)/test_albumgrid_ui $(BUILD)/test_stats $(BUILD)/test_volume_overlay $(BUILD)/test_playerdeck $(BUILD)/test_vinylayout $(BUILD)/test_stickerlayout $(BUILD)/test_waveform_overlay $(BUILD)/test_hiresbadge_ui $(BUILD)/test_statusbar_ui $(BUILD)/test_stockkeys_ui $(BUILD)/test_tidal_pages $(BUILD)/test_soundcloud_pages $(BUILD)/test_qobuz_pages $(BUILD)/test_jellyfin_pages $(BUILD)/test_fwupdate $(BUILD)/test_ota_auto $(BUILD)/test_liquidglass $(BUILD)/test_coverflow_glass
 	$(BUILD)/test_sleeve_hold ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_qobuzgenregrid
@@ -1612,6 +1712,7 @@ ui: $(BUILD)/test_browser_grid $(BUILD)/test_qobuzgenregrid $(BUILD)/test_main_m
 	$(BUILD)/test_tidal_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language arranged
 	$(BUILD)/test_soundcloud_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_qobuz_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
+	$(BUILD)/test_ytmusic_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_jellyfin_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 	$(BUILD)/test_fwupdate
 	$(BUILD)/test_ota_auto
@@ -1652,6 +1753,11 @@ $(BUILD)/test_tidal_pages: $(TIDALPAGE_OBJ)
 # snprintf() cuts them short where they are not. That stays a warning for this
 # one object, as it does for the tag and cover tests above.
 $(BUILD)/ui/src/gui/streaming/tidalpage.o: UI_CFLAGS += -Wno-error=format-truncation
+
+# ytmusicpage.c carries the same snprintf()-may-truncate warnings as Tidal's
+# search code, partial popover_item_t initializers, and LVGL calls the 9.6
+# headers mark deprecated; all three are warnings in the firmware build too.
+$(BUILD)/ui/src/gui/streaming/ytmusicpage.o: UI_CFLAGS += -Wno-error=format-truncation -Wno-error=missing-field-initializers -Wno-error=deprecated-declarations
 
 $(BUILD)/test_lyricsearch: $(LYRICSEARCH_OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
@@ -1863,7 +1969,8 @@ SOUNDCLOUD_CORE = $(ROOT)/src/system/streaming/soundcloud.c \
                   $(ROOT)/src/system/library/tagdate.c \
                   $(ROOT)/src/system/library/cue.c
 
-SOUNDCLOUD_DECODE = $(ROOT)/src/system/decode/decode.c \
+SOUNDCLOUD_DECODE = $(ROOT)/tests/absstream_stubs.c \
+                    $(ROOT)/src/system/decode/decode.c \
                     $(ROOT)/src/system/decode/sndfile.c \
                     $(ROOT)/src/system/decode/stb_vorbis.c \
                     $(ROOT)/src/system/decode/mp4.c \
@@ -1941,6 +2048,34 @@ subsonic-ui: $(BUILD)/test_subsonic_pages
 $(BUILD)/test_subsonic_pages: $(SUBSONICPAGE_OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
 -include $(SUBSONICPAGE_OBJ:.o=.d)
+
+# The Audiobookshelf home page: four cards, two by two, in every language and
+# every theme, with the Saved page it leads to.
+AUDIOBOOKSHELFPAGE_SRC = $(ROOT)/tests/ui/test_audiobookshelf_pages.c \
+                     $(ROOT)/src/gui/streaming/audiobookshelfpage.c \
+                     $(ROOT)/src/gui/streaming/soundcloud_icon.c \
+                     $(ROOT)/src/gui/streaming/jellyfin_icon.c \
+                     $(ROOT)/src/gui/shell/settingsrow.c \
+                     $(ROOT)/src/gui/shell/gridpage.c $(ROOT)/src/gui/shell/glassicons.c \
+                     $(ROOT)/src/gui/shell/keyboard.c \
+                     $(ROOT)/src/gui/shell/popover.c \
+                     $(ROOT)/src/gui/shell/spinner.c \
+                     $(ROOT)/src/gui/shell/theme.c \
+                     $(ROOT)/src/gui/shell/icons.c \
+                     $(ROOT)/src/gui/board_profile.c \
+                     $(ROOT)/src/system/input/kblayout.c \
+                     $(ROOT)/src/system/core/config.c \
+                     $(ROOT)/src/system/core/lang.c \
+                     $(ROOT)/src/system/core/utils.c $(ROOT)/tests/ui/glassbg_stub.c $(ROOT)/tests/ui/manual_stub.c
+AUDIOBOOKSHELFPAGE_OBJ = $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(AUDIOBOOKSHELFPAGE_SRC)) \
+                     $(patsubst $(ROOT)/%.c,$(BUILD)/ui/%.o,$(UI_LVGL_SRC))
+
+audiobookshelf-ui: $(BUILD)/test_audiobookshelf_pages
+	$(BUILD)/test_audiobookshelf_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
+
+$(BUILD)/test_audiobookshelf_pages: $(AUDIOBOOKSHELFPAGE_OBJ)
+	$(CC) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+-include $(AUDIOBOOKSHELFPAGE_OBJ:.o=.d)
 
 # The Radio home page, the same tiled grid again: Language, Country, Genre and
 # Flylo's favs, in every language and every theme.
@@ -2102,7 +2237,7 @@ $(BUILD)/test_networkmusic_ui: $(NETWORKMUSIC_UI_OBJ)
 
 # Use the WASM paths in just these UI objects, on the same headless LVGL as
 # the native test. Native network backends are deliberately not linked.
-LAN_PREVIEW_SRC = tests/ui/test_streaming_preview.c src/gui/streaming/streaming.c \
+LAN_PREVIEW_SRC = tests/ui/test_streaming_preview.c src/gui/streaming/streaming.c src/gui/streaming/ytmusic_icon.c \
                   src/gui/streaming/networkmusicpage.c
 LAN_PREVIEW_SHARED = $(NETWORKMUSIC_UI_COMMON) $(ROOT)/src/system/net/networkcredentials.c \
                      $(ROOT)/src/system/core/json.c $(ROOT)/src/gui/shell/gridpage.c $(ROOT)/src/gui/shell/glassicons.c $(ROOT)/src/gui/pet/peticon.c \

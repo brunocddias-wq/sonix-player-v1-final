@@ -41,6 +41,7 @@
 #include "src/system/streaming/qobuzcache.h"
 #include "src/system/streaming/soundcloudcache.h"
 #include "src/system/streaming/streamkeep.h"
+#include "src/system/streaming/audiobookshelfstream.h"
 #include "src/system/streaming/subsonicstream.h"
 #include "src/system/streaming/tidalcache.h"
 #include "src/system/library/library.h"
@@ -188,6 +189,9 @@ static void queue_row_drop_thumb(queue_row_t *row) {
 	if (row->has_thumb) {
 		// The widget must stop pointing at the pixels before they go.
 		lv_image_set_src(row->icon, &icon_music2);
+		// The note can arrive as full-resolution art from an icon set; draw it
+		// at the built-in's visible size.
+		theme_icon_fit_scale(row->icon, &icon_music2, 32);
 		lv_obj_add_style(row->icon, &theme_style_icon, 0);
 		lv_obj_set_style_image_recolor_opa(row->icon, LV_OPA_COVER, 0);
 		cover_free(&row->thumb);
@@ -218,6 +222,7 @@ static void queue_row_paint_mark(queue_row_t *row) {
 	} else {
 		lv_image_set_src(row->icon, is_playing_row ? &icon_now_playing : &icon_music2);
 	}
+	theme_icon_fit_scale(row->icon, lv_image_get_src(row->icon), 32);
 	lv_obj_add_style(row->icon, &theme_style_icon, 0);
 	if (chosen || is_playing_row) {
 		lv_obj_set_style_image_recolor(row->icon, theme()->accent, 0);
@@ -1197,7 +1202,7 @@ static bool trackmenu_delete_path_allowed(const char *path) {
 	// downloads. Their own pages know when a cached file can be removed.
 	if (qobuzcache_owns(path) || tidalcache_owns(path) || jellyfincache_owns(path) ||
 		podcastcache_owns(path) || podcastcache_is_episode(path) || soundcloudcache_is_soundcloud_path(path) ||
-		subsonicstream_owns(path) || dlna_owns_path(path) || dlna_owns_playback()) {
+		subsonicstream_owns(path) || absstream_owns(path) || dlna_owns_path(path) || dlna_owns_playback()) {
 		return false;
 	}
 	airplay_state_t airplay;

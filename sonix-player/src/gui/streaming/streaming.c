@@ -12,6 +12,7 @@
 #include "src/gui/shell/theme.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/streaming/jellyfin_icon.h"
+#include "src/gui/streaming/audiobookshelfpage.h"
 #include "src/gui/streaming/jellyfinpage.h"
 #include "src/gui/streaming/networkmusicpage.h"
 #include "src/gui/streaming/podcastpage.h"
@@ -21,7 +22,12 @@
 #include "src/gui/streaming/soundcloudpage.h"
 #include "src/gui/streaming/tidalpage.h"
 #include "src/gui/streaming/subsonicpage.h"
+#include "src/gui/streaming/ytmusic_icon.h"
+#include "src/gui/streaming/ytmusicpage.h"
 #include "src/system/addons/addons.h"
+#include "src/system/device/system.h"
+#include "src/system/playback/device_state.h"
+#include "src/system/streaming/ytmusic.h"
 
 lv_obj_t *streaming_screen;
 
@@ -44,8 +50,10 @@ static const streaming_item_t tokyo_items[] = {
 	{"soundcloud", &icon_soundcloud_mark, THEME_SEMANTIC_AMBER, &soundcloud_screen, "soundcloud"},
 	{"tidal", &icon_tidal_mark, THEME_SEMANTIC_CYAN, &tidal_screen, "tidal"},
 	{"qobuz", &icon_qobuz_mark, THEME_SEMANTIC_PURPLE, &qobuz_screen, "qobuz"},
+	{"YouTube Music", &icon_ytmusic_mark, THEME_SEMANTIC_RED, &ytmusic_screen, "ytmusic"},
 	{"subsonic", &icon_music_note, THEME_SEMANTIC_BLUE, &subsonic_screen, "subsonic"},
 	{"jellyfin", &icon_jellyfin_mark, THEME_SEMANTIC_PURPLE, &jellyfin_screen, "jellyfin"},
+	{"audiobookshelf", &icon_book_headphones, THEME_SEMANTIC_AMBER, &audiobookshelf_screen, "audiobookshelf"},
 	{"Network folders", &icon_sub_folders_glyph, THEME_SEMANTIC_CYAN, &networkmusic_screen, NULL},
 };
 
@@ -84,6 +92,12 @@ static void streaming_refresh_theme(void) {
 }
 
 void streaming_init(gui_config_t *cfg) {
+	// YouTube Music core state: session cookie, likes, podcast marks.
+	// Initialised unconditionally so the config key can be attached later
+	// without a restart; the tile and page are only built when the addon is on.
+	ytmusic_init();
+	ytmusic_set_cache_root(storage_sd_root());
+
 	// Each service's pages are built only while its Plugins switch is on.
 	if (addons_enabled("qobuz")) {
 		qobuzpage_init(cfg);
@@ -100,8 +114,15 @@ void streaming_init(gui_config_t *cfg) {
 	if (addons_enabled("jellyfin")) {
 		jellyfinpage_init(cfg);
 	}
+	if (addons_enabled("audiobookshelf")) {
+		audiobookshelfpage_init(cfg);
+	}
 	if (addons_enabled("soundcloud")) {
 		soundcloudpage_init(cfg);
+	}
+	if (addons_enabled("ytmusic")) {
+		ytmusicpage_init(cfg);
+		device_state_add_prepare_cb(ytmusicpage_prepare_track);
 	}
 	// Both destinations exist on every build; only their LAN actions are native.
 	networkmusic_page_init(cfg);
@@ -110,14 +131,16 @@ void streaming_init(gui_config_t *cfg) {
 		{"soundcloud", &icon_menu_soundcloud, &soundcloud_screen, NULL},
 		{"tidal", &icon_menu_tidal, &tidal_screen, NULL},
 		{"qobuz", &icon_menu_qobuz, &qobuz_screen, NULL},
+		{"YouTube Music", &icon_ytmusic_mark, &ytmusic_screen, NULL},
 		{"radio", &icon_menu_radio, &radiopage_screen, NULL},
 		{"podcasts", &icon_menu_podcast, &podcast_screen, NULL},
 		{"subsonic", &icon_menu_streaming, &subsonic_screen, NULL},
 		{"jellyfin", &icon_jellyfin_menu, &jellyfin_screen, NULL},
+		{"audiobookshelf", &icon_book_headphones, &audiobookshelf_screen, NULL},
 		{"Network folders", &icon_menu_sub_folders, &networkmusic_screen, NULL},
 	};
 	const char *const all_addons[] = {
-		"soundcloud", "tidal", "qobuz", "radio", "podcasts", "subsonic", "jellyfin",
+		"soundcloud", "tidal", "qobuz", "ytmusic", "radio", "podcasts", "subsonic", "jellyfin", "audiobookshelf",
 		NULL, // Network folders is a native file client, not a streaming add-on.
 	};
 	grid_entry_t entries[sizeof(all_entries) / sizeof(all_entries[0])];

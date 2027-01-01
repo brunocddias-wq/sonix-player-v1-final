@@ -350,8 +350,9 @@ static audiobookdb_index_t *books_index_open(void) {
 static void row_show_glyph(row_t *row) {
 	lv_image_set_src(row->icon, &icon_book_headphones_row);
 	// The glyph is a 64 px bitmap. The V1's 48 px thumb box needs it drawn
-	// smaller, or it hangs out of the row; 176/256 of 64 px is 44 px.
-	lv_image_set_scale(row->icon, (uint32_t)bp_pick(176, LV_SCALE_NONE));
+	// smaller, or it hangs out of the row. Drawn at a fixed 44 px, derived
+	// from whatever source an icon set provides.
+	theme_icon_fit_scale(row->icon, &icon_book_headphones_row, bp_is_tempotec_v1() ? 44 : 64);
 	lv_obj_add_style(row->icon, &theme_style_icon, 0);
 	lv_obj_set_style_image_recolor_opa(row->icon, LV_OPA_COVER, 0);
 }
@@ -2418,10 +2419,11 @@ static void build_scan_page(gui_config_t *cfg) {
 	if (bp_is_tempotec_v1()) {
 		// The 128 px art with the labels and the bottom button is more than
 		// the 240x320 page holds: shrink both the drawing and its layout box,
-		// the way the menu tiles do (see gridpage.c).
+		// the way the menu tiles do (see gridpage.c). Drawn from the source's
+		// own resolution.
 		lv_obj_set_size(book, 80, 80);
 		lv_image_set_inner_align(book, LV_IMAGE_ALIGN_CENTER);
-		lv_image_set_scale(book, 160); // 80/128 of LV_SCALE_NONE
+		theme_icon_fit_scale(book, &icon_book_headphones, 80);
 	}
 
 	scan_count_label = lv_label_create(container);

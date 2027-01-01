@@ -50,6 +50,11 @@ static __thread char last_final_url[HTTP_URL_MAX];
 
 const char *http_last_final_url(void) { return last_final_url; }
 
+// Total size from the last response's Content-Range header, per thread.
+static __thread uint64_t last_content_range_total;
+
+uint64_t http_last_content_range_total(void) { return last_content_range_total; }
+
 static void clear_last_error(void) {
 	last_error[0] = '\0';
 }
@@ -549,6 +554,9 @@ static bool header_value(const char *headers, const char *name, char *out, size_
 				v++;
 			}
 			size_t len = strcspn(v, "\r\n");
+			while (len > 0 && (v[len - 1] == ' ' || v[len - 1] == '\t')) {
+				len--;
+			}
 			if (len >= out_size) {
 				len = out_size - 1;
 			}
@@ -773,6 +781,40 @@ static void host_header_value(const url_t *u, char *out, size_t size) {
 	}
 }
 
+// Resolve a Location header against the URL that answered with the redirect
+// (RFC 3986). Most podcast and CDN hops send an absolute https:// URL, but
+// relative ones are legal and a server that sends "next.mp3" or "//cdn/..."
+// must not be mistaken for an unparsable address.
+static void resolve_location(const url_t *u, const char *location, char *out, size_t size) {
+	const char *scheme = u->secure ? "https" : "http";
+	if (strncmp(location, "//", 2) == 0) {
+		snprintf(out, size, "%s:%s", scheme, location);
+		return;
+	}
+	if (location[0] == '/') {
+		snprintf(out, size, "%s://%s:%d%s", scheme, u->host, u->port, location);
+		return;
+	}
+	if (strstr(location, "://")) {
+		snprintf(out, size, "%s", location);
+		return;
+	}
+	char dir[HTTP_URL_PATH_MAX];
+	snprintf(dir, sizeof(dir), "%s", u->path);
+	char *q = strchr(dir, '?');
+	if (q) {
+		*q = '\0';
+	}
+	char *slash = strrchr(dir, '/');
+	if (slash) {
+		slash[1] = '\0';
+	} else {
+		dir[0] = '/';
+		dir[1] = '\0';
+	}
+	snprintf(out, size, "%s://%s:%d%s%s", scheme, u->host, u->port, dir, location);
+}
+
 static bool inflate_stream_into_body(const uint8_t *src, size_t src_len, size_t *consumed_out, body_t *out, int flags) {
 	tinfl_decompressor *decomp = malloc(sizeof(*decomp));
 	uint8_t *dict = malloc(TINFL_LZ_DICT_SIZE);
@@ -972,13 +1014,19 @@ static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *
 	// A body needs two more headers. Content-Length always, even at zero:
 	// without it a server expecting a body waits until its own timeout, and
 	// this is HTTP/1.0 where there is no other way to say where the body ends.
+	// Body-less mutation requests still need an explicit zero length: in
+	// particular, Kestrel rejects an HTTP/1.0 POST with no Content-Length.
 	char body_headers[128];
 	body_headers[0] = '\0';
+	bool mutation_method = strcasecmp(method, "POST") == 0 || strcasecmp(method, "PUT") == 0 ||
+					   strcasecmp(method, "PATCH") == 0 || strcasecmp(method, "DELETE") == 0;
 	if (req->body) {
 		snprintf(body_headers, sizeof(body_headers), "Content-Type: %s\r\nContent-Length: %zu\r\n",
 				 req->content_type && req->content_type[0] ? req->content_type
 														   : "application/x-www-form-urlencoded",
 				 body_len);
+	} else if (mutation_method) {
+		snprintf(body_headers, sizeof(body_headers), "Content-Length: 0\r\n");
 	}
 
 	const char *ua = req->user_agent && req->user_agent[0] ? req->user_agent : HTTP_USER_AGENT;
@@ -1209,18 +1257,14 @@ bool http_request(const char *url, const http_req_t *req, char **out, size_t *ou
 		// A relative Location keeps the scheme and authority it came from; an
 		// absolute one may switch between http and https, and plenty of hosts
 		// answer port 80 with nothing but a redirect to their https self.
-		if (location[0] == '/') {
-			char base[512];
-			snprintf(base, sizeof(base), "%s://%s:%d", u.secure ? "https" : "http", u.host, u.port);
-			snprintf(current, sizeof(current), "%s%s", base, location);
-		} else {
-			snprintf(current, sizeof(current), "%s", location);
-		}
+		resolve_location(&u, location, current, sizeof(current));
 		if (req && req->no_https_downgrade && u.secure && strncasecmp(current, "http://", 7) == 0) {
 			set_last_error("subsonic_https_downgrade");
 			return false;
 		}
 	}
+	fprintf(stderr, "http: too many redirects (%d)\n", HTTP_MAX_REDIRECTS);
+	set_last_error(tr("http_too_many_redirects"));
 	return false;
 }
 
@@ -1414,16 +1458,12 @@ bool http_stream_open_ex(http_stream_t *st, const char *url, int timeout_secs, c
 			free(location);
 			return false;
 		}
-		if (location[0] == '/') {
-			char base[512];
-			snprintf(base, sizeof(base), "%s://%s:%d", u.secure ? "https" : "http", u.host, u.port);
-			snprintf(current, HTTP_URL_MAX, "%s%s", base, location);
-		} else {
-			snprintf(current, HTTP_URL_MAX, "%s", location);
-		}
+		resolve_location(&u, location, current, HTTP_URL_MAX);
 	}
 	free(current);
 	free(location);
+	fprintf(stderr, "http: too many redirects (%d)\n", HTTP_MAX_REDIRECTS);
+	set_last_error(tr("http_too_many_redirects"));
 	return false;
 }
 

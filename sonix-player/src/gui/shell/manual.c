@@ -70,6 +70,8 @@ static const chapter_t CHAPTERS[] = {
 	{"streaming", "manual_ch_streaming", true},
 	{"subsonic", "manual_ch_subsonic", true},
 	{"jellyfin", "manual_ch_jellyfin", true},
+	{"audiobookshelf", "manual_ch_audiobookshelf", true},
+	{"ytmusic", "manual_ch_ytmusic", false},
 	{"podcasts", "manual_ch_podcasts", true},
 	{"audiobooks", "manual_ch_audiobooks", true},
 	{"connections", "manual_ch_connections", true},

@@ -219,11 +219,14 @@ bool theme_is_liquid_glass(void);
 // codec colours or balanced-output gold). The roles still come from the
 // active palette, so each keeps its own colours.
 bool theme_is_monochrome(void);
-// Tokyo Night, Amber on Black and OLED use the same function-matched icon and
-// compact V1 layouts. Their palettes and semantic hues remain distinct.
-// Appearance's "Tokyo layout for custom themes" switch opts a selected custom
-// palette into the same layouts; see theme_set_custom_tokyo_layout().
+// Use the original Dark/Light geometry with any palette and icon selection.
+bool theme_original_layout(void);
+void theme_set_original_layout(bool on);
+
+// Glyph selection is independent from the layout override. Compact layout
+// follows the theme/icon set unless the original layout is selected.
 bool theme_uses_function_glyphs(void);
+bool theme_uses_compact_layout(void);
 
 // Which icon family the tiles and list rows draw, independent of the layout
 // facet: the classic coloured artwork or the function glyphs. Follows the
@@ -240,10 +243,20 @@ theme_kind_t theme_get_kind(void);
 // An SD icon set (iconset.c) takes over the two colour decisions Tokyo Night
 // made: whether the interface draws function glyphs at all, and what colour
 // each role is. Registered by iconset_init(); NULL until then, which leaves
-// every theme exactly as it was.
+// every theme exactly as it was. The original-layout override does not change
+// the selected glyphs or their palette.
 typedef bool (*theme_glyph_mode_fn_t)(void);
 typedef bool (*theme_semantic_color_fn_t)(theme_semantic_t role, lv_color_t *out);
 void theme_set_icon_sources(theme_glyph_mode_fn_t glyphs, theme_semantic_color_fn_t semantic);
+// Whether a specific descriptor contains SD artwork, rather than built-in art.
+typedef bool (*theme_icon_art_fn_t)(const lv_image_dsc_t *source);
+void theme_set_icon_art_source(theme_icon_art_fn_t art);
+bool theme_icon_has_art(const lv_image_dsc_t *source);
+void theme_icon_fit_scale(lv_obj_t *icon, const lv_image_dsc_t *source, int drawn_px);
+// SD icon sets: called by the swap path (iconset.c) with the descriptors
+// whose geometry a load or unload re-measured. Refits every existing image
+// that draws them, so nothing on screen changes size across a swap.
+void theme_iconset_geometry_changed(const lv_image_dsc_t *const *dscs, int count);
 
 // Repaint after something outside a palette change moved pixels under the
 // styles: an SD icon set swapping the glyphs, for one. The palette-change

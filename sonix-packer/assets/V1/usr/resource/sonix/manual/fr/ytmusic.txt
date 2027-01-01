@@ -1,0 +1,24 @@
+YouTube Music cherche et lit la musique du catalogue YouTube Music. Ce n'est pas un service officiel de Google : il fonctionne comme le site et peut s'arrêter si Google change quelque chose.
+
+Démarrer
+1. Activez YouTube Music dans Réglages > Plugins et connectez le Wi-Fi.
+2. Ouvrez Streaming > YouTube Music. Aucun compte n'est nécessaire pour chercher, explorer ou écouter.
+La clé d'accès du site est récupérée automatiquement. En cas d'échec, la roue dentée permet de la fournir depuis la carte.
+
+Accueil
+Explorer : la vitrine, une ligne par carrousel. Top titres : les classements. Favoris : vos j'aime et les titres marqués d'un cœur sur le V1. Podcasts : recherche et épisodes. La loupe cherche titres, albums et playlists.
+
+Écouter
+Touchez un titre pour le lire. Il démarre quand une partie est arrivée et le reste se télécharge derrière ; l'écran montre la progression.
+
+Favoris
+Le cœur du lecteur et le menu de la ligne gardent le titre sur le V1 seulement. Votre compte Google n'est pas modifié. Avec une session importée, les j'aime du compte apparaissent aussi.
+
+Compte (facultatif)
+Pas de connexion Google. Pour voir les j'aime et playlists du compte : connectez-vous à music.youtube.com sur un ordinateur, exportez les cookies (cookies.txt) ou copiez la ligne Cookie, enregistrez-la sous ytmusic_session.txt à la racine de la carte, puis touchez Importer une session depuis la carte dans la roue dentée. Si cela cesse de marcher, importez-en une nouvelle.
+
+Roue dentée
+Source de lecture (automatique, relais sur votre réseau ou cet appareil seul), minuterie, qualité audio (Haute ou Standard), région et langue des recommandations, lignes de l'accueil.
+
+Limites
+Lecture par le réseau avec cache temporaire ; l'usage hors ligne n'est pas garanti.

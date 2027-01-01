@@ -26,6 +26,7 @@
 
 #include "src/system/audio/alsa-controls.h"
 #include "src/system/audio/audio.h"
+#include "src/system/audio/powersound.h"
 #include "src/system/audio/headset.h"
 #include "src/system/audio/tapepads.h"
 #include "src/system/audio/taperecorder.h"
@@ -37,6 +38,8 @@
 #include "src/system/remote/sonixlink.h"
 #include "src/system/streaming/qobuzcache.h"
 #include "src/system/streaming/qobuzdl.h"
+#include "src/system/streaming/audiobookshelfdl.h"
+#include "src/system/streaming/audiobookshelfstream.h"
 #include "src/system/streaming/subsonicstream.h"
 #include "src/system/streaming/subsonicdl.h"
 #include "src/system/streaming/podcastcache.h"
@@ -866,7 +869,7 @@ static bool streaming_playback_active(void) {
 	if (!path[0]) {
 		return false;
 	}
-	return subsonicstream_owns(path) || qobuzcache_owns(path) || tidalcache_owns(path) ||
+	return subsonicstream_owns(path) || absstream_owns(path) || qobuzcache_owns(path) || tidalcache_owns(path) ||
 		   soundcloudcache_is_soundcloud_path(path) || jellyfincache_owns(path) || podcastcache_owns(path);
 }
 
@@ -883,7 +886,8 @@ static bool wifi_in_use(void) {
 	// A scan or a connect in flight counts as use: parking the radio out from
 	// under wpa_supplicant mid-association leaves the driver to sort out a
 	// teardown it did not expect.
-	return networkmusic_busy() || subsonic_api_busy() || subsonicstream_network_wanted() || subsonicdl_busy() || soundcloud_api_busy() ||
+	return networkmusic_busy() || subsonic_api_busy() || subsonicstream_network_wanted() || subsonicdl_busy() ||
+		   abs_api_busy() || absstream_network_wanted() || absdl_busy() || soundcloud_api_busy() ||
 		   soundcloudcache_downloading() || soundcloudpage_waiting_for_track() || jellyfin_api_busy() ||
 		   jellyfincache_downloading() || jellyfinpage_waiting_for_track() || jellyfinpage_download_busy() ||
 		   wifi_busy() || wifi_scan_running() ||
@@ -1284,8 +1288,12 @@ void power_shutdown(void) {
 	// its unused socket while its amplifier is still powered, avoiding a pop in
 	// the connected headphones during shutdown.
 	power_screen_off();
-	// And the status LED, faded out rather than cut: the screen is already dark,
-	// so this is the last thing the device says on its way down.
+	// The screen is dark; start audible feedback before the optional LED fade
+	// or the terminal DAC mute so it is not delayed or cut off.
+	powersound_result_t sound = powersound_play(POWERSOUND_OFF, true);
+	if (sound == POWERSOUND_MISSING || sound == POWERSOUND_INVALID) {
+		fprintf(stderr, "power sound: custom power-off file %s\n", sound == POWERSOUND_MISSING ? "missing" : "invalid");
+	}
 	led_shutdown();
 	if (!audio_prepare_poweroff()) {
 		fprintf(stderr, "power: audio did not quiesce completely before shutdown\n");
