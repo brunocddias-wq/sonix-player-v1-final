@@ -1,6 +1,6 @@
-# Sonix 1.9.13 (candidata, pré-lançamento)
+# Sonix 1.9.13
 
-NÃO é a versão estável: a 1.9.12 continua sendo a Latest. Instalação manual pelo SD.
+Versão oferecida por OTA (Latest) e também instalável manualmente pelo SD. A 2.0.0 continua como pré-release.
 
 Conteúdo idêntico ao da 2.0.0 (base oficial TempoTec 1.4 + melhorias do upstream + YouTube Music + todas as nossas criações); mudam só a versão interna e os metadados. A 2.0.0 definitiva será decidida depois da validação no V1 físico.
 
