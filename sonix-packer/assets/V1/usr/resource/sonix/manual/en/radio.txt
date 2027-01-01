@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Listening to internet radio stations.
+
+HOW TO USE
+In Streaming → Radio, pick by language, country or genre. The corner shortcuts open Favourites, Recent, Custom stations and Search.
+
+REQUIREMENTS
+Wi-Fi connected.

@@ -1,0 +1,14 @@
+PARA QUE SERVE
+Coletar informação para relatar um problema.
+
+COMO FAZER
+1. Configurações → Sistema → Sobre: toque 5 vezes em Número da compilação para ligar as opções do desenvolvedor.
+2. Opções do desenvolvedor → Salvar log no microSD → ligado.
+3. Reproduza o problema e espere 2 ou 3 segundos.
+4. Pegue o arquivo .local/sonix_player.log na raiz do cartão (pasta oculta).
+
+ATENÇÃO
+O log só registra depois de ligado e cresce sem limite: apague antes de reproduzir e desligue depois. Se o aparelho reiniciou, envie o log depois da reinicialização.
+
+PROCESSOS
+Mostra o uso de memória do aparelho.

@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Ajuste de som com presets próprios.
+
+COMO USAR
+Escolha ou salve presets; cada um é um arquivo pequeno no cartão (pasta .local/MSEB).

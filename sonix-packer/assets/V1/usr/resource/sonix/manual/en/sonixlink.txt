@@ -1,0 +1,14 @@
+WHAT IT IS FOR
+Controlling the V1's player from the SonixLink app on your phone: play, pause, change track and more, without touching the V1.
+
+HOW TO USE
+1. Connect the V1 and the phone: on the same Wi-Fi or over Bluetooth.
+2. Connections → SonixLink → switch SonixLink on.
+3. Open the SonixLink app on the phone and connect to the V1.
+SonixLink stays on when you leave the page; switch it off here when you do not need it.
+
+REQUIREMENTS
+Wi-Fi or Bluetooth on, on both the V1 and the phone.
+
+LIMITS
+The app is separate from the firmware. Use it only on networks you trust.

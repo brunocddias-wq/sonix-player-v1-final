@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Searching and playing music from SoundCloud.
+
+HOW TO USE
+In Streaming → SoundCloud, use the search in the corner or open Liked tracks, Reposts and Playlists. An account is optional and is set up in Account settings.
+
+REQUIREMENTS
+Wi-Fi connected. The service can be switched off in Settings → Plugins.

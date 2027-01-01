@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Playing Qobuz on the V1, with your account.
+
+HOW TO USE
+In Streaming → Qobuz, sign in with your account and browse or search for music. In the Qobuz settings you choose the quality.
+
+REQUIREMENTS
+A Qobuz account, application keys (see Settings → Plugins and the set-up from the stock firmware) and Wi-Fi connected.

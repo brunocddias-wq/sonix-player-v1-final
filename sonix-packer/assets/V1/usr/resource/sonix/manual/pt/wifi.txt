@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Conectar o V1 a uma rede Wi-Fi.
+
+COMO USAR
+Conexões → Wi-Fi → ligue o Wi-Fi, escolha a rede e digite a senha.
+
+PARA QUE PRECISA
+Streaming, CarPlay, AirPlay, DLNA, Transferência, SonixLink e as atualizações usam o Wi-Fi.

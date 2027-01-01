@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Atualizar a biblioteca quando você copia músicas novas para o cartão.
+
+COMO USAR
+Toque em Escanear e espere. Com Detectar mudanças ligado, o V1 também confere o cartão quando uma transferência termina.

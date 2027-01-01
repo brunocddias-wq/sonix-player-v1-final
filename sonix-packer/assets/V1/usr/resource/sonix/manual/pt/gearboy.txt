@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Jogar jogos de Game Boy (GB) e Game Boy Color (GBC) no emulador Gearboy, quando incluído.
+
+COMO USAR
+Escolha GB ou GBC, abra o jogo da lista e jogue. A engrenagem abre os ajustes do emulador.

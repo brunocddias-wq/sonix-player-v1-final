@@ -1,0 +1,14 @@
+PARA QUE SERVE
+Controlar o player do V1 pelo app SonixLink no celular: tocar, pausar, trocar de faixa e mais, sem pegar no V1.
+
+COMO USAR
+1. Conecte o V1 e o celular: pelo mesmo Wi-Fi ou por Bluetooth.
+2. Conexões → SonixLink → ligue a chave SonixLink.
+3. Abra o app SonixLink no celular e conecte-se ao V1.
+O SonixLink continua ligado ao sair da tela; desligue aqui quando não precisar.
+
+REQUISITOS
+Wi-Fi ou Bluetooth ligado no V1 e no celular.
+
+LIMITES
+O app é separado do firmware. Use só em redes de confiança.

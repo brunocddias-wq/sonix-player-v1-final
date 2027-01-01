@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Sending what you listen to to Last.fm (scrobbling).
+
+HOW TO USE
+Sign in with your account on the Last.fm page. After that, tracks are recorded automatically.
+
+REQUIREMENTS
+A Last.fm account and Wi-Fi connected. It can be switched off in Settings → Plugins.

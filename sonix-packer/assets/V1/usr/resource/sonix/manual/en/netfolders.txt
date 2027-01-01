@@ -1,0 +1,13 @@
+WHAT IT IS FOR
+Downloading music from a server of yours to the microSD card.
+
+HOW TO USE
+1. In Streaming → Network folders, choose WebDAV or FTP.
+2. Enter the server address, user name and password.
+3. Browse the folders and download music to the card.
+
+TIP
+Use HTTPS (WebDAV) or FTPS for an encrypted connection.
+
+REQUIREMENTS
+Wi-Fi connected and a microSD card.

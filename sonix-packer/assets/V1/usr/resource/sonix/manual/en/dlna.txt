@@ -1,0 +1,10 @@
+WHAT IT IS FOR
+Sending tracks from your phone or another app to the V1 over DLNA.
+
+HOW TO USE
+1. Connections → DLNA → switch on.
+2. Use a DLNA app on your phone and send tracks to the V1.
+It needs a microSD card: the received track is written there (Downloading the track... / Playing from DLNA). It stays on when you leave the screen.
+
+REQUIREMENTS
+Wi-Fi connected and devices on the same network.

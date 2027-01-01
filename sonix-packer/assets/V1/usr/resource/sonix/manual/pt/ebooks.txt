@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Ler livros em EPUB no V1.
+
+COMO USAR
+Coloque os arquivos EPUB no cartão e toque no livro para ler. Os botões do canto abrem os marcadores e os ajustes de leitura (barra de leitura e outros).

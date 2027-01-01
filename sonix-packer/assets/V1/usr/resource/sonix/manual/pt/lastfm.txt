@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Enviar ao Last.fm o que você ouve (scrobble).
+
+COMO USAR
+Entre com a sua conta na página Last.fm. Depois as faixas são registradas sozinhas.
+
+REQUISITOS
+Conta no Last.fm e Wi-Fi conectado. Pode ser desligado em Configurações → Plugins.

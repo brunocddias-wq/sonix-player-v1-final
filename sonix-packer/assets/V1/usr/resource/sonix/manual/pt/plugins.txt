@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Ligar ou desligar módulos opcionais.
+
+COMO USAR
+Configurações → Plugins lista serviços de streaming, Tag Manager, Tape Deck, Vault, calculadora, notas, EQ e outros. Um módulo desligado não é carregado, libera memória e some dos menus. A mudança vale após reiniciar.

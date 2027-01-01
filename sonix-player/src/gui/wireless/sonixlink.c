@@ -813,7 +813,7 @@ void sonixlink_page_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
 
 	lv_obj_t *container = settingsrow_page(sonixlink_screen, cfg, "sonixlink");
-	manual_attach_help(sonixlink_screen, settingsrow_page_title(sonixlink_screen), cfg, "transfer", 0, 0);
+	manual_attach_help(sonixlink_screen, settingsrow_page_title(sonixlink_screen), cfg, "sonixlink", 0, 0);
 
 	settingsrow_toggle(container, "sonixlink", &toggle, toggle_changed_cb);
 

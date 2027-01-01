@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Equalizador paramétrico, com a curva de resposta e as bandas.
+
+COMO USAR
+Edite cada banda e salve presets. Permite buscar perfis AutoEq para o seu fone.
+
+DICA
+EQ, PEQ e MSEB atuam sobre o mesmo sinal: evite reforçar nos três.

@@ -2730,7 +2730,7 @@ void qobuzpage_init(gui_config_t *cfg) {
 	// Three buttons top right: settings, search and downloads. The title
 	// must be told the corner is taken, otherwise its text runs under them.
 	qobuz_cfg = cfg;
-	help_btn = manual_attach_help(qobuz_screen, NULL, cfg, "streaming", 3, 0);
+	help_btn = manual_attach_help(qobuz_screen, NULL, cfg, "qobuz", 3, 0);
 	settings_btn = corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	search_btn = corner_button(cfg, 1, &icon_search, open_search_cb);
     dl_btn = corner_button(cfg, 2, &icon_download, open_dl_history_cb);

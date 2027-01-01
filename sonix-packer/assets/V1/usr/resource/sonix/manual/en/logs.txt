@@ -1,0 +1,14 @@
+WHAT IT IS FOR
+Collecting information to report a problem.
+
+HOW
+1. Settings → System → About: tap Build number 5 times to switch on developer options.
+2. Developer options → Save log to microSD → on.
+3. Reproduce the problem and wait 2 or 3 seconds.
+4. Take the .local/sonix_player.log file from the root of the card (hidden folder).
+
+WARNING
+The log only records once switched on and grows without limit: delete it before reproducing and switch it off afterwards. If the device restarted, send the log after the restart.
+
+PROCESSES
+Shows the device's memory use.

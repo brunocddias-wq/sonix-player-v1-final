@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Ligar o Bluetooth do V1 e conectar fones e outros aparelhos.
+
+COMO USAR
+1. Conexões → Bluetooth → ligue o Bluetooth.
+2. Procure o aparelho, pareie e conecte.
+3. Em Áudio Bluetooth você ajusta o codec usado. AirPods têm uma página própria.
+O modo receptor (o V1 recebendo áudio do celular) está em Conexões → DAC via Bluetooth.

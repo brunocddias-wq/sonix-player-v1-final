@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Manter inteiros os nomes de artista que contêm um símbolo que divide artistas.
+
+COMO USAR
+Toque em + e adicione o nome; ele permanece inteiro na biblioteca.

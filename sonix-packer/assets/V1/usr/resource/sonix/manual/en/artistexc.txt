@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Keeping artist names whole when they contain a symbol that splits artists.
+
+HOW TO USE
+Tap + and add the name; it stays whole in the library.

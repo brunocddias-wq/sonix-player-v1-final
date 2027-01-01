@@ -1,0 +1,6 @@
+PARA QUE SERVE
+Navegar pelas pastas e arquivos do cartão microSD.
+
+COMO USAR
+- Toque numa pasta para abrir.
+- O botão + cria algo novo; o menu (três pontos) de cada item mostra as ações dele.

@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Ver o cartão como ele é, pasta por pasta.
+
+COMO USAR
+Toque numa pasta para abrir e numa faixa para tocar. Os botões do canto voltam à raiz e tocam em ordem aleatória; ao selecionar faixas, aparecem as ações para elas.

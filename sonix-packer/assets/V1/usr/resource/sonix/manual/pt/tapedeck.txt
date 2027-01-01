@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Gravar memos de voz e usar um sampler de 16 pads (Tape Deck).
+
+COMO USAR
+Grava em WAV 48 kHz mono por um microfone USB ou dongle USB-C com entrada. Não há microfone embutido.
+
+REQUISITOS
+Precisa ser ativado em Configurações → Plugins.

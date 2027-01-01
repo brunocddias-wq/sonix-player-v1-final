@@ -131,7 +131,7 @@ static void loaded_cb(lv_event_t *e) {
 static void build_page(gui_config_t *cfg) {
 	page_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(page_screen, cfg, "listenbrainz");
-	manual_register_page("listenbrainz", page_screen, "scrobble");
+	manual_register_page("listenbrainz", page_screen, "listenbrainz");
 
 	settingsrow_toggle(container, "listenbrainz_scrobble", &enabled_switch, enabled_cb);
 	settingsrow_add(container, "listenbrainz_account", &account_value, account_cb, NULL);

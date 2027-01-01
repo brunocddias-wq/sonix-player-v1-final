@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Ver o estado da bateria e comparar configurações.
+
+COMO USAR
+Configurações → Sistema → Perfil da bateria mostra nível, tensão e limite de carga, e compara duas configurações de reprodução com estimativas.
+
+LIMITES
+São estimativas, não corrente medida.

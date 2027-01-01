@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Switching optional modules on or off.
+
+HOW TO USE
+Settings → Plugins lists streaming services, Tag Manager, Tape Deck, Vault, calculator, notes, EQ and more. A module switched off is not loaded, frees memory and disappears from the menus. The change applies after a restart.

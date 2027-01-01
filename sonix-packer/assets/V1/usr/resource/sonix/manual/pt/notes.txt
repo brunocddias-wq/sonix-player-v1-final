@@ -1,0 +1,5 @@
+PARA QUE SERVE
+Escrever e guardar notas de texto no V1.
+
+COMO USAR
+Toque em Nova nota para escrever; toque numa nota para abrir e editar. Pode ser desligado em Configurações → Plugins.

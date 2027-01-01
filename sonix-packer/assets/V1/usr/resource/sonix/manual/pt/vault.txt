@@ -1,0 +1,8 @@
+PARA QUE SERVE
+Guardar senhas protegidas por um PIN.
+
+COMO USAR
+Crie um PIN de 4 a 12 dígitos e adicione as entradas (até 200). Nada vai para a nuvem.
+
+ATENÇÃO
+Não há recuperação: se esquecer o PIN, perde tudo.

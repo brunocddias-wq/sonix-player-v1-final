@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Correcting a volume difference between left and right.
+
+HOW TO USE
+Adjust until the sound is centred.

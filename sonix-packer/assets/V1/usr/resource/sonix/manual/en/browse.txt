@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Seeing the card as it is, folder by folder.
+
+HOW TO USE
+Tap a folder to open it and a track to play it. The corner buttons go back to the root and shuffle; when you select tracks, the actions for them appear.

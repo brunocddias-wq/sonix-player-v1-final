@@ -1,0 +1,2 @@
+WHAT IT IS FOR
+A small virtual pet on the screen that you can customise.

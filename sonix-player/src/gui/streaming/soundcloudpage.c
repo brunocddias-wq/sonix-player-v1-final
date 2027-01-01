@@ -1905,7 +1905,7 @@ void soundcloudpage_init(gui_config_t *cfg) {
 	soundcloud_screen = make_screen();
 	settingsrow_title(soundcloud_screen, cfg, "soundcloud");
 	settingsrow_title_corner_slots(settingsrow_page_title(soundcloud_screen), cfg, 3);
-	manual_attach_help(soundcloud_screen, NULL, cfg, "streaming", 2, 0);
+	manual_attach_help(soundcloud_screen, NULL, cfg, "soundcloud", 2, 0);
 	add_corner_btn(soundcloud_screen, cfg, 0, &icon_music_settings, open_settings_cb);
 	add_corner_btn(soundcloud_screen, cfg, 1, &icon_search, open_search_cb);
 

@@ -1,0 +1,8 @@
+WHAT IT IS FOR
+Recording voice memos and using a 16-pad sampler (Tape Deck).
+
+HOW TO USE
+It records 48 kHz mono WAV through a USB microphone or a USB-C dongle with an input. There is no built-in microphone.
+
+REQUIREMENTS
+It must be switched on in Settings → Plugins.

@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+Choosing the digital filter of the audio converter (DAC).
+
+HOW TO USE
+Tap the filter you prefer; the effects are subtle, compare by listening.

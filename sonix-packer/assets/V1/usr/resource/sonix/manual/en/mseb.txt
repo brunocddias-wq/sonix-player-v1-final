@@ -1,0 +1,5 @@
+WHAT IT IS FOR
+A sound adjustment with its own presets.
+
+HOW TO USE
+Pick or save presets; each one is a small file on the card (.local/MSEB folder).
