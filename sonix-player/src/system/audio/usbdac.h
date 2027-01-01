@@ -48,7 +48,7 @@ typedef struct {
 	int sample_rate; // what the host chose, not what was requested
 	int bits;		 // 32 for PCM, 1 for DSD
 	int channels;
-	bool dsd;
+	bool dsd; // native DSD flag or DoP marker sequence detected in 24-bit PCM
 	bool low_latency_fallback; // ALSA refused the smaller buffer; the standard buffer is in use
 	int output_mode;		 // USBDAC_OUTPUT_PO / _PHONE in force
 	bool output_mode_changed; // set by a live switch; the worker reopens for it
