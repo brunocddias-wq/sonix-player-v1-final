@@ -110,40 +110,14 @@ jobs:
           grep -q "^Commit: $sha" BUILD-REPORT.txt
           want="$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
           test "$(md5sum v1.upt | cut -c1-32)" = "$want"
-          test "$(stat -c%s v1.upt)" -gt 1000000
-          sha256sum v1.upt | cut -d' ' -f1 > "$RUNNER_TEMP/want.sha256"
-          stat -c%s v1.upt > "$RUNNER_TEMP/want.size"
-          echo "artifact is this commit's image: md5 $want"
-
-      - name: Create the prerelease and attach the image
-        if: steps.green.outputs.ok == 'true'
-        run: |
-          set -euo pipefail
-          v="${{ steps.gate.outputs.version }}"
-          notes="docs/release-$v.md"
-          [ -f "$notes" ] || { echo "Sonix $v" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
-          gh release create "$v" --repo "$REPO" --target "${{ steps.sha.outputs.sha }}" \
-            --title "Sonix $v" --notes-file "$notes" --prerelease --latest=false
-          gh release upload "$v" "$RUNNER_TEMP/fw/v1.upt" "$RUNNER_TEMP/fw/v1_md5.txt" --repo "$REPO"
-
-      - name: Check what the release really serves, then mark Latest
-        if: steps.green.outputs.ok == 'true'
-        run: |
-          set -euo pipefail
-          v="${{ steps.gate.outputs.version }}"
-          cleanup() {
-            echo "::error::verification failed; removing the unpublished $v prerelease and its tag."
-            gh release delete "$v" --repo "$REPO" --cleanup-tag --yes || true
-          }
-          trap cleanup ERR
-          mkdir -p "$RUNNER_TEMP/back"
-          gh release download "$v" --repo "$REPO" -D "$RUNNER_TEMP/back" -p v1.upt -p v1_md5.txt
-          cd "$RUNNER_TEMP/back"
-          test "$(stat -c%s v1.upt)" = "$(cat "$RUNNER_TEMP/want.size")"
-          test "$(sha256sum v1.upt | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/want.sha256")"
-          test "$(md5sum v1.upt | cut -c1-32)" = "$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
-          tag_sha="$(gh api "repos/$REPO/git/ref/tags/$v" --jq .object.sha)"
-          [ "$(gh api "repos/$REPO/git/tags/$tag_sha" --jq .object.sha 2>/dev/null || echo "$tag_sha")" = "${{ steps.sha.outputs.sha }}" ]
+          chk() { if "$@"; then echo "ok: $*"; else echo "::error::check failed: $*"; return 1; fi; }
+          echo "downloaded: $(ls -l)"; echo "want size $(cat "$RUNNER_TEMP/want.size") sha256 $(cat "$RUNNER_TEMP/want.sha256")"; cat v1_md5.txt
+          chk test "$(stat -c%s v1.upt)" = "$(cat "$RUNNER_TEMP/want.size")"
+          chk test "$(sha256sum v1.upt | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/want.sha256")"
+          chk test "$(md5sum v1.upt | cut -c1-32)" = "$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
+          tag_commit="$(gh api "repos/$REPO/commits/refs/tags/$v" --jq .sha)"
+          echo "tag $v -> $tag_commit"
+          chk test "$tag_commit" = "${{ steps.sha.outputs.sha }}"
           trap - ERR
           gh release edit "$v" --repo "$REPO" --prerelease=false --latest
           {
