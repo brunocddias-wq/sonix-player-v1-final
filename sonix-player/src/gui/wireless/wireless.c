@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "lvgl/lvgl.h"
+#include "src/gui/shell/profile_style.h"
 
 #include "src/gui/board_profile.h"
 #include "src/gui/bluetooth/btsettings.h"
@@ -428,7 +429,7 @@ static void tokyo_panel_build(gui_config_t *cfg) {
 }
 
 static void wireless_refresh_theme(void) {
-	bool tokyo_v1 = bp_is_tempotec_v1() && theme_uses_function_glyphs();
+	bool tokyo_v1 = bp_is_tempotec_v1() && profile_list_menu();
 	if (wireless_grid) {
 		lv_obj_set_hidden(wireless_grid, tokyo_v1);
 	}

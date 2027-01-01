@@ -49,11 +49,10 @@ static int grid_gap(void) { return compact_grid() ? 6 : GRID_GAP; }
 typedef struct {
 	lv_obj_t *grid;
 	int count;
-	// Opt-in (gridpage_set_adaptive): the page may lay itself out as one wide
-	// column of full-width rows when its captions would not fit a tile.
-	bool adaptive;
-	bool force_wide;
-	bool wide;
+	// Set for the navigation sub-menus (everything but the home grid): the
+	// shared caption fit below sizes their tiles. The shape (columns x rows) a
+	// page was built with is kept so a theme or menu-size change can redo it.
+	bool fit;
 	gui_config_t *cfg;
 	int columns;
 	int rows;
@@ -69,7 +68,8 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page);
 static gridpage_theme_page_t *gridpage_theme_page_for(lv_obj_t *grid);
 static void gridpage_layout_page(gridpage_theme_page_t *page);
 static bool lone_last_tile(int count, int columns, int rows, int i);
-static void gridpage_fit_wide_label(lv_obj_t *tile);
+static void gridpage_fit_labels(gridpage_theme_page_t *page);
+static void gridpage_size_tiles(gridpage_theme_page_t *page, int tile_h);
 
 static void unavailable_cb(lv_event_t *e) {
 	if (player_sheet_drag_active() || switcher_back_drag_active() || coverflow_drag_active()) {
@@ -394,93 +394,37 @@ static void gridpage_classic_icon(const char *label, const lv_image_dsc_t **icon
 
 
 // ---------------------------------------------------------------------------
-// Wide rows
+// One layout rule for every tiled menu
 //
-// A tile is about 110 px wide on the V1, and a caption cut with an ellipsis
-// ("Transfer...") is a destination nobody can read. A page that opts in with
-// gridpage_set_adaptive() lays itself out as one column of full-width rows --
-// picture on the left, the whole name beside it -- when any caption would not
-// fit its tile, and More always does, since twenty destinations never fit a
-// grid. Rows are 54 px high on the large menu and 46 px on the compact one,
-// both comfortable touch targets, and the page scrolls.
+// A theme is either a grid theme or a list theme (profile_list_menu()); a menu
+// never changes between the two because a caption is long. Tiles keep the
+// shape the page was built with -- two columns -- and a caption that does not
+// fit on one line wraps on to a second (a third at most) at a word boundary,
+// never with an ellipsis. Wrapping makes every tile of the page one line taller
+// (a page has one tile height, so its rows stay aligned) and the page scrolls
+// when that no longer fits the screen. Pages with more tiles than the screen
+// holds scroll the same way.
 // ---------------------------------------------------------------------------
 
-static bool wide_large_menu(void) { return config_get_bool("ui", "large_menu", true); }
-static int wide_row_height(void) { return wide_large_menu() ? 54 : 46; }
-
-static bool labels_overflow(const gridpage_theme_page_t *page, int avail) {
-	const lv_font_t *font = bp_tile_label_font();
-	for (int i = 0; i < page->count; i++) {
-		lv_point_t size;
-		lv_text_get_size(&size, tr(page->labels[i]), font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-		if (size.x > avail) {
-			return true;
-		}
-	}
-	return false;
-}
-
-// The largest size of the name that still fits on one line; a name that fits
-// at none of them wraps on to a second line instead of losing its tail.
-static void gridpage_fit_wide_label(lv_obj_t *tile) {
-	lv_obj_t *label = tile_label_object(tile);
-	if (!label) {
-		return;
-	}
-	static const lv_font_t *const steps[] = {&font_ui_20, &font_ui_18, &font_ui_16, &font_ui_14};
-	int width = lv_obj_get_width(label);
-	const char *text = lv_label_get_text(label);
-	size_t first = wide_large_menu() ? 0 : 2;
-	const lv_font_t *chosen = steps[3];
-	bool fits = false;
-	for (size_t i = first; i < sizeof(steps) / sizeof(steps[0]); i++) {
-		lv_point_t size;
-		lv_text_get_size(&size, text, steps[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-		if (size.x <= width) {
-			chosen = steps[i];
-			fits = true;
-			break;
-		}
-	}
-	lv_obj_set_style_text_font(label, chosen, 0);
-	if (fits) {
-		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_height(label, lv_font_get_line_height(chosen));
-	} else {
-		lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
-		lv_obj_set_height(label, LV_SIZE_CONTENT);
-	}
-}
-
-// Sizes the tiles of an adaptive page: a grid of `columns` x `rows` while every
-// caption fits, otherwise one wide column. Returns whether the shape changed.
-static void gridpage_layout_page(gridpage_theme_page_t *page) {
-	if (!page || !page->grid || !page->cfg || !page->adaptive) {
-		return;
-	}
+static int gridpage_geometry(const gridpage_theme_page_t *page, int *tile_w, int *usable_w, int *usable_h) {
 	gui_config_t *cfg = page->cfg;
 	int gap = grid_gap();
 	int top = settingsrow_content_top(cfg);
-	int usable_w = (int)cfg->screen_width - 2 * (int)cfg->padding;
-	int usable_h = ((int)cfg->screen_height - top) - 2 * (int)cfg->padding;
-	int columns = page->columns;
-	int tile_w = (usable_w - (columns - 1) * gap) / columns;
-	// Side by side (function-glyph themes) the picture shares the tile's row
-	// with the name; stacked, the name has the tile to itself.
-	int avail = tile_w - (theme_uses_function_glyphs() ? 40 : 8);
-	page->wide = compact_grid() && (page->force_wide || labels_overflow(page, avail));
+	*usable_w = (int)cfg->screen_width - 2 * (int)cfg->padding;
+	*usable_h = ((int)cfg->screen_height - top) - 2 * (int)cfg->padding;
+	*tile_w = (*usable_w - (page->columns - 1) * gap) / page->columns;
+	return (*usable_h - (page->rows - 1) * gap) / page->rows;
+}
 
-	int rows = page->rows;
-	int tile_h = (usable_h - (rows - 1) * gap) / rows;
-	if (page->wide) {
-		columns = 1;
-		tile_w = usable_w;
-		tile_h = wide_row_height();
-		rows = LV_MAX(1, (usable_h + gap) / (tile_h + gap));
-	}
-
+// Sizes every tile to tile_h and turns scrolling on when the rows no longer
+// fit the panel.
+static void gridpage_size_tiles(gridpage_theme_page_t *page, int tile_h) {
+	int tile_w, usable_w, usable_h;
+	gridpage_geometry(page, &tile_w, &usable_w, &usable_h);
+	int gap = grid_gap();
 	int count = (int)lv_obj_get_child_count(page->grid);
-	bool scroll = count > columns * rows;
+	int line_rows = (count + page->columns - 1) / page->columns;
+	bool scroll = line_rows * tile_h + (line_rows - 1) * gap > usable_h;
 	lv_obj_set_scrollable(page->grid, scroll);
 	if (scroll) {
 		lv_obj_set_scroll_dir(page->grid, LV_DIR_VER);
@@ -490,23 +434,132 @@ static void gridpage_layout_page(gridpage_theme_page_t *page) {
 	}
 	for (int i = 0; i < count; i++) {
 		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
-		lv_obj_set_size(tile, !page->wide && lone_last_tile(count, columns, rows, i) ? usable_w : tile_w, tile_h);
+		bool lone = lone_last_tile(count, page->columns, page->rows, i);
+		lv_obj_set_size(tile, lone ? usable_w : tile_w, tile_h);
 	}
 	lv_obj_update_layout(page->grid);
 }
 
-void gridpage_set_adaptive(lv_obj_t *grid, gui_config_t *cfg, int columns, int rows, bool force_wide) {
-	gridpage_theme_page_t *page = gridpage_theme_page_for(grid);
-	if (!page || !cfg || columns < 1 || rows < 1) {
+static bool tile_is_horizontal(lv_obj_t *tile) {
+	return lv_obj_get_style_flex_flow(tile, LV_PART_MAIN) == LV_FLEX_FLOW_ROW;
+}
+
+static int longest_word_px(const char *text, const lv_font_t *font) {
+	int best = 0;
+	const char *p = text;
+	while (*p) {
+		while (*p == ' ') {
+			p++;
+		}
+		const char *q = p;
+		while (*q && *q != ' ') {
+			q++;
+		}
+		if (q > p) {
+			char word[96];
+			size_t n = (size_t)(q - p) < sizeof(word) - 1 ? (size_t)(q - p) : sizeof(word) - 1;
+			memcpy(word, p, n);
+			word[n] = '\0';
+			lv_point_t size;
+			lv_text_get_size(&size, word, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			best = LV_MAX(best, size.x);
+		}
+		p = q;
+	}
+	return best;
+}
+
+// Measures every caption at the page's own tile font, wraps the ones that do
+// not fit, and grows the tile height just enough to hold the tallest caption
+// with its picture. Runs after the theme has chosen icon sizes and orientation.
+//
+// A theme that sets the picture beside the caption (function-glyph grids) only
+// keeps that arrangement while every word fits in the room left; otherwise the
+// whole page stacks picture over caption so that no word is ever split.
+static void gridpage_fit_labels(gridpage_theme_page_t *page) {
+	if (!page || !page->fit || !page->cfg || !compact_grid()) {
 		return;
 	}
-	page->adaptive = true;
-	page->force_wide = force_wide;
-	page->cfg = cfg;
-	page->columns = columns;
-	page->rows = rows;
-	gridpage_layout_page(page);
-	gridpage_apply_theme_page(page);
+	const lv_font_t *font = bp_tile_label_font();
+	int line_h = lv_font_get_line_height(font);
+	int count = (int)lv_obj_get_child_count(page->grid);
+	lv_obj_update_layout(page->grid);
+
+	// A word wider than the room beside the picture: stack the whole page.
+	bool stack = false;
+	for (int i = 0; i < count && !stack; i++) {
+		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
+		lv_obj_t *label = tile_label_object(tile);
+		if (label && tile_is_horizontal(tile) && !lv_obj_is_hidden(label) &&
+			longest_word_px(lv_label_get_text(label), font) > lv_obj_get_width(label) - 6) {
+			stack = true;
+		}
+	}
+	if (stack) {
+		for (int i = 0; i < count; i++) {
+			gridpage_set_tile_orientation(page->grid, i, false);
+		}
+		lv_obj_update_layout(page->grid);
+	}
+
+	int lines = 1;
+	for (int i = 0; i < count; i++) {
+		lv_obj_t *label = tile_label_object(lv_obj_get_child(page->grid, i));
+		if (!label || lv_obj_is_hidden(label)) {
+			continue;
+		}
+		// 6 px of slack: the measured width ignores the glyph hinting the panel draws.
+		int width = LV_MAX(1, lv_obj_get_width(label) - 6);
+		lv_point_t size;
+		lv_text_get_size(&size, lv_label_get_text(label), font, 0, 0, width, LV_TEXT_FLAG_NONE);
+		int n = (size.y + line_h - 1) / line_h;
+		lines = LV_MAX(lines, LV_CLAMP(1, n, 3));
+	}
+
+	int need = 0;
+	for (int i = 0; i < count; i++) {
+		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
+		lv_obj_t *label = tile_label_object(tile);
+		lv_obj_t *icon = tile_icon_object(tile);
+		if (!label || lv_obj_is_hidden(label)) {
+			continue;
+		}
+		bool beside = tile_is_horizontal(tile);
+		lv_obj_set_style_text_font(label, font, 0);
+		lv_obj_set_style_text_line_space(label, 0, 0);
+		lv_label_set_long_mode(label, lines > 1 ? LV_LABEL_LONG_WRAP : LV_LABEL_LONG_DOT);
+		// Beside the picture each caption centres on its own; stacked, every
+		// caption gets the same height so the pictures of a row stay level.
+		if (beside && lines > 1) {
+			lv_obj_set_height(label, LV_SIZE_CONTENT);
+		} else {
+			lv_obj_set_height(label, line_h * lines);
+		}
+		int pad = lv_obj_get_style_pad_top(tile, LV_PART_MAIN) + lv_obj_get_style_pad_bottom(tile, LV_PART_MAIN);
+		int gap = lv_obj_get_style_pad_row(tile, LV_PART_MAIN);
+		int icon_h = icon ? lv_obj_get_height(icon) : 0;
+		int inner = beside ? LV_MAX(icon_h, line_h * lines) : icon_h + gap + line_h * lines;
+		need = LV_MAX(need, pad + inner + 2);
+	}
+
+	int tile_w, usable_w, usable_h;
+	int tile_h = gridpage_geometry(page, &tile_w, &usable_w, &usable_h);
+	// One-line pages keep exactly the height their shape gives them (the
+	// established look); only a wrapped caption makes the tiles taller.
+	if (lines > 1) {
+		tile_h = LV_MAX(tile_h, need);
+	}
+	gridpage_size_tiles(page, tile_h);
+}
+
+// Lays a page out at the height its shape gives it, before the theme restyles
+// the tiles.
+static void gridpage_layout_page(gridpage_theme_page_t *page) {
+	if (!page || !page->grid || !page->cfg) {
+		return;
+	}
+	int tile_w, usable_w, usable_h;
+	gridpage_size_tiles(page, gridpage_geometry(page, &tile_w, &usable_w, &usable_h));
 }
 
 static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
@@ -516,7 +569,7 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 
 	bool tokyo = theme_uses_function_glyphs();
 	int style = compact_grid() ? profile_style() : 0;
-	bool horizontal = (tokyo && compact_grid() && style != 1 && style != 4) || page->wide;
+	bool horizontal = tokyo && compact_grid() && style != 1 && style != 4;
 	for (int i = 0; i < page->count; i++) {
 		const lv_image_dsc_t *icon = page->normal_icons[i];
 		theme_semantic_t tone = THEME_SEMANTIC_BLUE;
@@ -528,21 +581,12 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 		int icon_size = tokyo ? (compact_grid() ? 22 : 42) : (compact_grid() ? COMPACT_TILE_ICON_MAX : 0);
 		if ((style == 1 || style == 4) && lv_obj_get_height(lv_obj_get_child(page->grid, i)) >= 66)
 			icon_size = style == 1 ? 30 : 26;
-		if (page->wide) {
-			// A wide row: the picture is sized by the row, not by a tile.
-			lv_obj_t *row = lv_obj_get_child(page->grid, i);
-			int room = row ? lv_obj_get_height(row) - 14 : 32;
-			icon_size = LV_CLAMP(22, tokyo ? 26 : 34, room);
-		}
 		// Liquid Glass turns the tinted glyph into an iOS-style app badge inside
 		// gridpage_set_tile_icon_style, so every page gets the same treatment.
 		gridpage_set_tile_icon_style(page->grid, i, icon, icon_size, tokyo, theme_semantic_color(tone), false);
 		gridpage_set_tile_orientation(page->grid, i, horizontal);
 
 		lv_obj_t *tile = lv_obj_get_child(page->grid, i);
-		if (tile && page->wide) {
-			gridpage_fit_wide_label(tile);
-		}
 		if (tile) {
 			lv_obj_set_style_radius(tile, profile_radius(style, bp_tile_radius()), 0);
 			// Tokyo Night tiles are separated by gaps and fill, not keylines.
@@ -558,12 +602,13 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 			}
 		}
 	}
+	gridpage_fit_labels(page);
 }
 
 static void gridpage_refresh_theme(void) {
 	for (int i = 0; i < theme_page_count; i++) {
 		// The theme decides how much room a caption has (a glyph beside it or
-		// above it), so an adaptive page re-measures before it is restyled.
+		// above it), so a page re-measures before it is restyled.
 		gridpage_layout_page(&theme_pages[i]);
 		gridpage_apply_theme_page(&theme_pages[i]);
 	}
@@ -584,7 +629,8 @@ static gridpage_theme_page_t *gridpage_theme_page_for(lv_obj_t *grid) {
 	return NULL;
 }
 
-static void gridpage_register_theme_page(lv_obj_t *grid, const grid_entry_t *entries, int count) {
+static void gridpage_register_theme_page(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t *entries, int count,
+										 int columns, int rows, bool fit) {
 	if (!grid || !entries || count < 0) {
 		return;
 	}
@@ -603,6 +649,10 @@ static void gridpage_register_theme_page(lv_obj_t *grid, const grid_entry_t *ent
 		page->grid = grid;
 	}
 	page->count = count;
+	page->cfg = cfg;
+	page->columns = columns;
+	page->rows = rows;
+	page->fit = fit;
 	for (int i = 0; i < count; i++) {
 		page->normal_icons[i] = entries[i].icon;
 		page->labels[i] = entries[i].label;
@@ -876,7 +926,7 @@ lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t
 	// Handed back for the same reason: a caller that wants a gesture of its own
 	// on the page has to put it on this object, because nothing below it
 	// bubbles any further.
-	gridpage_register_theme_page(grid, entries, count);
+	gridpage_register_theme_page(grid, cfg, entries, count, columns, rows, clear_corner_buttons);
 	return grid;
 }
 
@@ -906,7 +956,8 @@ void gridpage_replace_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entr
 	for (int i = 0; i < count; i++) {
 		add_tile(grid, &entries[i], lone_last_tile(count, columns, rows, i) ? usable_w : tile_w, tile_h);
 	}
-	gridpage_register_theme_page(grid, entries, count);
+	gridpage_theme_page_t *old = gridpage_theme_page_for(grid);
+	gridpage_register_theme_page(grid, cfg, entries, count, columns, rows, old ? old->fit : true);
 	gridpage_layout_page(gridpage_theme_page_for(grid));
 	gridpage_apply_theme_page(gridpage_theme_page_for(grid));
 	lv_obj_update_layout(grid);

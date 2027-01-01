@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "lvgl/lvgl.h"
+#include "src/gui/shell/profile_style.h"
 
 #include "src/gui/board_profile.h"
 #include "src/gui/fonts/fonts.h"
@@ -1442,9 +1443,11 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	lv_obj_t *continue_card = tokyo_section_card(tokyo_books_panel);
 	tokyo_continue_empty = lv_label_create(continue_card);
 	lv_label_set_text(tokyo_continue_empty, tr("audiobook_continue_empty"));
-	lv_label_set_long_mode(tokyo_continue_empty, LV_LABEL_LONG_DOT);
+	// Wraps on to a second line; an ellipsis here hid the end of the sentence.
+	lv_label_set_long_mode(tokyo_continue_empty, LV_LABEL_LONG_WRAP);
 	lv_obj_set_width(tokyo_continue_empty, lv_pct(100));
-	lv_obj_set_height(tokyo_continue_empty, 32);
+	lv_obj_set_height(tokyo_continue_empty, LV_SIZE_CONTENT);
+	lv_obj_set_style_min_height(tokyo_continue_empty, 32, 0);
 	lv_obj_add_style(tokyo_continue_empty, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(tokyo_continue_empty, &font_ui_14, 0);
 	lv_obj_set_style_text_align(tokyo_continue_empty, LV_TEXT_ALIGN_CENTER, 0);
@@ -1615,7 +1618,7 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 }
 
 static void section_refresh_theme(void) {
-	bool tokyo = bp_is_tempotec_v1() && theme_uses_function_glyphs();
+	bool tokyo = bp_is_tempotec_v1() && profile_list_menu();
 	if (tokyo && tokyo_books_panel) {
 		lv_obj_set_hidden(section_grid, true);
 		lv_obj_set_hidden(section_empty, true);

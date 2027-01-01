@@ -341,12 +341,43 @@ static void recent_track_clicked_cb(lv_event_t *e) {
 
 static void label_set_wrapped_translation(lv_obj_t *label, const char *key, bool wrap);
 
+// When a caption's longest word cannot sit beside the picture in a half-width
+// tile ("Estatisticas", "Pesquisar" in some languages), every tile of the block
+// stacks its picture above the caption instead, so no word is ever cut. The
+// caption then wraps on spaces, up to browse_stacked_lines lines, and all four
+// tiles share one height.
+static int browse_stacked_lines; // 0 = picture beside the caption
+
+static int browse_cell_width(void) { return (music_cfg->screen_width - 2 * music_cfg->padding - 14 - 4) / 2; }
+
+static int longest_word_px(const char *text) {
+	int best = 0;
+	const char *p = text;
+	while (*p) {
+		while (*p == ' ') p++;
+		const char *q = p;
+		while (*q && *q != ' ') q++;
+		if (q > p) {
+			char word[96];
+			size_t n = (size_t)(q - p) < sizeof(word) - 1 ? (size_t)(q - p) : sizeof(word) - 1;
+			memcpy(word, p, n);
+			word[n] = '\0';
+			lv_point_t size;
+			lv_text_get_size(&size, word, &font_ui_14, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			if (size.x > best) best = size.x;
+		}
+		p = q;
+	}
+	return best;
+}
+
 static lv_obj_t *make_browse_button(lv_obj_t *parent, const char *label_key, const lv_image_dsc_t *source,
 									 theme_semantic_t tone, bool two_lines, lv_event_cb_t cb, int index) {
 	lv_obj_t *button = lv_btn_create(parent);
 	music_remove_edges(button);
-	int cell_width = (music_cfg->screen_width - 2 * music_cfg->padding - 14 - 4) / 2;
-	lv_obj_set_size(button, cell_width, 48);
+	int cell_width = browse_cell_width();
+	int line_h = lv_font_get_line_height(&font_ui_14);
+	lv_obj_set_size(button, cell_width, browse_stacked_lines ? 13 + 18 + 3 + browse_stacked_lines * line_h + 4 : 48);
 	lv_obj_set_style_bg_color(button, theme_now_playing_fill(), 0);
 	lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
 	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
@@ -356,8 +387,13 @@ static lv_obj_t *make_browse_button(lv_obj_t *parent, const char *label_key, con
 	lv_obj_set_style_pad_hor(button, 8, 0);
 	lv_obj_set_style_pad_ver(button, 5, 0);
 	lv_obj_set_style_pad_column(button, 7, 0);
-	lv_obj_set_flex_flow(button, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(button, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_flex_flow(button, browse_stacked_lines ? LV_FLEX_FLOW_COLUMN : LV_FLEX_FLOW_ROW);
+	lv_obj_set_flex_align(button, browse_stacked_lines ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START,
+						  LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	if (browse_stacked_lines) {
+		lv_obj_set_style_pad_row(button, 3, 0);
+		lv_obj_set_style_pad_hor(button, 6, 0);
+	}
 	lv_obj_set_event_bubble(button, true);
 	lv_obj_add_event_cb(button, cb, LV_EVENT_CLICKED, NULL);
 
@@ -375,6 +411,17 @@ static lv_obj_t *make_browse_button(lv_obj_t *parent, const char *label_key, con
 	}
 
 	lv_obj_t *label = lv_label_create(button);
+	if (browse_stacked_lines) {
+		lv_label_set_text(label, tr(label_key));
+		lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
+		lv_obj_set_width(label, lv_pct(100));
+		lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+		lv_obj_set_style_text_line_space(label, 0, 0);
+		lv_obj_add_style(label, &theme_style_text, 0);
+		lv_obj_set_style_text_font(label, &font_ui_14, 0);
+		lv_obj_set_height(label, lv_font_get_line_height(&font_ui_14) * browse_stacked_lines);
+		return button;
+	}
 	label_set_wrapped_translation(label, label_key, two_lines);
 	// Two-line labels wrap onto their second line; single-line labels ellipsize.
 	// (Forcing LONG_DOT on a wrapped label truncated the second line.)
@@ -529,6 +576,31 @@ static void tokyo_music_populate(void) {
 	music_tile_id_t active[MUSIC_TILE_COUNT];
 	int count = musicsettings_main_tiles(active, MUSIC_TILE_COUNT);
 	int browse_n = count < 3 ? count : 3;
+
+	// Decide once for the whole block whether the captions fit beside a picture.
+	browse_stacked_lines = 0;
+	{
+		int beside = browse_cell_width() - 2 * 8 - 18 - 7;
+		int stack_w = browse_cell_width() - 2 * 6;
+		const char *keys[4];
+		int n = 0;
+		for (int i = 0; i < browse_n; i++) keys[n++] = tokyo_spec_for_tile(active[i]).label;
+		keys[n++] = "search";
+		bool stacked = false;
+		for (int i = 0; i < n; i++) {
+			if (longest_word_px(tr(keys[i])) > beside) stacked = true;
+		}
+		if (stacked) {
+			int lines = 1;
+			for (int i = 0; i < n; i++) {
+				lv_point_t size;
+				lv_text_get_size(&size, tr(keys[i]), &font_ui_14, 0, 0, stack_w, LV_TEXT_FLAG_NONE);
+				int l = (size.y + lv_font_get_line_height(&font_ui_14) - 1) / lv_font_get_line_height(&font_ui_14);
+				if (l > lines) lines = l > 2 ? 2 : l;
+			}
+			browse_stacked_lines = lines;
+		}
+	}
 
 	for (int i = 0; i < browse_n; i++) {
 		tokyo_tile_spec_t spec = tokyo_spec_for_tile(active[i]);
@@ -914,7 +986,6 @@ void music_init(gui_config_t *cfg) {
 	tile_grid = gridpage_build(music_screen, cfg, entries, count, 2, 3, true);
 	// "Artistas do album" and friends are cut in a 110 px tile: fall back to
 	// full-width rows when a caption would not fit.
-	gridpage_set_adaptive(tile_grid, cfg, 2, 3, false);
 
 	bool compact_header = cfg->screen_width < 320;
 	music_title = settingsrow_title(music_screen, cfg, "music");
