@@ -369,6 +369,7 @@ static bool gridpage_tokyo_icon(const char *label, const lv_image_dsc_t **icon, 
 		{"notes", &icon_notes, THEME_SEMANTIC_PURPLE},
 		{"vault", &icon_keylock_quick, THEME_SEMANTIC_AMBER},
 		{"pet", &icon_pet, THEME_SEMANTIC_PURPLE},
+		{"manual", &icon_files_book, THEME_SEMANTIC_BLUE},
 	};
 
 	if (!label || !icon || !tone) {

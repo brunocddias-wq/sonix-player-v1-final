@@ -64,6 +64,7 @@
 #include "src/gui/notes/notes.h"
 #include "src/gui/vault/vaultpage.h"
 #include "src/gui/tagmanager/tagmanager.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/morepage.h"
 #include "src/gui/audio/dachub.h"
 #include "src/gui/shell/popover.h"
@@ -750,6 +751,7 @@ void gui_init(gui_config_t *cfg) {
 	dachub_screen = lv_obj_create(NULL);
 	filespage_screen = lv_obj_create(NULL);
 	textview_screen = lv_obj_create(NULL);
+	manual_screen = lv_obj_create(NULL);
 	pictureview_screen = lv_obj_create(NULL);
 	videoplayer_screen = lv_obj_create(NULL);
 	gearboypage_screen = lv_obj_create(NULL);
@@ -863,6 +865,7 @@ void gui_init(gui_config_t *cfg) {
 	dachub_init(cfg);
 	morepage_init(cfg);
 	textview_init(cfg); // before filespage: a text file tapped there opens here
+	manual_init(cfg);
 	pictureview_init(cfg); // likewise, for JPEG and PNG pictures
 	videoplayer_ui_init(cfg);
 	filespage_init(cfg);
@@ -954,6 +957,7 @@ void gui_init(gui_config_t *cfg) {
 		radiopage_screen,  radiolist_screen, radiosearch_screen,
 		dlna_screen, carplay_screen, sonixlink_screen,	 morepage_screen,	  gearboypage_screen,
 		petpage_screen,
+		manual_screen,
 	};
 	for (size_t i = 0; i < sizeof(back_swipe_screens) / sizeof(back_swipe_screens[0]); i++) {
 		switcher_attach_back_gesture(back_swipe_screens[i]);

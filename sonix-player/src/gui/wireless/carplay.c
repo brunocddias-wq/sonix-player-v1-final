@@ -1,6 +1,7 @@
 #include "carplay.h"
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/core/config.h"
@@ -368,6 +369,7 @@ bool carplay_page_settling(void) { return false; }
 
 void carplay_page_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(carplay_screen, cfg, "carplay_title");
+	manual_attach_help(carplay_screen, settingsrow_page_title(carplay_screen), cfg, "phone", 0, 0);
 	lv_obj_set_style_pad_row(container, 2, 0);
 #ifdef HOST_BUILD
 	lv_obj_t *note = lv_label_create(container);

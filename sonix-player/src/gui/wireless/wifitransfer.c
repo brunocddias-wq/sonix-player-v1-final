@@ -9,6 +9,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/wireless/wifisettings.h"
@@ -291,6 +292,7 @@ static lv_obj_t *label(lv_obj_t *container, lv_style_t *style, const lv_font_t *
 
 void wifitransfer_page_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(wifitransfer_screen, cfg, "transfer");
+	manual_attach_help(wifitransfer_screen, settingsrow_page_title(wifitransfer_screen), cfg, "transfer", 0, 0);
 	// Keep both the QR and the manual pairing details above the fold.
 	lv_obj_set_style_pad_row(container, 2, 0);
 	settingsrow_toggle(container, "wifitransfer_title", &toggle, toggle_changed_cb);

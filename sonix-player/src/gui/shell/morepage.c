@@ -33,6 +33,7 @@
 #include "src/gui/shell/gridpage.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/main_menu.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -126,6 +127,9 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 	} else if (strcmp(label, "tape_deck") == 0) {
 		*icon = &icon_audio_waveform;
 		*tone = THEME_SEMANTIC_RED;
+	} else if (strcmp(label, "manual") == 0) {
+		*icon = &icon_files_book;
+		*tone = THEME_SEMANTIC_BLUE;
 	} else if (strcmp(label, "pet") == 0) {
 		*icon = &icon_pet;
 		*tone = THEME_SEMANTIC_PURPLE;
@@ -150,7 +154,7 @@ static void more_list_add_entry(const grid_entry_t *entry) {
 // short V1 screen, where the bottom of a long list otherwise falls below the
 // initial viewport, then everything else in declaration order.
 static void more_list_add_entries(const grid_entry_t *entries, int count) {
-	static const char *const priority_labels[] = {"audiobooks", "file_explorer"};
+	static const char *const priority_labels[] = {"audiobooks", "file_explorer", "manual"};
 
 	for (size_t p = 0; p < sizeof(priority_labels) / sizeof(priority_labels[0]); p++) {
 		for (int i = 0; i < count; i++) {
@@ -162,7 +166,7 @@ static void more_list_add_entries(const grid_entry_t *entries, int count) {
 	}
 
 	for (int i = 0; i < count; i++) {
-		if (strcmp(entries[i].label, "audiobooks") == 0 || strcmp(entries[i].label, "file_explorer") == 0) {
+		if (strcmp(entries[i].label, "audiobooks") == 0 || strcmp(entries[i].label, "file_explorer") == 0 || strcmp(entries[i].label, "manual") == 0) {
 			continue;
 		}
 		more_list_add_entry(&entries[i]);
@@ -247,6 +251,8 @@ static const grid_entry_t MORE_ENTRIES[] = {
 	// a screen with a timer of its own. Dark/Light show its own coloured tile;
 	// the white shape in peticon.h belongs to the function-glyph themes.
 	{"pet", &icon_menu_pet, NULL, petpage_open},
+	// The user manual: always offered, first in the reader's pages.
+	{"manual", &icon_menu_books, &manual_screen, NULL},
 };
 
 #define MORE_ENTRIES_MAX (sizeof(MORE_ENTRIES) / sizeof(MORE_ENTRIES[0]))

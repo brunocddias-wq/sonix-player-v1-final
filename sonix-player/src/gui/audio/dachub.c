@@ -10,6 +10,7 @@
 #include "src/gui/wireless/wifitransfer.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/gridpage.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/board_profile.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/profile_style.h"
@@ -92,6 +93,7 @@ void dachub_init(gui_config_t *cfg) {
 	} else {
 		settingsrow_title(dachub_screen, cfg, "connections");
 	}
+	manual_attach_help(dachub_screen, NULL, cfg, "connections", 0, 0);
 	dachub_refresh_theme();
 	theme_register_refresh(dachub_refresh_theme);
 	player_sheet_attach_drag(dachub_screen, true);

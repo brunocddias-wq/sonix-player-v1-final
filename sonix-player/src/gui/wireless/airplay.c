@@ -10,6 +10,7 @@
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/scrolltext.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/wireless/wifisettings.h"
@@ -234,6 +235,7 @@ static void wifi_row_cb(lv_event_t *e) {
 
 void airplay_page_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(airplay_screen, cfg, "airplay");
+	manual_attach_help(airplay_screen, settingsrow_page_title(airplay_screen), cfg, "cast", 0, 0);
 
 	settingsrow_toggle(container, "airplay", &toggle, toggle_changed_cb);
 
