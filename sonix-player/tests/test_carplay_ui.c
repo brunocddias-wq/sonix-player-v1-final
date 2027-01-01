@@ -13,6 +13,7 @@ long config_get_int(const char *s, const char *k, long fallback) { (void)s; (voi
 void config_set_int(const char *s, const char *k, long v) { (void)s; (void)k; (void)v; }
 bool config_save(void) { return true; }
 
+const char *tr(const char *key) { return key; }
 lv_font_t font_ui_14;
 static const char *address;
 static const char *notice;
@@ -36,6 +37,16 @@ int main(int argc, char **argv) {
 	car_qr = lv_qrcode_create(car_box);
 	lv_qrcode_set_size(car_qr, 135);
 	car_url = lv_label_create(screen);
+	carplay_screen = body = screen;
+	step = lv_label_create(screen);
+	intro = lv_label_create(screen);
+	advanced = lv_obj_create(screen);
+	reveal = lv_obj_create(advanced);
+	expand = lv_obj_create(screen);
+	change_qr = lv_obj_create(screen);
+	lv_label_create(change_qr);
+	lv_label_create(expand);
+	lv_label_create(reveal);
 	car_off();
 	assert(lv_obj_is_hidden(car_box));
 	page_active = true;
@@ -48,7 +59,24 @@ int main(int argc, char **argv) {
 	assert(!strcmp(address, car_ip));
 	car_loaded(NULL);
 	assert(carplay_running() && bt_hold);
-	assert(!lv_obj_is_hidden(car_box) && strstr(lv_label_get_text(car_url), address));
+	assert(!lv_obj_is_hidden(car_box) && lv_obj_is_hidden(car_url));
+	assert(lv_obj_is_hidden(change_qr) && !*lv_label_get_text(car_url));
+	advanced_clicked(NULL);
+	details_clicked(NULL);
+	assert(strstr(lv_label_get_text(car_url), address));
+	assert(strstr(lv_label_get_text(car_url), "/app/"));
+	assert(!strstr(lv_label_get_text(car_url), car_page_url));
+	leaving(NULL);
+	assert(!*lv_label_get_text(car_url) && lv_obj_is_hidden(advanced));
+	assert(carplay_running() && bt_hold);
+	strcpy(ap_join, "WIFI:T:WPA;S:Example;P:DEMO-ONLY;;");
+	show_qr();
+	assert(!lv_obj_is_hidden(change_qr) && !strcmp(lv_label_get_text(step), "carplay_join"));
+	qr_clicked(NULL);
+	assert(qr_shows_page && !strcmp(lv_label_get_text(step), "carplay_open"));
+	qr_clicked(NULL);
+	assert(!qr_shows_page);
+	ap_join[0] = 0;
 	lv_obj_remove_state(car_toggle, LV_STATE_CHECKED);
 	lv_obj_send_event(car_toggle, LV_EVENT_VALUE_CHANGED, NULL);
 	assert(lv_obj_is_hidden(car_box) && !*lv_label_get_text(car_url) && !*car_ip);
