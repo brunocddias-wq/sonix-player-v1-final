@@ -31,6 +31,13 @@
 #include "src/gui/settings/ota_auto.h"
 #include "src/gui/settings/powersettings.h"
 #include "src/gui/settings/settings.h"
+#ifdef HOST_WEB_EMU
+#include "src/gui/library/music.h"
+#include "src/gui/shell/main_menu.h"
+#include "src/gui/shell/morepage.h"
+#include "src/gui/shell/switcher.h"
+#include "src/gui/streaming/streaming.h"
+#endif
 #include "src/system/device/sharpen.h"
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/adb.h"
@@ -112,6 +119,17 @@ static void host_shot_poll_cb(lv_timer_t *timer) {
 #ifdef HOST_WEB_EMU
 	if (webemu_take_screenshot_request()) {
 		screenshot_request();
+		return;
+	}
+	char nav[32];
+	if (webemu_take_nav_request(nav, sizeof(nav))) {
+		lv_obj_t *target = NULL;
+		if (!strcmp(nav, "more")) target = morepage_screen;
+		else if (!strcmp(nav, "music")) target = music_screen;
+		else if (!strcmp(nav, "streaming")) target = streaming_screen;
+		else if (!strcmp(nav, "settings")) target = settings_screen;
+		else if (!strcmp(nav, "home")) target = main_menu_screen;
+		if (target) switch_screen_no_history(target);
 		return;
 	}
 #endif

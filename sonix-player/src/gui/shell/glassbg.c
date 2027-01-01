@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 
 #include "src/gui/shell/glasswallpaper.h"
+#include "src/gui/shell/profile_style.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/config.h"
@@ -43,7 +44,12 @@ const lv_image_dsc_t *glassbg_source(void) {
 	if (artwork_active) {
 		return &artwork_dsc;
 	}
-	return custom_active ? &custom_dsc : &glass_wallpaper_dsc;
+	if (custom_active) {
+		return &custom_dsc; // a wallpaper picked from the card always wins
+	}
+	// Orbit starts from lead grey and petrol blue; the other glass looks keep
+	// the original blue/purple artwork.
+	return profile_style() == 1 ? &glass_wallpaper_orbit_dsc : &glass_wallpaper_dsc;
 }
 
 bool glassbg_artwork_enabled(void) {

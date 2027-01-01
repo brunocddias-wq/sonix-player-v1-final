@@ -9,4 +9,9 @@
 // is never see-through. Scaled to cover larger panels.
 extern const lv_image_dsc_t glass_wallpaper_dsc;
 
+// The Orbit profile's own default: dark lead grey with a quiet petrol-blue
+// gradient. Used instead of glass_wallpaper_dsc while Orbit is the active
+// profile and no wallpaper has been picked from the card.
+extern const lv_image_dsc_t glass_wallpaper_orbit_dsc;
+
 #endif // GLASSWALLPAPER_H

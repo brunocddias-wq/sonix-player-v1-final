@@ -29,6 +29,12 @@ void webemu_set_sharpness(int level);
 
 /* Polled on the LVGL thread to execute pending UI-thread actions (e.g. shot). */
 bool webemu_take_screenshot_request(void);
+
+/* Test harness only (native emulator, never built into the V1 firmware): the
+ * `N <page>` command asks the LVGL thread to open a page so the screenshot
+ * tool can reach it at any home layout without guessing tile positions.
+ * Returns false when nothing is pending; otherwise copies the name to `out`. */
+bool webemu_take_nav_request(char *out, size_t cap);
 bool webemu_quit_requested(void);
 
 /* Power button edge tracking for chargescreen.c (before system threads run). */

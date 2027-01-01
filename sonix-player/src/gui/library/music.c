@@ -912,6 +912,9 @@ void music_init(gui_config_t *cfg) {
 	int count = music_build_entries(entries, MUSIC_TILE_COUNT);
 
 	tile_grid = gridpage_build(music_screen, cfg, entries, count, 2, 3, true);
+	// "Artistas do album" and friends are cut in a 110 px tile: fall back to
+	// full-width rows when a caption would not fit.
+	gridpage_set_adaptive(tile_grid, cfg, 2, 3, false);
 
 	bool compact_header = cfg->screen_width < 320;
 	music_title = settingsrow_title(music_screen, cfg, "music");

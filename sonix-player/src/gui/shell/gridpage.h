@@ -67,6 +67,12 @@ void gridpage_set_tile_label_hidden(lv_obj_t *grid, int index, bool hidden);
 // artist). The caller restores one line when returning to Dark or Light.
 void gridpage_set_tile_label_lines(lv_obj_t *grid, int index, int lines);
 
+// Lets a tiled page fall back to one column of full-width rows when a caption
+// would be cut in its tile (`force_wide` always uses the rows). `columns` and
+// `rows` are the shape the page was built with. Call once, right after
+// gridpage_build(); gridpage_replace_entries() keeps the choice.
+void gridpage_set_adaptive(lv_obj_t *grid, gui_config_t *cfg, int columns, int rows, bool force_wide);
+
 // Reflows an existing grid into a different screen area. Used by the V1's
 // Tokyo Night home screen to reserve space for its heading and mini-player,
 // without duplicating the six tile objects or changing Dark/Light geometry.

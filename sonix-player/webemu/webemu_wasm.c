@@ -291,6 +291,11 @@ void webemu_set_sharpness(int level) {
 }
 
 bool webemu_take_screenshot_request(void) { return atomic_exchange(&shot_requested, 0) != 0; }
+bool webemu_take_nav_request(char *out, size_t cap) {
+	(void)out;
+	(void)cap;
+	return false; /* the browser emulator is driven by touch */
+}
 
 bool webemu_quit_requested(void) { return atomic_load(&quit_requested) != 0; }
 
