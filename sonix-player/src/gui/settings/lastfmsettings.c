@@ -7,6 +7,7 @@
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/keyboard.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -155,6 +156,7 @@ static void loaded_cb(lv_event_t *e) {
 static void build_page(gui_config_t *cfg) {
 	page_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(page_screen, cfg, "lastfm");
+	manual_register_page("lastfm", page_screen, "scrobble");
 
 	settingsrow_toggle(container, "lastfm_scrobble", &enabled_switch, enabled_cb);
 	settingsrow_add(container, "lastfm_account", &account_value, account_cb, NULL);

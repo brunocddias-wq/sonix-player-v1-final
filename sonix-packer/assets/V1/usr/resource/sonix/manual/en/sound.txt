@@ -1,0 +1,19 @@
+WHAT IT IS FOR
+Tuning the V1's sound to your taste and your headphones. Everything is under Settings → Music.
+
+WHAT IS HERE
+- Equaliser: bands from bass to treble, with presets you can save.
+- PEQ: parametric equaliser, with the response curve and its bands. It can search AutoEq profiles for your headphones.
+- MSEB: a sound adjustment with its own presets, saved as small files on the card (.local/MSEB folder).
+- Soundfield and Crossfeed: make listening on headphones more natural by mixing a little of each channel into the other.
+- Channel balance: corrects a volume difference between left and right.
+- Filters: the digital filter of the audio converter (DAC).
+- Fade and Crossfade: a smooth transition between tracks.
+- Volume limit: sets the maximum volume, to protect your ears and headphones.
+
+TIPS
+- Change one setting at a time and compare with it switched off.
+- EQ, PEQ and MSEB act on the same signal: avoid boosting in all three, to prevent distortion.
+
+LIMITS
+- Some settings depend on the output in use (headphones, Bluetooth or USB DAC).

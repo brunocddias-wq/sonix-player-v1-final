@@ -16,6 +16,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/popover.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -1521,6 +1522,9 @@ void radiopage_init(gui_config_t *cfg) {
 
 	hub_search_btn = corner_button(cfg, 3, &icon_search);
 	lv_obj_add_event_cb(hub_search_btn, search_cb, LV_EVENT_CLICKED, NULL);
+
+	// The help mark closes the row, to the left of the search, like on the other pages.
+	manual_attach_help(radiopage_screen, NULL, cfg, "streaming", 4, 0);
 
 	// Four destinations, so two square tiles fill the panel under the heading
 	// exactly: the grid is sized from the space that is left, and there is

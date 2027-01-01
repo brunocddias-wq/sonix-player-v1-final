@@ -13,6 +13,7 @@
 #include "src/gui/shell/gui.h"
 #include "src/gui/audio/peqsettings.h"
 #include "src/gui/audio/peqautoeq.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -1322,6 +1323,7 @@ static void refresh_theme(void) {
 void peqpage_init(gui_config_t *cfg) {
 	main_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(main_screen, cfg, "peq");
+	manual_register_page("peq", main_screen, "sound");
 
 	// Reset, AutoEq search and the preset gear share the title's corner slots.
 	settingsrow_title_corner_slots(settingsrow_page_title(main_screen), cfg, 3);

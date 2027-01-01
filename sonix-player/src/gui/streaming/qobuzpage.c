@@ -20,6 +20,7 @@
 #include "src/gui/streaming/qobuzgenregrid.h"
 #include "src/gui/streaming/qobuzgenreorder.h"
 #include "src/gui/streaming/stockkeys_ui.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/spinner.h"
 #include "src/gui/shell/switcher.h"
@@ -2183,6 +2184,9 @@ static lv_obj_t *home_container;
 static lv_obj_t *home_grid;
 static lv_obj_t *settings_btn;
 static lv_obj_t *search_btn;
+static lv_obj_t *dl_btn;
+static lv_obj_t *help_btn;
+static gui_config_t *qobuz_cfg;
 
 // Qobuz's four destinations are the whole page, so they are drawn as the same
 // two-by-two card grid the SoundCloud, Radio and Subsonic pages use: two square
@@ -2210,15 +2214,26 @@ static const char *const QUALITY_NAMES[4] = {"qobuz_mp3_320_kbps", "qobuz_flac_1
 static void update_corner_buttons(void) {
 	bool visible = qobuz_configured() && qobuz_logged_in();
 	lv_obj_t *const buttons[] = {settings_btn, search_btn};
+	int slot = 0;
 	for (size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); i++) {
 		if (!buttons[i]) {
 			continue;
 		}
-		if (visible) {
-			lv_obj_set_hidden(buttons[i], false);
-		} else {
-			lv_obj_set_hidden(buttons[i], true);
+		lv_obj_set_hidden(buttons[i], !visible);
+		if (visible && qobuz_cfg) {
+			settingsrow_place_corner_button(buttons[i], qobuz_cfg, slot++);
 		}
+	}
+	// Downloads and help are always there; they close the row in that order, so
+	// nothing is left as a gap when the account buttons are hidden.
+	if (qobuz_cfg && dl_btn) {
+		settingsrow_place_corner_button(dl_btn, qobuz_cfg, slot++);
+	}
+	if (qobuz_cfg && help_btn) {
+		settingsrow_place_corner_button(help_btn, qobuz_cfg, slot++);
+	}
+	if (qobuz_cfg && qobuz_screen) {
+		settingsrow_title_corner_slots(settingsrow_page_title(qobuz_screen), qobuz_cfg, slot);
 	}
 }
 
@@ -2714,10 +2729,12 @@ void qobuzpage_init(gui_config_t *cfg) {
 
 	// Three buttons top right: settings, search and downloads. The title
 	// must be told the corner is taken, otherwise its text runs under them.
-	settingsrow_title_corner_slots(settingsrow_page_title(qobuz_screen), cfg, 3);
+	qobuz_cfg = cfg;
+	help_btn = manual_attach_help(qobuz_screen, NULL, cfg, "streaming", 3, 0);
 	settings_btn = corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	search_btn = corner_button(cfg, 1, &icon_search, open_search_cb);
-    corner_button(cfg, 2, &icon_download, open_dl_history_cb);
+    dl_btn = corner_button(cfg, 2, &icon_download, open_dl_history_cb);
+	update_corner_buttons();
     dl_history_screen = lv_obj_create(NULL);
     dl_history_container = settingsrow_page(dl_history_screen, cfg, "Download history");
     switcher_attach_back_gesture(dl_history_screen);

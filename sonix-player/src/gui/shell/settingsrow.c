@@ -643,6 +643,20 @@ void settingsrow_title_corner_slots(lv_obj_t *title, gui_config_t *cfg, int butt
 	}
 	lv_obj_set_width(title, width);
 	fit_title(title, width);
+	// With three or more corner buttons on the 240 px screen a heading that does
+	// not fit even at the smallest size would only read "So..." or "Po...": the
+	// tiles under it say what the page is, as on the Radio page, so it steps
+	// aside rather than show a stub.
+	bool stub = false;
+	if (cfg->screen_width < 320 && buttons >= 3) {
+		const char *text = lv_label_get_text(title);
+		lv_point_t size;
+		if (text && text[0]) {
+			lv_text_get_size(&size, text, &font_ui_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			stub = size.x > width;
+		}
+	}
+	lv_obj_set_hidden(title, stub);
 }
 
 void settingsrow_title_realign(lv_obj_t *title) {

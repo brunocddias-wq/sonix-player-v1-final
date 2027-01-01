@@ -7,6 +7,7 @@
 #include "src/gui/board_profile.h"
 #include "src/gui/shell/gridpage.h"
 #include "src/gui/shell/icons.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -62,6 +63,7 @@ void streaming_disable_preview_action(lv_obj_t *button, lv_obj_t *label) {
 
 static void streaming_list_build(gui_config_t *cfg) {
 	streaming_list = settingsrow_page(streaming_screen, cfg, "streaming");
+	manual_attach_help(streaming_screen, settingsrow_page_title(streaming_screen), cfg, "streaming", 0, 0);
 	player_sheet_attach_drag(streaming_list, true);
 
 	for (unsigned int i = 0; i < sizeof(tokyo_items) / sizeof(tokyo_items[0]); i++) {

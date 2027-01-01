@@ -1057,6 +1057,9 @@ void gui_init(gui_config_t *cfg) {
 	// disabled or Wi-Fi is skipped.
 	welcome_init(cfg);
 
+	// Every function's "?", now that all the pages exist.
+	manual_attach_all(cfg);
+
 	// Ahead of everything else, and only on a device that has never been booted:
 	// the greeting. Its button opens the language picker; confirming that starts
 	// Wi-Fi time setup, with manual clock entry available as a fallback.

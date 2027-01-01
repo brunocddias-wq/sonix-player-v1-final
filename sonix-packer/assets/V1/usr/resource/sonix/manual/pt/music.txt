@@ -9,6 +9,12 @@ COMO USAR
 FORMATOS
 FLAC, MP3, Opus, Ogg, M4A (ALAC/AAC), WAV, WavPack, APE, AIFF e DSD.
 
+MAIS DA MÚSICA
+- Listas de reprodução: crie e toque suas listas na página de Playlists.
+- Estatísticas: o que você mais ouve, calculado do seu histórico de reprodução.
+- Busca: encontre faixas, álbuns e artistas da biblioteca.
+- Ajustes de som: veja o capítulo Som e equalizadores. Last.fm e ListenBrainz: veja o capítulo Scrobble.
+
 BIBLIOTECA
 Use Configurações → Música → Escanear biblioteca de música quando copiar músicas novas para o cartão e elas não aparecerem. Se a opção Detectar mudanças estiver ligada, o V1 também confere o cartão quando uma transferência termina.
 

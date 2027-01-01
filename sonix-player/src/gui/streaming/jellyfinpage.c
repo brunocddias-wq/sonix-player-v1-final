@@ -21,6 +21,7 @@
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/popover.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/spinner.h"
 #include "src/gui/shell/switcher.h"
@@ -2625,7 +2626,8 @@ void jellyfinpage_init(gui_config_t *cfg) {
 	player_sheet_attach_drag(jellyfin_screen, true);
 
 	lv_obj_t *title = settingsrow_title(jellyfin_screen, cfg, "jellyfin");
-	settingsrow_title_corner_slots(title, cfg, 1);
+	settingsrow_title_corner_slots(title, cfg, 2);
+	manual_attach_help(jellyfin_screen, NULL, cfg, "jellyfin", 1, 0);
 
 	lv_obj_t *search_btn = lv_btn_create(jellyfin_screen);
 	lv_obj_add_style(search_btn, &theme_style_card, 0);

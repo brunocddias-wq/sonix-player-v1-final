@@ -1,0 +1,13 @@
+WHAT IT IS FOR
+Sending what you listen to to Last.fm and ListenBrainz (scrobbling), without opening any app.
+
+HOW TO USE
+- Last.fm: sign in with your account on the Last.fm page (in Settings).
+- ListenBrainz: paste your user token on the ListenBrainz page.
+- Once signed in, the tracks you play are recorded automatically.
+
+REQUIREMENTS
+Wi-Fi connected to send. Each service can be switched on or off in Settings → Plugins.
+
+LIMITS
+You need an account with the service. The ListenBrainz token is personal: do not share it.
