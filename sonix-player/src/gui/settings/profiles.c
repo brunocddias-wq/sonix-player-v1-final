@@ -9,6 +9,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/glassbg.h"
 #include "src/gui/shell/home_style.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/iconset.h"
 #include "src/gui/shell/main_menu.h"
 #include "src/gui/shell/quickpanel.h"
@@ -417,6 +418,7 @@ static void loaded(lv_event_t *e) {
 	if (chooser) { paint(); return; }
 	int width=config->screen_width-2*config->padding;
 	lv_obj_t *hub=settingsrow_page(appearance_screen,config,"appearance");
+	manual_attach_help(appearance_screen,settingsrow_page_title(appearance_screen),config,"personalize",0,0);
 	lv_obj_set_style_pad_row(hub,8,0);
 	lv_obj_t *options=page("appearance",&chooser);
 	lv_obj_t *size_screen;

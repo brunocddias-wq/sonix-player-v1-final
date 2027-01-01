@@ -11,7 +11,7 @@ Six blocks: Music, Streaming, Audiobooks, Connections, More and Settings. One ta
 - Settings: device settings.
 
 GETTING AROUND
-- The arrow at the top left goes back one screen.
+- The arrow at the top left goes back one screen. Swiping to the right also goes back, on every screen that has somewhere to go back to.
 - Drag to scroll long lists.
 - The ? button on some screens opens the chapter of this manual about that screen. Going back returns you exactly where you were.
 - Holding the Music block plays a surprise queue from your library.

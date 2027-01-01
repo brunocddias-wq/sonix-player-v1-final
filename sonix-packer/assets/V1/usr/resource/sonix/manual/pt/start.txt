@@ -11,7 +11,7 @@ Seis blocos: Música, Streaming, Audiobooks, Conexões, Mais e Configurações. 
 - Configurações: ajustes do aparelho.
 
 NAVEGAR
-- A seta no canto superior esquerdo volta à tela anterior.
+- A seta no canto superior esquerdo volta à tela anterior. Deslizar o dedo para a direita também volta, em toda tela que tenha para onde voltar.
 - Em listas longas, arraste para rolar.
 - O botão ? que aparece em algumas telas abre o capítulo deste manual sobre aquela tela. Ao voltar, você retorna exatamente para onde estava.
 - Segurar o bloco Música toca uma fila surpresa da sua biblioteca.
