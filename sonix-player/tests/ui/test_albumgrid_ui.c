@@ -129,6 +129,7 @@ void device_state_play_list(const char *const *list, int count, int start_index)
 	(void)list; (void)count; (void)start_index;
 }
 bool device_state_album_chaining(void) { return false; }
+void device_state_refresh_normalization(void) {}
 void device_state_set_album_chaining_random(bool on) { (void)on; }
 bool playlist_insert_next(const char *path) { (void)path; return false; }
 const char *playlist_card_root(void) { return ""; }

@@ -33,6 +33,7 @@
 #include "src/gui/shell/gridpage.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/main_menu.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
@@ -126,6 +127,9 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 	} else if (strcmp(label, "tape_deck") == 0) {
 		*icon = &icon_audio_waveform;
 		*tone = THEME_SEMANTIC_RED;
+	} else if (strcmp(label, "manual") == 0) {
+		*icon = &icon_files_book;
+		*tone = THEME_SEMANTIC_BLUE;
 	} else if (strcmp(label, "pet") == 0) {
 		*icon = &icon_pet;
 		*tone = THEME_SEMANTIC_PURPLE;
@@ -150,7 +154,7 @@ static void more_list_add_entry(const grid_entry_t *entry) {
 // short V1 screen, where the bottom of a long list otherwise falls below the
 // initial viewport, then everything else in declaration order.
 static void more_list_add_entries(const grid_entry_t *entries, int count) {
-	static const char *const priority_labels[] = {"audiobooks", "file_explorer"};
+	static const char *const priority_labels[] = {"audiobooks", "file_explorer", "manual"};
 
 	for (size_t p = 0; p < sizeof(priority_labels) / sizeof(priority_labels[0]); p++) {
 		for (int i = 0; i < count; i++) {
@@ -162,7 +166,7 @@ static void more_list_add_entries(const grid_entry_t *entries, int count) {
 	}
 
 	for (int i = 0; i < count; i++) {
-		if (strcmp(entries[i].label, "audiobooks") == 0 || strcmp(entries[i].label, "file_explorer") == 0) {
+		if (strcmp(entries[i].label, "audiobooks") == 0 || strcmp(entries[i].label, "file_explorer") == 0 || strcmp(entries[i].label, "manual") == 0) {
 			continue;
 		}
 		more_list_add_entry(&entries[i]);
@@ -202,17 +206,8 @@ static int more_grid_columns(int count) {
 // it and swaps the library entry for whichever of the two libraries the home
 // screen is not showing.
 static const grid_entry_t MORE_ENTRIES[] = {
-	// What the Wireless tile used to open, straight on this page: the tile is
-	// gone from the home screen and Audiobooks has its slot.
-	{"wi_fi", &icon_menu_wifi_settings, &wifisettings_screen, NULL},
-	{"bluetooth", &icon_menu_bluetooth, &btsettings_screen, NULL},
-	{"airplay", &icon_menu_airplay, &airplay_screen, NULL},
-	// The tile art is the same 112 px turned-back stack its neighbours use;
-	// 1.9.2 passed a 16 px picture here, which is why it drew half their size.
-	{"carplay", &icon_menu_carplay, &carplay_screen, NULL},
-	{"transfer", &icon_menu_wifi_transfer, &wifitransfer_screen, NULL},
-	{"sonixlink", &icon_menu_sonixlink, &sonixlink_screen, NULL},
-	{"dlna", &icon_menu_dlna, &dlna_screen, NULL},
+	// The radios and links (Wi-Fi, Bluetooth, AirPlay, CarPlay, transfer,
+	// SonixLink, DLNA) live on the home screen's Connections page now.
 #if GB_CORE
 	// The Game Boy emulator. Present only when the binary was built with
 	// GB=1 (see the Makefile).
@@ -256,6 +251,8 @@ static const grid_entry_t MORE_ENTRIES[] = {
 	// a screen with a timer of its own. Dark/Light show its own coloured tile;
 	// the white shape in peticon.h belongs to the function-glyph themes.
 	{"pet", &icon_menu_pet, NULL, petpage_open},
+	// The user manual: always offered, first in the reader's pages.
+	{"manual", &icon_menu_books, &manual_screen, NULL},
 };
 
 #define MORE_ENTRIES_MAX (sizeof(MORE_ENTRIES) / sizeof(MORE_ENTRIES[0]))

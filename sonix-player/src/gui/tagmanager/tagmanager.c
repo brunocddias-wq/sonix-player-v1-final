@@ -7,6 +7,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
@@ -534,6 +535,7 @@ static void build(void) {
 	list = settingsrow_page(screen, config, "Tag Manager");
 	heading = settingsrow_page_title(screen);
 	settingsrow_title_corner_slots(heading, config, 0);
+	manual_attach_help(screen, heading, config, "tagmanager", 0, 0);
 	switcher_attach_back_gesture(screen);
 	switcher_set_back_guard(screen, back);
 	switcher_set_back_guard_peek(screen, back_peek);

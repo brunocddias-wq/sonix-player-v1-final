@@ -9,6 +9,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/glassbg.h"
 #include "src/gui/shell/home_style.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/iconset.h"
 #include "src/gui/shell/main_menu.h"
 #include "src/gui/shell/quickpanel.h"
@@ -39,7 +40,7 @@ static const char *profile_name(int index) {
 	return index == 6 ? tr("profiles_graphite") : names[index];
 }
 static const char *const slots[] = {"look1","look2","look3","look4","look5","look6","look7","look_previous","look_original"};
-static const char *const tiles[] = {"music","streaming","audiobooks","dac","more","settings"};
+static const char *const tiles[] = {"music","streaming","audiobooks","connections","more","settings"};
 static gui_config_t *config;
 static lv_obj_t *individual, *chooser, *detail, *preview, *picks[14], *sizes[2], *reset_row, *actions[6], *visibility[6], *up[6];
 static lv_obj_t *active_label, *apply_label, *undo_row, *original_row, *save_row;
@@ -417,6 +418,7 @@ static void loaded(lv_event_t *e) {
 	if (chooser) { paint(); return; }
 	int width=config->screen_width-2*config->padding;
 	lv_obj_t *hub=settingsrow_page(appearance_screen,config,"appearance");
+	manual_attach_help(appearance_screen,settingsrow_page_title(appearance_screen),config,"personalize",0,0);
 	lv_obj_set_style_pad_row(hub,8,0);
 	lv_obj_t *options=page("appearance",&chooser);
 	lv_obj_t *size_screen;

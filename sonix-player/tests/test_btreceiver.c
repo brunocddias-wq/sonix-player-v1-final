@@ -305,7 +305,10 @@ static void test_silent_sender_is_asked_for_a_stream(void) {
  * contain it, like aptX-HD, is not. */
 static void test_aptx_buffers(void) {
 	assert(capture_ms_for("SBC") == 80 && output_ms_for("SBC") == 120);
-	assert(capture_ms_for("AAC") == 80 && output_ms_for("AAC") == 120);
+	/* AAC from an iPhone arrives in lumps and gets the same deeper pair as aptX
+	 * since 1.7.9 (the reason is in btreceiver.c), in either spelling. */
+	assert(capture_ms_for("AAC") == 160 && output_ms_for("AAC") == 360);
+	assert(capture_ms_for("aac") == 160 && output_ms_for("aac") == 360);
 	assert(capture_ms_for("LDAC") == 80 && output_ms_for("LDAC") == 120);
 	assert(capture_ms_for("aptX-HD") == 80 && output_ms_for("aptX-HD") == 120); /* a different codec */
 	assert(capture_ms_for("") == 80 && output_ms_for("") == 120);

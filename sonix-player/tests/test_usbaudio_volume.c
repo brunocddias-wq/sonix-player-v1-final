@@ -343,6 +343,9 @@ long alsa_volume_gain_db100(int percent) {
 
 #include "../src/system/audio/usbaudio.c"
 
+#include <stdbool.h>
+bool usb_dac_mode(void) { return false; } /* device module not linked; mode off */
+
 // ---------------------------------------------------------------------------
 // The cases
 // ---------------------------------------------------------------------------

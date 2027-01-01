@@ -1,0 +1,25 @@
+PARA QUE SERVE
+Enviar arquivos ao cartão do V1 pelo navegador do celular ou computador, e controlar o V1 pelo app SonixLink.
+
+TRANSFERÊNCIA DE ARQUIVOS
+1. Coloque um cartão microSD e conecte o V1 e o outro aparelho ao mesmo Wi-Fi.
+2. Conexões → Transferência → ligue Transferência Wi-Fi.
+3. Leia o QR com a câmera do celular. No computador, abra o endereço http:// mostrado e digite o código. Se aparecer sonix-transfer.local, ele funciona onde houver mDNS.
+4. No navegador, abra ou crie a pasta (por exemplo Music) e solte arquivos ou pastas, ou use Enviar arquivos / Enviar pasta. Espere a mensagem de sucesso. Também dá para baixar, renomear, mover e apagar.
+5. Desligue ao terminar. Se as faixas não aparecerem, escaneie a biblioteca em Configurações → Música.
+
+REGRAS
+- Use só uma rede de confiança: é HTTP local, sem criptografia. Não compartilhe o QR nem redirecione portas.
+- Cada arquivo tem limite de 4 GiB menos um byte. Nomes que já existem são recusados.
+- Cancelar ou perder a conexão descarta o arquivo incompleto.
+- Fica ligado só enquanto você está na tela; sair pede confirmação.
+- Não liga sem cartão montado.
+
+TROCA COM O CARPLAY
+Se o CarPlay estiver ligado, a Transferência o desliga sozinha e avisa. Se uma transferência estiver enviando ou baixando um arquivo, o CarPlay não liga até terminar.
+
+SONIXLINK
+Conexões → SonixLink → ligue para controlar o player pelo app SonixLink no celular, por Wi-Fi ou Bluetooth. Fica ligado ao sair da tela.
+
+PASTAS DE REDE (O CONTRÁRIO)
+Em Streaming → Pastas de rede o V1 baixa músicas de um servidor WebDAV ou FTP seu para o cartão.

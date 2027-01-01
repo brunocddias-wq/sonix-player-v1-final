@@ -1,0 +1,21 @@
+PARA QUE SERVE
+Ajustes do aparelho, diagnóstico e manutenção.
+
+PLUGINS
+Configurações → Plugins liga ou desliga módulos opcionais (serviços de streaming, Tag Manager, Tape Deck, Vault, calculadora, notas, EQ e outros). Um módulo desligado não é carregado, libera memória e some dos menus. A mudança vale após reiniciar.
+
+BATERIA
+Configurações → Sistema → Perfil da bateria mostra nível, tensão e limite de carga, e compara duas configurações de reprodução com estimativas. São estimativas, não corrente medida.
+
+CARTÃO SD
+Configurações → Sistema → Saúde do cartão SD roda um teste de leitura de 5 segundos, sem escrever nada. Pare reprodução, downloads e transferências antes.
+
+COLETAR LOGS (PARA RELATAR UM PROBLEMA)
+1. Configurações → Sistema → Sobre: toque 5 vezes em Número da compilação para ligar as opções do desenvolvedor.
+2. Opções do desenvolvedor → Salvar log no microSD → ligado.
+3. Reproduza o problema e espere 2 ou 3 segundos.
+4. Pegue o arquivo .local/sonix_player.log na raiz do cartão (pasta oculta).
+Ele só registra depois de ligado e cresce sem limite: apague antes de reproduzir e desligue depois. Se o aparelho reiniciou, envie o log depois da reinicialização.
+
+IDIOMA
+Configurações → Idioma.

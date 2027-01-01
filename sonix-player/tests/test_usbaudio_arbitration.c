@@ -23,6 +23,11 @@ static time_t fake_time(time_t *out) { if (out) *out = fake_now; return fake_now
 #define SOUND_CLASS fake_sound
 #define time fake_time
 #include "../src/system/audio/usbaudio.c"
+
+#include <stdbool.h>
+/* The arbitration under test reads the DAC-mode flag; the device module that
+ * owns it is not linked here, and the mode is off. */
+bool usb_dac_mode(void) { return false; }
 #undef time
 
 bool usb_vbus_present(void) { return fake_vbus; }

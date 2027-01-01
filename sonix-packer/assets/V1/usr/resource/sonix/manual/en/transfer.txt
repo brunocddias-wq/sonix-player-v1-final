@@ -1,0 +1,25 @@
+WHAT IT IS FOR
+Sending files to the V1's card from a phone or computer browser, and controlling the V1 with the SonixLink app.
+
+FILE TRANSFER
+1. Insert a microSD card and connect the V1 and the other device to the same Wi-Fi.
+2. Connections → Transfer → turn on Wi-Fi transfer.
+3. Scan the QR with the phone camera. On a computer, open the http:// address shown and type the code. If sonix-transfer.local appears, it works where mDNS is available.
+4. In the browser, open or create the folder (for example Music) and drop files or folders, or use Upload files / Upload folder. Wait for the success message. You can also download, rename, move and delete.
+5. Turn it off when done. If tracks do not show up, scan the library in Settings → Music.
+
+RULES
+- Use a trusted network only: it is local HTTP, not encrypted. Do not share the QR or forward ports.
+- Each file is limited to 4 GiB minus one byte. Names that already exist are refused.
+- Cancelling or losing the connection discards the unfinished file.
+- It stays on only while you are on the screen; leaving asks for confirmation.
+- It will not start without a mounted card.
+
+SWITCHING WITH CARPLAY
+If CarPlay is on, Transfer turns it off by itself and tells you. If a transfer is uploading or downloading a file, CarPlay will not start until it finishes.
+
+SONIXLINK
+Connections → SonixLink → switch on to control the player from the SonixLink app on your phone, over Wi-Fi or Bluetooth. It stays on when you leave the screen.
+
+NETWORK FOLDERS (THE OTHER WAY)
+In Streaming → Network folders the V1 downloads music from your own WebDAV or FTP server to the card.

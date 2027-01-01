@@ -1,0 +1,26 @@
+PARA QUE SERVE
+Ouvir livros falados guardados no cartão, sempre voltando de onde você parou.
+
+ONDE COLOCAR OS LIVROS
+Copie os livros para a pasta Audiobooks do cartão (um arquivo por livro, ou uma pasta por livro com um arquivo por parte). Depois abra Audiobooks e toque em Escanear audiobook.
+
+A TELA DE AUDIOBOOKS
+- Continuar ouvindo: mostra o livro em andamento, com capa (se o livro tiver), porcentagem e tempo que falta. Um toque em Continuar ouvindo retoma do ponto salvo.
+- A porcentagem e o tempo que falta só aparecem quando o Sonix já conhece a duração de todos os arquivos do livro, o que acontece depois que cada arquivo toca uma vez. Antes disso, um livro em várias partes mostra apenas a parte (por exemplo, Parte 2/5).
+- Minha estante: Em andamento, Não iniciados e Concluídos, cada um com a contagem. Biblioteca mostra todos; Autores e Séries agrupam os livros.
+- Capítulos, Marcadores e Sobre o livro aparecem enquanto há um livro no player.
+- Marcadores (fora do livro atual) lista os livros que têm marcadores.
+- Ajustes abre as opções de audição.
+- No perfil em grade, a tela inicial de Audiobooks tem os mesmos atalhos em blocos e Minha estante abre o card e as listas.
+
+AJUSTES DE AUDIÇÃO
+- Botão voltar e botão avançar: 10, 30 ou 60 segundos.
+- Parar no final do capítulo.
+- Temporizador.
+- Retroceder após pausa: ao retomar depois de uma pausa, volta alguns segundos para você se situar.
+- A velocidade é escolhida no player.
+
+DICAS
+- Segure um livro na lista para ver as opções dele.
+- Um livro ouvido até o fim vai para Concluídos e volta ao começo.
+- O botão ? abre este capítulo.

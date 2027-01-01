@@ -1,0 +1,28 @@
+PARA QUE SERVE
+Ouvir no celular as músicas do cartão do V1 por Wi-Fi local, sem internet, com o V1 como controle. No iPhone, o áudio pode seguir pelo CarPlay via USB.
+
+DOIS MODOS, NÃO CONFUNDA
+1. Navegador (Safari no iPhone, Chrome no Android): abre uma página do V1 no celular e toca por ela. É o modo principal desta tela.
+2. Amperfy (avançado): um app de iPhone que usa o V1 como "rádio" Subsonic. Só aparece em Avançado.
+
+PASSO A PASSO (NAVEGADOR)
+1. No V1: Conexões → CarPlay e ligue Ativar transmissão.
+2. Etapa 1 – Entrar no Wi-Fi do V1: leia o primeiro QR com a câmera do celular e entre na rede. Mantenha a conexão mesmo que o celular avise que não há internet.
+3. Etapa 2 – Abrir o player: toque em 2. Mostrar QR do player, leia o segundo QR, abra no navegador e toque em Reproduzir. (Para voltar ao primeiro QR, toque em 1. Mostrar QR do Wi-Fi.)
+4. Escolha a música e controle pelo V1 (pausa, avançar, voltar).
+São dois QR de propósito: o sistema do celular não permite entrar na rede e abrir a página com um único código.
+
+USAR UMA REDE EXISTENTE
+Em Avançado, desligue Wi-Fi do V1 e conecte os dois aparelhos à mesma rede. Só o QR do player é necessário. Trocar de rede encerra a transmissão.
+
+CONEXÃO E PIN
+Em Avançado → Conexão e PIN ficam o endereço manual (termina em /app/) e o PIN. Esquecer aparelho encerra a transmissão e revoga o pareamento. Mantenha QR, PIN e senhas em privado.
+
+AMPERFY
+Em Conexão e PIN há servidor, usuário e senha Subsonic. No Amperfy: Biblioteca → Rádios → Sonix CarPlay. Use MP3 320 kbps (na próxima conexão) ou 192 kbps. O navegador continua usando PCM.
+
+ANDROID
+Pelo navegador (Chrome) o caminho é o mesmo. Android Auto não foi testado: não afirmamos suporte.
+
+TROCA DE MODO
+Ligar a Transferência de arquivos com o CarPlay ativo desliga o CarPlay sozinho e restaura o Wi-Fi. Se houver envio ou download em andamento, o CarPlay não liga até você concluir.

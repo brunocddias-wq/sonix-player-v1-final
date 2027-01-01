@@ -1,4 +1,7 @@
 #include "audiobooks.h"
+#include "src/gui/library/audiobookextras.h"
+#include "src/gui/nowplaying/chapters.h"
+#include "src/gui/shell/manual.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -51,6 +54,23 @@ static lv_obj_t *tokyo_continue_title;
 static lv_obj_t *tokyo_continue_author;
 static lv_obj_t *tokyo_scan_button;
 static char tokyo_continue_path[512];
+// The Central: the card of the book in progress, the shelves and the listening
+// controls. One panel, shown on the section page in a list appearance and on
+// the shelf page (lent to it) in a grid one.
+static lv_obj_t *shelf_screen;
+static lv_obj_t *central_cover;
+static lv_obj_t *central_progress_bar;
+static lv_obj_t *central_progress_text;
+static lv_obj_t *central_resume_button;
+static lv_obj_t *central_now_card;
+static lv_obj_t *central_count[4]; // in progress, not started, finished, library
+static lv_timer_t *central_timer;
+static cover_image_t central_cover_image;
+static bool central_has_cover;
+static bool central_cover_asked;
+static char central_cover_book[512];
+#define CENTRAL_COVER_SLOT (COVERLOADER_AUDIOBOOKS_BASE + 12)
+#define CENTRAL_COVER_SIZE 44
 
 static void start_scan(void *user);
 static void section_scan_cb(lv_event_t *e);
@@ -67,6 +87,7 @@ typedef enum {
 	LIST_LIBRARY,
 	LIST_CONTINUE,
 	LIST_FINISHED,
+	LIST_UNSTARTED,
 	LIST_AUTHOR_BOOKS,
 	LIST_SERIES_BOOKS,
 	LIST_AUTHORS,
@@ -91,7 +112,7 @@ typedef struct {
 } list_sorts_t;
 
 static const list_sorts_t LIST_SORTS[LIST_COUNT] = {
-	[LIST_LIBRARY] = {"sort_library", SORT_AZ, 5, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD, SORT_PLAYED}}, [LIST_CONTINUE] = {"sort_continue", SORT_PLAYED, 3, {SORT_PLAYED, SORT_AZ, SORT_ZA}}, [LIST_FINISHED] = {"sort_finished", SORT_NEW, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_AUTHOR_BOOKS] = {"sort_author_books", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_SERIES_BOOKS] = {"sort_series_books", SORT_SERIES, 5, {SORT_SERIES, SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_AUTHORS] = {"sort_authors", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_SERIES] = {"sort_series", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}},
+	[LIST_LIBRARY] = {"sort_library", SORT_AZ, 5, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD, SORT_PLAYED}}, [LIST_CONTINUE] = {"sort_continue", SORT_PLAYED, 3, {SORT_PLAYED, SORT_AZ, SORT_ZA}}, [LIST_FINISHED] = {"sort_finished", SORT_NEW, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_UNSTARTED] = {"sort_unstarted", SORT_NEW, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_AUTHOR_BOOKS] = {"sort_author_books", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_SERIES_BOOKS] = {"sort_series_books", SORT_SERIES, 5, {SORT_SERIES, SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_AUTHORS] = {"sort_authors", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}}, [LIST_SERIES] = {"sort_series", SORT_AZ, 4, {SORT_AZ, SORT_ZA, SORT_NEW, SORT_OLD}},
 };
 
 static const char *const SORT_LABELS[] = {
@@ -306,6 +327,8 @@ static audiobook_list_t books_kind(void) {
 	switch (books_list) {
 	case LIST_FINISHED:
 		return AUDIOBOOK_LIST_FINISHED;
+	case LIST_UNSTARTED:
+		return AUDIOBOOK_LIST_UNSTARTED;
 	case LIST_CONTINUE:
 		return AUDIOBOOK_LIST_CONTINUE;
 	case LIST_AUTHOR_BOOKS:
@@ -608,6 +631,8 @@ static const char *books_empty_text(void) {
 	switch (books_list) {
 	case LIST_FINISHED:
 		return tr("audiobook_finished_empty");
+	case LIST_UNSTARTED:
+		return tr("audiobook_unstarted_empty");
 	case LIST_CONTINUE:
 		return tr("audiobook_continue_empty");
 	case LIST_LIBRARY:
@@ -1345,62 +1370,6 @@ static void open_library(void) { books_open(LIST_LIBRARY, NULL, tr("audiobook_li
 static void open_authors(void) { names_open(LIST_AUTHORS); }
 static void open_continue(void) { books_open(LIST_CONTINUE, NULL, tr("audiobook_continue")); }
 
-static bool continue_preview_row(const char *name, const char *path, void *user) {
-	char *title = user;
-	if (!title || !path || !path[0]) {
-		return true;
-	}
-	snprintf(title, 256, "%s", name ? name : "");
-	snprintf(tokyo_continue_path, sizeof(tokyo_continue_path), "%s", path);
-	return true;
-}
-
-static void continue_preview_refresh(void) {
-	if (!tokyo_continue_empty || !tokyo_continue_book) {
-		return;
-	}
-	tokyo_continue_path[0] = '\0';
-	char book_title[256] = "";
-	char book_author[256] = "";
-	audiobook_order_t order;
-	bool desc;
-	sort_to_order(list_sort(LIST_CONTINUE), &order, &desc);
-	audiobookdb_index_t *index = audiobookdb_index_open(AUDIOBOOK_LIST_CONTINUE, NULL, order, desc);
-	int count = audiobookdb_index_count(index);
-	if (index && count > 0) {
-		audiobookdb_index_window(index, 0, 1, continue_preview_row, book_title);
-		if (tokyo_continue_path[0]) {
-			char info_title[256] = "";
-			audiobookdb_book_info(tokyo_continue_path, info_title, sizeof(info_title), book_author,
-								 sizeof(book_author), NULL);
-		}
-	}
-	audiobookdb_index_close(index);
-
-	bool has_book = tokyo_continue_path[0] != '\0';
-	lv_obj_set_hidden(tokyo_continue_empty, has_book);
-	lv_obj_set_hidden(tokyo_continue_book, !has_book);
-	if (has_book) {
-		scrolltext_set(tokyo_continue_title, book_title[0] ? book_title : tr("audiobook_continue"));
-		scrolltext_set(tokyo_continue_author, book_author);
-	}
-}
-
-static void tokyo_continue_book_cb(lv_event_t *e) {
-	(void)e;
-	if (tokyo_continue_path[0]) {
-		play_book(tokyo_continue_path);
-	}
-}
-
-static void tokyo_open_continue_cb(lv_event_t *e) {
-	(void)e;
-	open_continue();
-}
-
-static void tokyo_open_library_cb(lv_event_t *e) { (void)e; open_library(); }
-static void tokyo_open_authors_cb(lv_event_t *e) { (void)e; open_authors(); }
-
 static lv_obj_t *tokyo_section_card(lv_obj_t *parent) {
 	lv_obj_t *card = lv_obj_create(parent);
 	lv_obj_remove_style_all(card);
@@ -1418,6 +1387,232 @@ static lv_obj_t *tokyo_section_card(lv_obj_t *parent) {
 	return card;
 }
 
+static void open_unstarted(void) { books_open(LIST_UNSTARTED, NULL, tr("audiobook_unstarted")); }
+static void open_finished(void) { books_open(LIST_FINISHED, NULL, tr("audiobook_finished")); }
+
+static bool continue_preview_row(const char *name, const char *path, void *user) {
+	char *title = user;
+	if (!title || !path || !path[0]) {
+		return true;
+	}
+	snprintf(title, 256, "%s", name ? name : "");
+	snprintf(tokyo_continue_path, sizeof(tokyo_continue_path), "%s", path);
+	return true;
+}
+
+// A length as "3h20" or "45 min"; under a minute it says so.
+static void central_format_time(double seconds, char *out, size_t size) {
+	long minutes = (long)(seconds / 60.0 + 0.5);
+	if (minutes >= 60) {
+		snprintf(out, size, "%ldh%02ld", minutes / 60, minutes % 60);
+	} else if (minutes >= 1) {
+		snprintf(out, size, "%ld min", minutes);
+	} else {
+		snprintf(out, size, "< 1 min");
+	}
+}
+
+static void central_drop_cover(void) {
+	coverloader_release(CENTRAL_COVER_SLOT);
+	if (central_has_cover) {
+		if (central_cover) {
+			lv_image_set_src(central_cover, &icon_book_headphones_row);
+			lv_image_set_scale(central_cover, (uint32_t)(LV_SCALE_NONE * 40 / 64));
+			lv_obj_set_style_image_recolor_opa(central_cover, LV_OPA_COVER, 0);
+		}
+		cover_free(&central_cover_image);
+		central_has_cover = false;
+	}
+	central_cover_asked = false;
+	central_cover_book[0] = '\0';
+	if (central_timer) {
+		lv_timer_pause(central_timer);
+	}
+}
+
+static void central_timer_cb(lv_timer_t *timer) {
+	if (!central_cover_asked || central_has_cover) {
+		lv_timer_pause(timer);
+		return;
+	}
+	bool finished = false;
+	cover_image_t image;
+	if (coverloader_take(CENTRAL_COVER_SLOT, &image, &finished)) {
+		central_cover_image = image;
+		central_has_cover = true;
+		lv_image_set_src(central_cover, &central_cover_image.dsc);
+		lv_image_set_scale(central_cover, LV_SCALE_NONE);
+		lv_obj_set_style_image_recolor_opa(central_cover, LV_OPA_TRANSP, 0);
+		lv_timer_pause(timer);
+	} else if (finished) {
+		lv_timer_pause(timer); // no jacket in this one; the book glyph stays
+	}
+}
+
+static int central_index_count(audiobook_list_t kind) {
+	audiobookdb_index_t *index = audiobookdb_index_open(kind, NULL, AUDIOBOOK_ORDER_NAME, false);
+	int count = audiobookdb_index_count(index);
+	audiobookdb_index_close(index);
+	return count;
+}
+
+static void central_refresh(void) {
+	if (!tokyo_continue_empty || !tokyo_continue_book) {
+		return;
+	}
+	tokyo_continue_path[0] = '\0';
+	char book_title[256] = "";
+	char book_author[256] = "";
+	audiobook_order_t order;
+	bool desc;
+	sort_to_order(list_sort(LIST_CONTINUE), &order, &desc);
+	audiobookdb_index_t *index = audiobookdb_index_open(AUDIOBOOK_LIST_CONTINUE, NULL, order, desc);
+	int in_progress = audiobookdb_index_count(index);
+	if (index && in_progress > 0) {
+		audiobookdb_index_window(index, 0, 1, continue_preview_row, book_title);
+		if (tokyo_continue_path[0]) {
+			char info_title[256] = "";
+			audiobookdb_book_info(tokyo_continue_path, info_title, sizeof(info_title), book_author,
+								 sizeof(book_author), NULL);
+		}
+	}
+	audiobookdb_index_close(index);
+
+	bool has_book = tokyo_continue_path[0] != '\0';
+	lv_obj_set_hidden(tokyo_continue_empty, has_book);
+	lv_obj_set_hidden(tokyo_continue_book, !has_book);
+	if (has_book) {
+		scrolltext_set(tokyo_continue_title, book_title[0] ? book_title : tr("audiobook_continue"));
+		scrolltext_set(tokyo_continue_author, book_author);
+
+		// Percent and time left, only when the lengths are known: a book none of
+		// whose files has played yet simply says which part it is at.
+		char text[96] = "";
+		audiobook_progress_t progress;
+		bool shown_bar = false;
+		if (audiobookdb_progress(tokyo_continue_path, &progress)) {
+			if (progress.has_fraction) {
+				double speed = audiobook_speed();
+				char left[32];
+				central_format_time(progress.remaining / (speed > 0.1 ? speed : 1.0), left, sizeof(left));
+				snprintf(text, sizeof(text), "%d%% · %s %s", (int)(progress.fraction * 100.0), tr("audiobook_left"), left);
+				lv_bar_set_value(central_progress_bar, (int)(progress.fraction * 1000.0), LV_ANIM_OFF);
+				shown_bar = true;
+			} else if (progress.parts > 1) {
+				snprintf(text, sizeof(text), "%s %d/%d", tr("audiobook_part"), progress.part, progress.parts);
+			}
+		}
+		lv_label_set_text(central_progress_text, text);
+		lv_obj_set_hidden(central_progress_text, text[0] == '\0');
+		lv_obj_set_hidden(central_progress_bar, !shown_bar);
+
+		// The jacket, asked for once per book and dropped when the book changes.
+		if (strcmp(central_cover_book, tokyo_continue_path) != 0) {
+			central_drop_cover();
+			snprintf(central_cover_book, sizeof(central_cover_book), "%s", tokyo_continue_path);
+		}
+		if (!central_cover_asked) {
+			char first[512];
+			coverloader_request(CENTRAL_COVER_SLOT, cover_source(tokyo_continue_path, first, sizeof(first)),
+								CENTRAL_COVER_SIZE);
+			central_cover_asked = true;
+			lv_timer_resume(central_timer);
+		}
+	} else {
+		central_drop_cover();
+	}
+
+	int finished = central_index_count(AUDIOBOOK_LIST_FINISHED);
+	int library = audiobookdb_count();
+	int unstarted = library - in_progress - finished;
+	if (unstarted < 0) {
+		unstarted = 0;
+	}
+	const int counts[4] = {in_progress, unstarted, finished, library};
+	for (int i = 0; i < 4; i++) {
+		if (central_count[i]) {
+			char number[16];
+			snprintf(number, sizeof(number), "%d", counts[i]);
+			lv_label_set_text(central_count[i], number);
+		}
+	}
+
+	// What can be done about the book in the player only exists with one loaded.
+	if (central_now_card) {
+		char loaded[512];
+		lv_obj_set_hidden(central_now_card, !audiobook_current_book(loaded, sizeof(loaded), NULL, 0));
+	}
+}
+
+static void tokyo_continue_book_cb(lv_event_t *e) {
+	(void)e;
+	if (tokyo_continue_path[0]) {
+		play_book(tokyo_continue_path);
+	}
+}
+
+static void central_unstarted_cb(lv_event_t *e) { (void)e; open_unstarted(); }
+static void central_finished_cb(lv_event_t *e) { (void)e; open_finished(); }
+static void central_progress_list_cb(lv_event_t *e) { (void)e; open_continue(); }
+static void tokyo_open_library_cb(lv_event_t *e) { (void)e; open_library(); }
+static void tokyo_open_authors_cb(lv_event_t *e) { (void)e; open_authors(); }
+static void central_series_cb(lv_event_t *e) { (void)e; names_open(LIST_SERIES); }
+static void central_marks_cb(lv_event_t *e) { (void)e; audiobookextras_open_bookmarks(); }
+static void central_chapters_cb(lv_event_t *e) { (void)e; chapters_open(); }
+static void central_book_marks_cb(lv_event_t *e) { (void)e; audiobookextras_open_current_bookmarks(); }
+static void central_summary_cb(lv_event_t *e) { (void)e; audiobookextras_open_current_summary(); }
+static void central_settings_cb(lv_event_t *e) { (void)e; switch_screen(audiobooksettings_screen); }
+
+// One 38 px row of a card: glyph, name, optionally a count, a chevron.
+static lv_obj_t *central_row(lv_obj_t *card, const char *label_key, const lv_image_dsc_t *icon, theme_semantic_t tone,
+							 lv_event_cb_t callback, lv_obj_t **count_out) {
+	lv_obj_t *button = lv_btn_create(card);
+	lv_obj_remove_style_all(button);
+	lv_obj_set_size(button, lv_pct(100), 38);
+	lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
+	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
+	lv_obj_set_style_radius(button, 0, 0);
+	lv_obj_set_style_pad_hor(button, 5, 0);
+	lv_obj_set_style_pad_column(button, 7, 0);
+	lv_obj_set_flex_flow(button, LV_FLEX_FLOW_ROW);
+	lv_obj_set_flex_align(button, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_event_bubble(button, true);
+	lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, NULL);
+
+	lv_obj_t *glyph = lv_image_create(button);
+	lv_image_set_src(glyph, icon);
+	lv_obj_add_style(glyph, &theme_style_icon, 0);
+	lv_obj_set_size(glyph, 18, 18);
+	int side = LV_MAX((int)icon->header.w, (int)icon->header.h);
+	lv_image_set_scale(glyph, side ? (uint32_t)(LV_SCALE_NONE * 18 / side) : LV_SCALE_NONE);
+	lv_image_set_inner_align(glyph, LV_IMAGE_ALIGN_CENTER);
+	lv_obj_set_style_image_recolor(glyph, theme_semantic_color(tone), 0);
+	lv_obj_set_style_image_recolor_opa(glyph, LV_OPA_COVER, 0);
+
+	lv_obj_t *label = lv_label_create(button);
+	lv_label_set_text(label, tr(label_key));
+	lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+	lv_obj_set_flex_grow(label, 1);
+	lv_obj_add_style(label, &theme_style_text, 0);
+	lv_obj_set_style_text_font(label, &font_ui_14, 0);
+
+	if (count_out) {
+		*count_out = lv_label_create(button);
+		lv_label_set_text(*count_out, "");
+		lv_obj_add_style(*count_out, &theme_style_text_dim, 0);
+		lv_obj_set_style_text_font(*count_out, &font_ui_14, 0);
+	}
+
+	lv_obj_t *chevron = lv_image_create(button);
+	lv_image_set_src(chevron, &icon_chevron_right);
+	lv_obj_add_style(chevron, &theme_style_icon, 0);
+	lv_obj_set_size(chevron, 14, 14);
+	lv_image_set_scale(chevron, (uint32_t)(LV_SCALE_NONE * 14 / 36));
+	lv_image_set_inner_align(chevron, LV_IMAGE_ALIGN_CENTER);
+	lv_obj_set_style_image_opa(chevron, LV_OPA_60, 0);
+	return button;
+}
+
 static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	if (!bp_is_tempotec_v1()) {
 		return;
@@ -1428,9 +1623,6 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	lv_obj_set_size(tokyo_books_panel, lv_pct(100), cfg->screen_height - top);
 	lv_obj_align(tokyo_books_panel, LV_ALIGN_TOP_LEFT, 0, top);
 	lv_obj_set_style_bg_opa(tokyo_books_panel, LV_OPA_TRANSP, 0);
-	lv_obj_set_style_border_width(tokyo_books_panel, 0, 0);
-	lv_obj_set_style_outline_width(tokyo_books_panel, 0, 0);
-	lv_obj_set_style_radius(tokyo_books_panel, 0, 0);
 	lv_obj_set_style_pad_hor(tokyo_books_panel, cfg->padding, 0);
 	lv_obj_set_style_pad_ver(tokyo_books_panel, 4, 0);
 	lv_obj_set_style_pad_gap(tokyo_books_panel, 6, 0);
@@ -1440,10 +1632,10 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	lv_obj_set_scrollbar_mode(tokyo_books_panel, LV_SCROLLBAR_MODE_AUTO);
 	lv_obj_set_hidden(tokyo_books_panel, true);
 
+	// --- Continue listening: the jacket, the title, how far along, one tap.
 	lv_obj_t *continue_card = tokyo_section_card(tokyo_books_panel);
 	tokyo_continue_empty = lv_label_create(continue_card);
 	lv_label_set_text(tokyo_continue_empty, tr("audiobook_continue_empty"));
-	// Wraps on to a second line; an ellipsis here hid the end of the sentence.
 	lv_label_set_long_mode(tokyo_continue_empty, LV_LABEL_LONG_WRAP);
 	lv_obj_set_width(tokyo_continue_empty, lv_pct(100));
 	lv_obj_set_height(tokyo_continue_empty, LV_SIZE_CONTENT);
@@ -1454,34 +1646,37 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 
 	tokyo_continue_book = lv_btn_create(continue_card);
 	lv_obj_remove_style_all(tokyo_continue_book);
-	lv_obj_set_size(tokyo_continue_book, lv_pct(100), 41);
+	lv_obj_set_size(tokyo_continue_book, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_set_style_bg_opa(tokyo_continue_book, LV_OPA_TRANSP, 0);
 	lv_obj_add_style(tokyo_continue_book, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_border_width(tokyo_continue_book, 0, 0);
-	lv_obj_set_style_outline_width(tokyo_continue_book, 0, 0);
-	lv_obj_set_style_shadow_width(tokyo_continue_book, 0, 0);
-	lv_obj_set_style_pad_hor(tokyo_continue_book, 4, 0);
-	lv_obj_set_style_pad_column(tokyo_continue_book, 7, 0);
-	lv_obj_set_flex_flow(tokyo_continue_book, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(tokyo_continue_book, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_style_pad_all(tokyo_continue_book, 3, 0);
+	lv_obj_set_style_pad_row(tokyo_continue_book, 4, 0);
+	lv_obj_set_flex_flow(tokyo_continue_book, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_event_bubble(tokyo_continue_book, true);
 	lv_obj_add_event_cb(tokyo_continue_book, tokyo_continue_book_cb, LV_EVENT_CLICKED, NULL);
-	lv_obj_t *book_icon = lv_image_create(tokyo_continue_book);
-	lv_image_set_src(book_icon, &icon_book_headphones_row);
-	lv_obj_add_style(book_icon, &theme_style_icon, 0);
-	lv_obj_set_size(book_icon, 24, 24);
-	lv_image_set_scale(book_icon, (uint32_t)(LV_SCALE_NONE * 24 / 64));
-	lv_image_set_inner_align(book_icon, LV_IMAGE_ALIGN_CENTER);
-	lv_obj_set_style_image_recolor(book_icon, theme_semantic_color(THEME_SEMANTIC_AMBER), 0);
-	lv_obj_set_style_image_recolor_opa(book_icon, LV_OPA_COVER, 0);
-	lv_obj_t *copy = lv_obj_create(tokyo_continue_book);
+
+	lv_obj_t *head = lv_obj_create(tokyo_continue_book);
+	lv_obj_remove_style_all(head);
+	lv_obj_set_size(head, lv_pct(100), LV_SIZE_CONTENT);
+	lv_obj_set_style_pad_column(head, 8, 0);
+	lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
+	lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_remove_flag(head, LV_OBJ_FLAG_CLICKABLE);
+	central_cover = lv_image_create(head);
+	lv_obj_set_size(central_cover, CENTRAL_COVER_SIZE, CENTRAL_COVER_SIZE);
+	lv_image_set_src(central_cover, &icon_book_headphones_row);
+	lv_image_set_scale(central_cover, (uint32_t)(LV_SCALE_NONE * 40 / 64));
+	lv_image_set_inner_align(central_cover, LV_IMAGE_ALIGN_CENTER);
+	lv_obj_add_style(central_cover, &theme_style_icon, 0);
+	lv_obj_set_style_image_recolor(central_cover, theme_semantic_color(THEME_SEMANTIC_AMBER), 0);
+	lv_obj_set_style_image_recolor_opa(central_cover, LV_OPA_COVER, 0);
+	lv_obj_t *copy = lv_obj_create(head);
 	lv_obj_remove_style_all(copy);
 	lv_obj_set_flex_grow(copy, 1);
 	lv_obj_set_height(copy, LV_SIZE_CONTENT);
-	lv_obj_set_style_pad_all(copy, 0, 0);
 	lv_obj_set_style_pad_row(copy, 1, 0);
-	lv_obj_set_scrollable(copy, false);
 	lv_obj_set_flex_flow(copy, LV_FLEX_FLOW_COLUMN);
+	lv_obj_remove_flag(copy, LV_OBJ_FLAG_CLICKABLE);
 	tokyo_continue_title = lv_label_create(copy);
 	lv_obj_set_width(tokyo_continue_title, lv_pct(100));
 	lv_obj_set_height(tokyo_continue_title, lv_font_get_line_height(&font_ui_14));
@@ -1494,94 +1689,69 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	lv_obj_add_style(tokyo_continue_author, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(tokyo_continue_author, &font_ui_14, 0);
 	scrolltext_apply(tokyo_continue_author);
+	central_progress_text = lv_label_create(copy);
+	lv_obj_set_width(central_progress_text, lv_pct(100));
+	lv_obj_add_style(central_progress_text, &theme_style_text_dim, 0);
+	lv_obj_set_style_text_font(central_progress_text, &font_ui_14, 0);
+	lv_label_set_long_mode(central_progress_text, LV_LABEL_LONG_CLIP);
+
+	central_progress_bar = lv_bar_create(tokyo_continue_book);
+	lv_obj_set_size(central_progress_bar, lv_pct(100), 5);
+	lv_bar_set_range(central_progress_bar, 0, 1000);
+	lv_obj_set_style_radius(central_progress_bar, 3, LV_PART_MAIN);
+	lv_obj_set_style_radius(central_progress_bar, 3, LV_PART_INDICATOR);
+	lv_obj_add_style(central_progress_bar, &theme_style_accent_bg, LV_PART_INDICATOR);
+	lv_obj_set_style_bg_opa(central_progress_bar, LV_OPA_30, LV_PART_MAIN);
 	lv_obj_set_hidden(tokyo_continue_book, true);
 
-	lv_obj_t *open_continue = lv_btn_create(continue_card);
-	lv_obj_remove_style_all(open_continue);
-	lv_obj_set_size(open_continue, lv_pct(100), 36);
-	lv_obj_set_style_bg_opa(open_continue, LV_OPA_TRANSP, 0);
-	lv_obj_add_style(open_continue, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_border_width(open_continue, 0, 0);
-	lv_obj_set_style_outline_width(open_continue, 0, 0);
-	lv_obj_set_style_shadow_width(open_continue, 0, 0);
-	lv_obj_set_style_pad_hor(open_continue, 4, 0);
-	lv_obj_set_style_pad_column(open_continue, 7, 0);
-	lv_obj_set_flex_flow(open_continue, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(open_continue, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-	lv_obj_set_event_bubble(open_continue, true);
-	lv_obj_add_event_cb(open_continue, tokyo_open_continue_cb, LV_EVENT_CLICKED, NULL);
-	lv_obj_t *open_icon = lv_image_create(open_continue);
-	lv_image_set_src(open_icon, &icon_play);
-	lv_obj_add_style(open_icon, &theme_style_icon, 0);
-	lv_obj_set_size(open_icon, 17, 17);
-	lv_image_set_inner_align(open_icon, LV_IMAGE_ALIGN_CENTER);
-	lv_image_set_scale(open_icon, (uint32_t)(LV_SCALE_NONE * 17 / 40));
-	lv_obj_set_style_image_recolor(open_icon, theme_semantic_color(THEME_SEMANTIC_AMBER), 0);
-	lv_obj_set_style_image_recolor_opa(open_icon, LV_OPA_COVER, 0);
-	lv_obj_t *open_label = lv_label_create(open_continue);
-	lv_label_set_text(open_label, tr("audiobook_continue"));
-	lv_label_set_long_mode(open_label, LV_LABEL_LONG_DOT);
-	lv_obj_set_flex_grow(open_label, 1);
-	lv_obj_add_style(open_label, &theme_style_text, 0);
-	lv_obj_set_style_text_font(open_label, &font_ui_14, 0);
-	lv_obj_t *open_chevron = lv_image_create(open_continue);
-	lv_image_set_src(open_chevron, &icon_chevron_right);
-	lv_obj_add_style(open_chevron, &theme_style_icon, 0);
-	lv_obj_set_size(open_chevron, 14, 14);
-	lv_image_set_scale(open_chevron, (uint32_t)(LV_SCALE_NONE * 14 / 36));
-	lv_image_set_inner_align(open_chevron, LV_IMAGE_ALIGN_CENTER);
-	lv_obj_set_style_image_opa(open_chevron, LV_OPA_60, 0);
+	central_resume_button = lv_btn_create(tokyo_continue_book);
+	lv_obj_remove_style_all(central_resume_button);
+	lv_obj_set_size(central_resume_button, lv_pct(100), 36);
+	lv_obj_add_style(central_resume_button, &theme_style_accent_bg, 0);
+	lv_obj_set_style_radius(central_resume_button, bp_tile_radius(), 0);
+	lv_obj_set_flex_flow(central_resume_button, LV_FLEX_FLOW_ROW);
+	lv_obj_set_flex_align(central_resume_button, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_style_pad_column(central_resume_button, 6, 0);
+	lv_obj_set_event_bubble(central_resume_button, true);
+	lv_obj_t *play_glyph = lv_image_create(central_resume_button);
+	lv_image_set_src(play_glyph, &icon_play);
+	lv_obj_set_size(play_glyph, 17, 17);
+	lv_image_set_scale(play_glyph, (uint32_t)(LV_SCALE_NONE * 17 / 40));
+	lv_image_set_inner_align(play_glyph, LV_IMAGE_ALIGN_CENTER);
+	lv_obj_t *play_label = lv_label_create(central_resume_button);
+	lv_label_set_text(play_label, tr("audiobook_resume"));
+	lv_obj_set_style_text_font(play_label, &font_ui_14, 0);
 
-	lv_obj_t *categories = tokyo_section_card(tokyo_books_panel);
-	static const struct {
-		const char *label;
-		const lv_image_dsc_t *icon;
-		theme_semantic_t tone;
-		lv_event_cb_t callback;
-	} category_rows[] = {
-		{"audiobook_library", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, tokyo_open_library_cb},
-		{"audiobook_authors", &icon_artist, THEME_SEMANTIC_BLUE, tokyo_open_authors_cb},
-	};
-	for (size_t i = 0; i < sizeof(category_rows) / sizeof(category_rows[0]); i++) {
-		lv_obj_t *button = lv_btn_create(categories);
-		lv_obj_remove_style_all(button);
-		lv_obj_set_size(button, lv_pct(100), 38);
-		lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
-		lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_border_width(button, 0, 0);
-		lv_obj_set_style_outline_width(button, 0, 0);
-		lv_obj_set_style_shadow_width(button, 0, 0);
-		lv_obj_set_style_radius(button, 0, 0);
-		lv_obj_set_style_pad_hor(button, 5, 0);
-		lv_obj_set_style_pad_column(button, 7, 0);
-		lv_obj_set_flex_flow(button, LV_FLEX_FLOW_ROW);
-		lv_obj_set_flex_align(button, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-		lv_obj_set_event_bubble(button, true);
-		lv_obj_add_event_cb(button, category_rows[i].callback, LV_EVENT_CLICKED, NULL);
+	// --- My shelf: the three states, plus the ways in that were already here.
+	lv_obj_t *shelf = tokyo_section_card(tokyo_books_panel);
+	lv_obj_t *title = lv_label_create(shelf);
+	lv_label_set_text(title, tr("audiobook_shelf"));
+	lv_obj_add_style(title, &theme_style_text_dim, 0);
+	lv_obj_set_style_text_font(title, &font_ui_14, 0);
+	lv_obj_set_style_pad_all(title, 3, 0);
+	central_row(shelf, "audiobook_in_progress", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, central_progress_list_cb,
+				&central_count[0]);
+	central_row(shelf, "audiobook_unstarted", &icon_book_headphones_row, THEME_SEMANTIC_BLUE, central_unstarted_cb,
+				&central_count[1]);
+	central_row(shelf, "audiobook_finished", &icon_play, THEME_SEMANTIC_GREEN, central_finished_cb, &central_count[2]);
+	central_row(shelf, "audiobook_library", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, tokyo_open_library_cb,
+				&central_count[3]);
+	central_row(shelf, "audiobook_authors", &icon_artist, THEME_SEMANTIC_BLUE, tokyo_open_authors_cb, NULL);
+	central_row(shelf, "audiobook_series", &icon_artist, THEME_SEMANTIC_BLUE, central_series_cb, NULL);
 
-		lv_obj_t *icon = lv_image_create(button);
-		lv_image_set_src(icon, category_rows[i].icon);
-		lv_obj_add_style(icon, &theme_style_icon, 0);
-		lv_obj_set_size(icon, 18, 18);
-		int side = LV_MAX((int)category_rows[i].icon->header.w, (int)category_rows[i].icon->header.h);
-		lv_image_set_scale(icon, side ? (uint32_t)(LV_SCALE_NONE * 18 / side) : LV_SCALE_NONE);
-		lv_image_set_inner_align(icon, LV_IMAGE_ALIGN_CENTER);
-		lv_obj_set_style_image_recolor(icon, theme_semantic_color(category_rows[i].tone), 0);
-		lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, 0);
-		lv_obj_t *label = lv_label_create(button);
-		lv_label_set_text(label, tr(category_rows[i].label));
-		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_flex_grow(label, 1);
-		lv_obj_add_style(label, &theme_style_text, 0);
-		lv_obj_set_style_text_font(label, &font_ui_14, 0);
-		lv_obj_t *chevron = lv_image_create(button);
-		lv_image_set_src(chevron, &icon_chevron_right);
-		lv_obj_add_style(chevron, &theme_style_icon, 0);
-		lv_obj_set_size(chevron, 14, 14);
-		lv_image_set_scale(chevron, (uint32_t)(LV_SCALE_NONE * 14 / 36));
-		lv_image_set_inner_align(chevron, LV_IMAGE_ALIGN_CENTER);
-		lv_obj_set_style_image_opa(chevron, LV_OPA_60, 0);
-	}
+	// --- The book in the player: only while there is one.
+	central_now_card = tokyo_section_card(tokyo_books_panel);
+	central_row(central_now_card, "chapters", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, central_chapters_cb, NULL);
+	central_row(central_now_card, "bookmarks", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, central_book_marks_cb,
+				NULL);
+	central_row(central_now_card, "audiobook_about", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, central_summary_cb,
+				NULL);
+	lv_obj_set_hidden(central_now_card, true);
+
+	// --- Listening settings, and every book's bookmarks.
+	lv_obj_t *listen = tokyo_section_card(tokyo_books_panel);
+	central_row(listen, "bookmarks", &icon_book_headphones_row, THEME_SEMANTIC_AMBER, central_marks_cb, NULL);
+	central_row(listen, "audiobook_listening", &icon_music_settings, THEME_SEMANTIC_BLUE, central_settings_cb, NULL);
 
 	tokyo_scan_button = lv_btn_create(tokyo_books_panel);
 	lv_obj_remove_style_all(tokyo_scan_button);
@@ -1589,29 +1759,21 @@ static void tokyo_continue_panel_build(gui_config_t *cfg) {
 	lv_obj_add_style(tokyo_scan_button, &theme_style_card, 0);
 	lv_obj_add_style(tokyo_scan_button, &theme_style_card_pressed, LV_STATE_PRESSED);
 	lv_obj_set_style_radius(tokyo_scan_button, bp_tile_radius(), 0);
-	lv_obj_set_style_border_width(tokyo_scan_button, 0, 0);
-	lv_obj_set_style_outline_width(tokyo_scan_button, 0, 0);
-	lv_obj_set_style_shadow_width(tokyo_scan_button, 0, 0);
 	lv_obj_set_style_pad_hor(tokyo_scan_button, 8, 0);
 	lv_obj_set_style_pad_column(tokyo_scan_button, 7, 0);
 	lv_obj_set_flex_flow(tokyo_scan_button, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(tokyo_scan_button, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_event_bubble(tokyo_scan_button, true);
 	lv_obj_add_event_cb(tokyo_scan_button, section_scan_cb, LV_EVENT_CLICKED, NULL);
-	lv_obj_t *scan_icon = lv_image_create(tokyo_scan_button);
-	lv_image_set_src(scan_icon, &icon_book_headphones_row);
-	lv_obj_add_style(scan_icon, &theme_style_icon, 0);
-	lv_obj_set_size(scan_icon, 18, 18);
-	lv_image_set_scale(scan_icon, (uint32_t)(LV_SCALE_NONE * 18 / 64));
-	lv_image_set_inner_align(scan_icon, LV_IMAGE_ALIGN_CENTER);
-	lv_obj_set_style_image_recolor(scan_icon, theme_semantic_color(THEME_SEMANTIC_AMBER), 0);
-	lv_obj_set_style_image_recolor_opa(scan_icon, LV_OPA_COVER, 0);
 	lv_obj_t *scan_label = lv_label_create(tokyo_scan_button);
 	lv_label_set_text(scan_label, tr("audiobook_scan_audiobooks_2"));
 	lv_label_set_long_mode(scan_label, LV_LABEL_LONG_DOT);
 	lv_obj_set_flex_grow(scan_label, 1);
 	lv_obj_add_style(scan_label, &theme_style_text, 0);
 	lv_obj_set_style_text_font(scan_label, &font_ui_14, 0);
+
+	central_timer = lv_timer_create(central_timer_cb, 120, NULL);
+	lv_timer_pause(central_timer);
 
 	player_sheet_attach_drag(tokyo_books_panel, true);
 	switcher_attach_back_gesture(tokyo_books_panel);
@@ -1627,7 +1789,7 @@ static void section_refresh_theme(void) {
 			bool no_books = !audiobookdb_scan_running() && audiobookdb_count() == 0;
 			lv_obj_set_hidden(tokyo_scan_button, !no_books);
 		}
-		continue_preview_refresh();
+		central_refresh();
 	} else {
 		if (tokyo_books_panel) {
 			lv_obj_set_hidden(tokyo_books_panel, true);
@@ -1648,6 +1810,16 @@ static void section_scan_cb(lv_event_t *e) {
 	start_scan(NULL);
 }
 
+static void section_unloaded_cb(lv_event_t *e) {
+	(void)e;
+	// Going on to a book list or the player: the jacket is asked for again when
+	// the page comes back, rather than held in memory meanwhile. The shelf page
+	// borrows the panel while it is on screen, and keeps its cover for then.
+	if (lv_screen_active() != shelf_screen) {
+		central_drop_cover();
+	}
+}
+
 static void section_loaded_cb(lv_event_t *e) {
 	(void)e;
 	section_refresh_theme();
@@ -1658,11 +1830,41 @@ static void section_loaded_cb(lv_event_t *e) {
 	}
 }
 
+static void open_shelf(void) { switch_screen(shelf_screen); }
+static void open_listening(void) { switch_screen(audiobooksettings_screen); }
+
+// The panel belongs to the section page; in a grid appearance the shelf page
+// borrows it for as long as it is on screen, so there is one set of widgets and
+// one cover in memory however the books are reached.
+static void shelf_loaded_cb(lv_event_t *e) {
+	(void)e;
+	if (!tokyo_books_panel) {
+		return;
+	}
+	lv_obj_set_parent(tokyo_books_panel, shelf_screen);
+	lv_obj_set_hidden(tokyo_books_panel, false);
+	lv_obj_set_hidden(tokyo_scan_button, audiobookdb_scan_running() || audiobookdb_count() > 0);
+	central_refresh();
+}
+
+static void shelf_unloaded_cb(lv_event_t *e) {
+	(void)e;
+	if (!tokyo_books_panel) {
+		return;
+	}
+	lv_obj_set_parent(tokyo_books_panel, audiobooks_screen);
+	lv_obj_set_hidden(tokyo_books_panel, true);
+	central_drop_cover(); // the jacket is only kept while someone can see it
+}
+
 static void build_section_page(gui_config_t *cfg) {
 	const grid_entry_t entries[] = {
 		{"audiobook_library", &icon_menu_audiobook_library, NULL, open_library},
 		{"audiobook_authors", &icon_menu_audiobook_author, NULL, open_authors},
 		{"audiobook_continue", &icon_menu_audiobook_continue, NULL, open_continue},
+		{"audiobook_shelf", &icon_menu_audiobook_library, NULL, open_shelf},
+		{"bookmarks", &icon_menu_audiobook_continue, NULL, audiobookextras_open_bookmarks},
+		{"audiobook_listening", &icon_menu_audiobook_author, NULL, open_listening},
 	};
 	// The Music page's grid of two by three, so the tiles are the same size.
 	section_grid =
@@ -1671,12 +1873,23 @@ static void build_section_page(gui_config_t *cfg) {
 		gridpage_empty_panel(audiobooks_screen, cfg, &icon_book_headphones, "audiobook_no_database", section_scan_cb);
 	tokyo_continue_panel_build(cfg);
 
+	shelf_screen = lv_obj_create(NULL);
+	lv_obj_add_style(shelf_screen, &theme_style_screen, 0);
+	lv_obj_t *shelf_title = settingsrow_title(shelf_screen, cfg, "audiobook_shelf");
+	manual_attach_help(shelf_screen, shelf_title, cfg, "audiobooks", 0, 0);
+	lv_obj_add_event_cb(shelf_screen, shelf_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(shelf_screen, shelf_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
+	switcher_attach_back_gesture(shelf_screen);
+
 	// Keep the settings action within the compact V1 header.
-	settingsrow_title_corner_slots(settingsrow_title(audiobooks_screen, cfg, "audiobooks"), cfg, 1);
+	lv_obj_t *section_title = settingsrow_title(audiobooks_screen, cfg, "audiobooks");
+	settingsrow_title_corner_slots(section_title, cfg, 1);
 	lv_obj_t *options_btn = corner_button(audiobooks_screen, cfg, 0, &icon_music_settings, NULL);
 	lv_obj_add_event_cb(options_btn, switch_screen_cb, LV_EVENT_CLICKED, audiobooksettings_screen);
+	manual_attach_help(audiobooks_screen, section_title, cfg, "audiobooks", 1, 1);
 
 	lv_obj_add_event_cb(audiobooks_screen, section_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(audiobooks_screen, section_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 }
 
 // ---------------------------------------------------------------------------

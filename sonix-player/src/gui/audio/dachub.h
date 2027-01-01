@@ -5,8 +5,9 @@
 
 #include "lvgl/lvgl.h"
 
-// The DAC page the home tile opens: two tiles, the USB DAC (the cable) and the
-// Bluetooth DAC (receiver mode), laid out like the Music and Wireless pages.
+// The Connections page the home tile opens: DAC (USB), Bluetooth (and its
+// receiver), phone / CarPlay, AirPlay, DLNA, file transfer, SonixLink and
+// Wi-Fi, laid out like the Music and Streaming pages.
 extern lv_obj_t *dachub_screen;
 
 void dachub_init(gui_config_t *cfg);

@@ -67,6 +67,8 @@ lv_obj_t *dlna_screen, *sonixlink_screen, *wifitransfer_screen;
 bool wifi_interface_address(char *out, size_t size) { (void)out; (void)size; return false; }
 void bluetooth_carplay_hold(bool active) { (void)active; }
 bool wifitransfer_running(void) { return false; }
+bool wifitransfer_busy(void) { return false; }
+void wifitransfer_page_stop(void) {}
 bool wifi_get_enabled(void) { return false; }
 void wifi_set_enabled_transient(bool on) { (void)on; }
 bool wifi_busy(void) { return false; }
@@ -1183,19 +1185,15 @@ static void check_more_page(gui_config_t *cfg, const char *tag) {
 	// the entries it offers as it gains and loses tools.
 	assert(has_entry(shown, tr("calculator")));
 	assert(has_entry(shown, tr("notes")));
-	// The DAC moved to Home. Check the actual More tile and its target.
-	lv_obj_t *car = entry_with_label(shown, tr("carplay"));
-	// CarPlay is drawn at the size of its neighbours: the 112 px tile art under
-	// Dark/Light (the same as Calculator's) and the 46 px glyph on the list.
-	// 1.9.2 drew it from a 16 px picture, half the size of Wi-Fi and AirPlay.
-	assert(car && entry_icon_source(car) == (tiles ? &icon_menu_carplay : &icon_carplay_glyph));
-	assert(entry_icon_source(car)->header.w == (tiles ? icon_menu_calculator.header.w : icon_wifi.header.w));
-	lv_obj_send_event(car, LV_EVENT_CLICKED, NULL);
-	assert(lv_screen_active() == carplay_screen);
-	lv_obj_t *toggle = find_class(carplay_screen, &lv_switch_class);
-	assert(toggle && !lv_obj_has_state(toggle, LV_STATE_CHECKED));
-	switch_screen(morepage_screen);
-	assert(lv_screen_active() == morepage_screen);
+	// 1.9.7: the connection entries (CarPlay, Wi-Fi, Bluetooth, AirPlay, DLNA,
+	// file transfer, SonixLink) live on the Connections page now, and More keeps
+	// only one copy of nothing: none of them may come back here.
+	assert(!has_entry(shown, tr("carplay")));
+	assert(!has_entry(shown, tr("airplay")));
+	assert(!has_entry(shown, tr("dlna")));
+	// The offline manual is here instead, and opens its index.
+	lv_obj_t *manual = entry_with_label(shown, tr("manual"));
+	assert(manual);
 	assert(has_entry(shown, tr("books")));
 	assert(has_entry(shown, tr("file_explorer")));
 	assert(has_entry(shown, "Tag Manager"));

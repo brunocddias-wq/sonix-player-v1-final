@@ -872,6 +872,10 @@ int main(int argc, char **argv) {
 	assert(glassbg_dim_percent() == GLASSBG_DIM_DEFAULT);
 	theme_set_kind(THEME_KIND_DARK);
 	assert(lv_obj_is_hidden(glass_bg_row) && lv_obj_is_hidden(glass_dim_row));
+	/* The rows are ellipsized to "..." while the page has no laid-out width, and
+	 * the page rebuilds them when it is shown, exactly as on the device. */
+	lv_screen_load(glassbgpage_screen);
+	lv_obj_update_layout(glassbgpage_screen);
 	assert(find_label(glassbgpage_screen, tr("glassbg_default")));
 
 	assert(!main_menu_books());
@@ -898,8 +902,9 @@ int main(int argc, char **argv) {
 	assert(gestures_swipe_up_home());
 	assert(config_get_bool("ui", "swipe_up_home", false));
 
-	// V1 Final moved the books shortcut into More and put DAC on Home.
-	assert(find_label(lv_obj_get_child(grid, 3), tr("dac")));
+	// V1 Final moved the books shortcut into More; 1.9.7 put Connections (which
+	// holds the DAC) in the fourth slot.
+	assert(find_label(lv_obj_get_child(grid, 3), tr("connections")));
 	assert(!main_menu_books());
 
 	assert(!main_menu_browse());
@@ -1123,7 +1128,11 @@ int main(int argc, char **argv) {
 	assert(lv_obj_get_sibling(glyph_card, 1) == accent_card);
 	assert(lv_obj_get_sibling(accent_card, 1) == lv_obj_get_parent(tint_label));
 	/* With no card mounted the row still offers Default. */
+	lv_screen_load(iconsetpage_screen);
+	lv_obj_update_layout(iconsetpage_screen);
 	assert(find_label(iconsetpage_screen, tr("appearance_icon_set_default")));
+	lv_screen_load(themefilepage_screen);
+	lv_obj_update_layout(themefilepage_screen);
 	assert(find_label(themefilepage_screen, tr("appearance_custom_theme_empty")));
 	assert(find_label(appearance_screen, tr("appearance_custom_theme")));
 	char pretty[128];

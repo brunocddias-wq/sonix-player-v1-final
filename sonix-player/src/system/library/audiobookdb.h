@@ -61,6 +61,7 @@ typedef enum {
 	AUDIOBOOK_LIST_CONTINUE, // the ones started and not back at their beginning
 	AUDIOBOOK_LIST_AUTHOR,	 // the books of one author; "" is the books with none
 	AUDIOBOOK_LIST_SERIES,	 // the books of one series
+	AUDIOBOOK_LIST_UNSTARTED, // neither heard to the end nor begun
 } audiobook_list_t;
 
 // The orders a list can come in. Each can also be read backwards.
@@ -137,6 +138,22 @@ typedef bool (*audiobook_part_cb)(const char *path, const char *title, void *use
 int audiobookdb_parts_for_each(const char *book, audiobook_part_cb cb, void *user);
 
 // Stamps a book as listened right now.
+// How long a file is, remembered when it first plays so a book can say how far
+// along it is later. Zero and tiny values are ignored.
+void audiobookdb_save_duration(const char *file, double seconds);
+
+// Where a book stands. has_fraction is only true when every file of it has
+// played once and so has a known length; otherwise the part is still right and
+// the caller says "part 2 of 5" instead of inventing a percentage.
+typedef struct {
+	bool has_fraction;
+	double fraction;  // 0..1
+	double remaining; // seconds, at normal speed
+	int part;		  // 1-based; 1 of 1 for a book in one file
+	int parts;
+} audiobook_progress_t;
+bool audiobookdb_progress(const char *book, audiobook_progress_t *out);
+
 void audiobookdb_touch(const char *path);
 
 // ---------------------------------------------------------------------------

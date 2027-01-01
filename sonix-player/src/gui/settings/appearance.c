@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "profiles.h"
 
+#include "src/gui/shell/manual.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -1350,6 +1351,7 @@ void appearance_init(gui_config_t *cfg) {
 	// screen so both the back key and the swipe use normal page history.
 	lv_obj_t *page = profiles_attach ? lv_obj_create(NULL) : appearance_screen;
 	lv_obj_t *container = settingsrow_page(page, cfg, profiles_attach ? "looks_tools" : "appearance");
+	manual_attach_help(page, settingsrow_page_title(page), cfg, "personalize", 0, 0);
 	if (!profiles_attach) {
 		// The theme card: the option's name on top, the choices below.
 		lv_obj_t *card = lv_obj_create(container);

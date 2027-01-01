@@ -17,6 +17,9 @@ transfer_http_t *transfer_http_start(int card_fd, const char *ip, uint16_t port,
 uint16_t transfer_http_port(const transfer_http_t *server);
 const char *transfer_http_code(const transfer_http_t *server);
 bool transfer_http_running(const transfer_http_t *server);
+// True while a file is being uploaded, downloaded, moved or deleted; stopping
+// the server then would cut the transfer.
+bool transfer_http_busy(const transfer_http_t *server);
 // One event after a successful upload and a brief quiet period. A new upload
 // defers it until the new file has been saved; failed/aborted uploads do not
 // produce an event. The caller keeps the session alive during the read.

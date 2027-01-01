@@ -333,7 +333,7 @@ static void fit_title(lv_obj_t *label, int width) {
 	// Down to 24, because headings such as "Opzioni di visualizzazione" do not
 	// fit at 26 either, and an ellipsis in a page title tells the reader
 	// nothing.
-	static lv_font_t *const STEPS[] = {&font_ui_32, &font_ui_28, &font_ui_26, &font_ui_24};
+	static lv_font_t *const STEPS[] = {&font_ui_32, &font_ui_28, &font_ui_26, &font_ui_24, &font_ui_20};
 
 	// The text must be sized with the ellipsis out of the way: a
 	// LV_LABEL_LONG_DOT label does not keep the original string, so once LVGL
@@ -629,7 +629,9 @@ void settingsrow_title_corner_slots(lv_obj_t *title, gui_config_t *cfg, int butt
 	}
 	int button = settingsrow_corner_button_size(cfg);
 	int gap = settingsrow_corner_button_gap(cfg);
-	int air = cfg->screen_width < 320 ? 6 : 14;
+	// Three corner buttons on the 240 px screen leave a heading barely 60 px:
+	// less air between the pieces is what lets "Podcasts" read whole.
+	int air = cfg->screen_width < 320 ? (buttons >= 3 ? 2 : 6) : 14;
 	int left = cfg->padding + button + air;
 	// Zero is a real answer and not "leave it alone": a page with no corner
 	// buttons gets the whole width, which is the difference between a heading

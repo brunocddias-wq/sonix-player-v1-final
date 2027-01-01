@@ -1,0 +1,12 @@
+WHAT IT IS FOR
+Extras on the More page.
+
+- File explorer: browses the card.
+- Books: EPUB shelf and reader.
+- Tag Manager: see its own chapter.
+- Tape Deck: records voice memos as 48 kHz mono WAV through a USB microphone or a USB-C dongle with input; it also has a 16-pad sampler. There is no built-in microphone. It must be enabled in Plugins.
+- Vault: passwords protected by a 4 to 12 digit PIN, up to 200 entries, no cloud. There is no recovery: a forgotten PIN means losing everything.
+- Notes and Calculator.
+- Games: Flappy Bird, 2048, Snake, Dino and Game Boy (when included).
+- Pet.
+Each item can be switched on or off in Settings → Plugins.

@@ -1,0 +1,14 @@
+WHAT IT IS FOR
+Fixing title, artist, track number, genre and cover of music files on the card.
+
+HOW TO USE
+1. More → Tag Manager. It lists the card's Music folder (create it if it does not exist).
+2. Choose a file (FLAC, MP3, M4A/M4B, AAC, Opus or Ogg). Tap Edit title, artist, track or genre and confirm with OK.
+3. For the cover: Find cover art. The search uses Apple's catalog and needs Wi-Fi, a correct clock and working HTTPS; choose the album, preview it and tap Use this cover. Only the selected file changes.
+
+CARE
+- Back up the card. Stop playback of the file you are editing and do not remove the card or power off while saving.
+- Each save copies the whole file; you need free space as large as the file.
+- If a .tags file sits beside it, title, artist and track are refused (genre and cover still work).
+- There is no tag deletion or empty values. After editing, scan the library.
+- It shows up to 200 items per folder.

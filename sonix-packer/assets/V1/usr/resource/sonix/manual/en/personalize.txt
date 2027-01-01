@@ -1,0 +1,18 @@
+WHAT IT IS FOR
+Making the interface yours without changing how it works.
+
+WHERE
+Settings → Appearance.
+- Choose appearance: 14 themes in a single list (Dark, Light, Tokyo Night, Amber, OLED, Liquid Glass, Custom, Orbit, Prisma, Studio, Mono, Slate, Pearl, Graphite). Tap a theme to preview and apply it.
+- Menu size: Large (reading and touch) or Compact (more items).
+- Advanced settings: Mix and match lets you combine palette, wallpaper, icons, card shape and grid/list independently, with a preview. Restore theme default undoes the mix. There is also accent colour, dynamic tint, hide borders, background, brightness, boot screen, clock, text size and font, gestures and more.
+- Order and visibility of the Home shortcuts, and icons only.
+
+CUSTOM THEME
+Copy the template to the card's Themes folder, edit the .ini and select it in Appearance → Custom.
+
+ICON SETS
+They can be loaded from the card without a firmware update.
+
+LIMITS
+Wallpaper only shows with the Liquid Glass palette. Some screens update the card shape when reopened.

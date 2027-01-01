@@ -1,4 +1,5 @@
 #include "subsonicpage.h"
+#include "src/gui/shell/manual.h"
 
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/streaming/subsonicdlpage.h"
@@ -802,6 +803,7 @@ void subsonicpage_init(gui_config_t *cfg) {
 	// The heading reserves the corner, exactly as a page with one corner button
 	// does, or a long translation of "Subsonic" would run under the arrow.
 	settingsrow_title_corner_slots(settingsrow_page_title(subsonic_screen), cfg, 1);
+	manual_attach_help(subsonic_screen, settingsrow_page_title(subsonic_screen), cfg, "subsonic", 1, 1);
 
 	subsonicdlpage_init(cfg);
 

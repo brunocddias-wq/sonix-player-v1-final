@@ -8,6 +8,7 @@
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/settings/musicsettings.h"
@@ -397,6 +398,7 @@ static void loaded_cb(lv_event_t *e) {
 void dacpage_init(gui_config_t *cfg) {
 	const bool compact = cfg->screen_width < 320;
 	lv_obj_t *container = settingsrow_page(dacpage_screen, cfg, "dac");
+	manual_attach_help(dacpage_screen, settingsrow_page_title(dacpage_screen), cfg, "dac", 1, 1);
 
 	// The mode is a switch, not a side effect of arriving: the page can be
 	// looked at, and the charging button read, without the cable being taken

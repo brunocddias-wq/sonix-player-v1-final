@@ -1,0 +1,18 @@
+PARA QUE SERVE
+Reunir serviços de conteúdo que tocam pela internet ou pela sua rede local.
+
+O QUE HÁ EM STREAMING
+- Rádio: estações de rádio pela internet.
+- Podcasts: seguir, ouvir e baixar episódios.
+- SoundCloud: busca e reprodução; conta opcional.
+- Tidal e Qobuz: exigem conta do serviço e chaves de aplicativo (veja Configurações → Plugins e a configuração a partir do firmware original).
+- Subsonic: servidores compatíveis, como Navidrome e Gonic.
+- Jellyfin: seu servidor Jellyfin.
+- Pastas de rede: baixe músicas de WebDAV ou FTP para o cartão.
+- Listen Together: ouvir junto com outro V1 na mesma rede.
+
+REQUISITOS
+Wi-Fi conectado (Conexões → Wi-Fi). Um serviço desligado em Configurações → Plugins some desta tela; a alteração vale após reiniciar.
+
+LIMITES
+O que é streaming depende da sua conexão. Para ouvir sem rede, salve faixas no cartão (Subsonic, Jellyfin e Podcasts permitem).

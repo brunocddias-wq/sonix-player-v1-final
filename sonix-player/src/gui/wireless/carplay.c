@@ -1,6 +1,7 @@
 #include "carplay.h"
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/core/config.h"
@@ -8,6 +9,7 @@
 #include "src/system/net/carplay.h"
 #include "src/system/net/wifi.h"
 #include "src/system/net/wifitransfer.h"
+#include "src/gui/wireless/wifitransfer.h"
 #include <string.h>
 #ifndef HOST_BUILD
 #include <fcntl.h>
@@ -21,6 +23,7 @@
 lv_obj_t *carplay_screen;
 #ifndef HOST_BUILD
 static lv_obj_t *car_toggle, *car_box, *car_qr, *car_url, *car_own, *car_note;
+static lv_obj_t *body, *step, *change_qr, *advanced, *expand, *intro, *reveal;
 static char car_ip[16];
 
 // "Wi-Fi do Sonix": the V1's own WPA2 network. sonix-ap.sh stops the station,
@@ -119,9 +122,83 @@ static void ap_run(void *(*fn)(void *)) {
 	else fn(NULL);
 }
 
+static lv_obj_t *caption(lv_obj_t *parent, const char *key) {
+	lv_obj_t *label = lv_label_create(parent);
+	lv_obj_set_width(label, lv_pct(100));
+	lv_obj_add_style(label, &theme_style_text, 0);
+	lv_obj_set_style_text_font(label, &font_ui_14, 0);
+	lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+	lv_label_set_text(label, key ? tr(key) : "");
+	return label;
+}
+
+static void focus_row(lv_obj_t *row) {
+	if (lv_screen_active() != carplay_screen) return;
+	lv_obj_update_layout(body);
+	lv_obj_scroll_to_y(body, lv_obj_get_y(row), LV_ANIM_OFF);
+}
+
+static void action_text(lv_obj_t *row, const char *key) {
+	lv_label_set_text(lv_obj_get_child(row, 0), tr(key));
+}
+
+static void hide_details(void) {
+	lv_obj_set_hidden(car_url, true);
+	lv_label_set_text(car_url, "");
+	action_text(reveal, "carplay_details");
+}
+
+static void details_clicked(lv_event_t *event) {
+	(void)event;
+	if (!*car_ip || !lv_obj_is_hidden(car_url)) {
+		hide_details();
+		return;
+	}
+	// The short manual address uses PIN pairing. Never print the QR token.
+	char wifi[192] = "";
+	if (*ap_join) snprintf(wifi, sizeof wifi, "Wi-Fi  %s\n%s  %s\n\n", ap_ssid, tr("password"), ap_psk);
+	char radio[192] = "";
+#ifdef SONIX_SHINE
+	if (*carplay_radio_password())
+		snprintf(radio, sizeof radio, "\n\nAmperfy / Subsonic\nhttp://%s:4398\n%s  sonix\n%s  %s",
+		         car_ip, tr("carplay_user"), tr("password"), carplay_radio_password());
+#endif
+	lv_label_set_text_fmt(car_url, "%shttp://%s:4398/app/\nPIN  %s%s", wifi, car_ip, carplay_pin(), radio);
+	lv_obj_set_hidden(car_url, false);
+	action_text(reveal, "carplay_hide");
+	lv_obj_update_layout(body);
+	lv_obj_scroll_to_view(car_url, LV_ANIM_OFF);
+}
+
+static void collapse(void) {
+	hide_details();
+	lv_obj_set_hidden(advanced, true);
+	action_text(expand, "carplay_advanced");
+}
+
+static void advanced_clicked(lv_event_t *event) {
+	(void)event;
+	if (!lv_obj_is_hidden(advanced)) {
+		collapse();
+		focus_row(*car_ip ? step : car_toggle);
+		return;
+	}
+	lv_obj_set_hidden(advanced, false);
+	action_text(expand, "carplay_close");
+	focus_row(expand);
+}
+
 static void show_qr(void) {
-	const char *text = qr_shows_page || !*ap_join ? car_page_url : ap_join;
-	lv_obj_set_hidden(car_box, !*text || lv_qrcode_update(car_qr, text, strlen(text)) != LV_RESULT_OK);
+	bool page = qr_shows_page || !*ap_join;
+	const char *text = page ? car_page_url : ap_join;
+	bool ok = *text && lv_qrcode_update(car_qr, text, strlen(text)) == LV_RESULT_OK;
+	lv_obj_set_hidden(car_box, !ok);
+	lv_obj_set_hidden(step, false);
+	lv_label_set_text(step, tr(!ok ? "carplay_manual" : !page ? "carplay_join" :
+	                           *ap_join ? "carplay_open" : "carplay_same"));
+	lv_obj_set_hidden(change_qr, !*ap_join);
+	action_text(change_qr, page ? "carplay_prev" : "carplay_next");
+	focus_row(step);
 }
 
 static void qr_clicked(lv_event_t *event) {
@@ -149,9 +226,20 @@ static void car_off(void) {
 	qr_shows_page = false;
 	lv_obj_remove_state(car_toggle, LV_STATE_CHECKED);
 	lv_obj_set_hidden(car_box, true);
-	lv_obj_set_hidden(car_url, true);
-	lv_label_set_text(car_url, "");
+	lv_obj_set_hidden(step, true);
+	lv_obj_set_hidden(change_qr, true);
+	lv_obj_set_hidden(reveal, true);
+	lv_obj_set_hidden(intro, false);
+	hide_details();
 }
+
+bool carplay_page_release(void) {
+	bool was_on = carplay_running() || ap_timer || *ap_join || atomic_load(&ap_state) != AP_IDLE;
+	if (was_on) car_off();
+	return was_on;
+}
+
+bool carplay_page_settling(void) { return atomic_load(&ap_state) == AP_BUSY; }
 
 static void forget_receiver(lv_event_t *event) {
 	(void)event;
@@ -170,25 +258,10 @@ static void serve_on(const char *ip) {
 	snprintf(car_page_url, sizeof car_page_url, "%s", url);
 	bluetooth_carplay_hold(true);
 	lv_obj_add_state(car_toggle, LV_STATE_CHECKED);
+	collapse();
+	lv_obj_set_hidden(intro, true);
+	lv_obj_set_hidden(reveal, false);
 	show_qr();
-#ifdef SONIX_SHINE
-	if (*ap_join && *carplay_radio_password())
-		lv_label_set_text_fmt(car_url, "Wi-Fi %s\n%s: %s\nPIN %s\n%s\n\nAmperfy · Subsonic\nhttp://%s:4398\nsonix\n%s",
-		                      ap_ssid, tr("password"), ap_psk, carplay_pin(), url, car_ip,
-		                      carplay_radio_password());
-	else
-#endif
-	if (*ap_join)
-		lv_label_set_text_fmt(car_url, "Wi-Fi %s\n%s: %s\nPIN %s\n%s", ap_ssid, tr("password"), ap_psk,
-		                      carplay_pin(), url);
-#ifdef SONIX_SHINE
-	else if (*carplay_radio_password())
-		lv_label_set_text_fmt(car_url, "PIN %s\nAmperfy · Subsonic\nhttp://%s:4398\nsonix\n%s",
-		                      carplay_pin(), car_ip, carplay_radio_password());
-#endif
-	else
-		lv_label_set_text_fmt(car_url, "PIN %s\n%s", carplay_pin(), url);
-	lv_obj_set_hidden(car_url, false);
 }
 
 static void ap_poll(lv_timer_t *timer) {
@@ -217,9 +290,15 @@ static void car_changed(lv_event_t *event) {
 		return;
 	}
 	if (wifitransfer_running()) {
-		car_off();
-		gui_notify_popup("carplay_conflict");
-		return;
+		// Never cut a file in flight. An idle session is closed the way its own
+		// switch closes it, and the user is told why before CarPlay starts.
+		if (wifitransfer_busy()) {
+			car_off();
+			gui_notify_popup("carplay_transfer_busy");
+			return;
+		}
+		wifitransfer_page_stop();
+		gui_notify_popup("carplay_transfer_closed");
 	}
 	if (own_wifi()) {
 		if (ap_timer) return;
@@ -230,8 +309,10 @@ static void car_changed(lv_event_t *event) {
 		}
 		ap_wifi_was_on = wifi_get_enabled();
 		atomic_store(&ap_state, AP_BUSY);
-		lv_label_set_text(car_url, tr("carplay_ap_starting"));
-		lv_obj_set_hidden(car_url, false);
+		collapse();
+		lv_obj_set_hidden(intro, true);
+		lv_label_set_text(step, tr("carplay_ap_starting"));
+		lv_obj_set_hidden(step, false);
 		ap_run(ap_up_worker);
 		ap_timer = lv_timer_create(ap_poll, 500, NULL);
 		return;
@@ -266,6 +347,11 @@ static void hq_changed(lv_event_t *event) {
 }
 #endif
 
+static void leaving(lv_event_t *event) {
+	(void)event;
+	collapse();
+}
+
 static void car_loaded(lv_event_t *event) {
 	(void)event;
 	char ip[16];
@@ -276,49 +362,67 @@ static void car_loaded(lv_event_t *event) {
 }
 #endif
 
+#ifdef HOST_BUILD
+bool carplay_page_release(void) { return false; }
+bool carplay_page_settling(void) { return false; }
+#endif
+
 void carplay_page_init(gui_config_t *cfg) {
-	lv_obj_t *container = settingsrow_page(carplay_screen, cfg, "carplay");
+	lv_obj_t *container = settingsrow_page(carplay_screen, cfg, "carplay_title");
+	manual_attach_help(carplay_screen, settingsrow_page_title(carplay_screen), cfg, "phone", 0, 0);
 	lv_obj_set_style_pad_row(container, 2, 0);
 #ifdef HOST_BUILD
 	lv_obj_t *note = lv_label_create(container);
 	lv_label_set_text(note, tr("wifitransfer_unavailable"));
+	lv_obj_set_width(note, lv_pct(100));
+	lv_obj_add_style(note, &theme_style_text, 0);
+	lv_obj_set_style_text_font(note, &font_ui_14, 0);
+	lv_obj_set_style_text_align(note, LV_TEXT_ALIGN_CENTER, 0);
 #else
+	body = container;
+	lv_obj_set_style_pad_top(body, 2, 0);
 	settingsrow_toggle(container, "carplay_lab", &car_toggle, car_changed);
-	settingsrow_toggle(container, "carplay_own_wifi", &car_own, own_changed);
-	if (own_wifi()) lv_obj_add_state(car_own, LV_STATE_CHECKED);
-#ifdef SONIX_SHINE
-	settingsrow_toggle(container, "carplay_mp3_320", &car_hq, hq_changed);
-	bool hq = config_get_int("carplay", "mp3_320", 0) != 0;
-	if (hq) lv_obj_add_state(car_hq, LV_STATE_CHECKED);
-	carplay_set_radio_kbps(hq ? 320 : 192);
-#endif
+	intro = caption(container, "carplay_intro");
+	step = caption(container, NULL);
 	car_box = lv_obj_create(container);
 	lv_obj_remove_style_all(car_box);
-	lv_obj_set_size(car_box, 167, 167);
+	lv_obj_set_size(car_box, 154, 154);
 	lv_obj_set_scrollable(car_box, false);
 	lv_obj_set_style_bg_color(car_box, lv_color_white(), 0);
 	lv_obj_set_style_bg_opa(car_box, LV_OPA_COVER, 0);
 	lv_obj_set_clickable(car_box, true);
 	lv_obj_add_event_cb(car_box, qr_clicked, LV_EVENT_CLICKED, NULL);
 	car_qr = lv_qrcode_create(car_box);
-	lv_qrcode_set_size(car_qr, 135);
+	lv_qrcode_set_size(car_qr, 122);
 	lv_qrcode_set_dark_color(car_qr, lv_color_black());
 	lv_qrcode_set_light_color(car_qr, lv_color_white());
 	lv_obj_center(car_qr);
 	lv_obj_set_clickable(car_qr, false);
-	car_url = lv_label_create(container);
-	lv_obj_set_width(car_url, lv_pct(100));
-	lv_obj_add_style(car_url, &theme_style_text, 0);
-	lv_obj_set_style_text_font(car_url, &font_ui_14, 0);
-	lv_obj_set_style_text_align(car_url, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_add_event_cb(carplay_screen, car_loaded, LV_EVENT_SCREEN_LOADED, NULL);
-	car_off();
-	lv_obj_t *note = car_note = lv_label_create(container);
-	lv_label_set_text(note, tr(own_wifi() ? "carplay_ap_help" : "carplay_help"));
-	settingsrow_add(container, "carplay_forget", NULL, forget_receiver, NULL);
+	change_qr = settingsrow_action(container, "carplay_next", qr_clicked, NULL);
+	expand = settingsrow_action(container, "carplay_advanced", advanced_clicked, NULL);
+	advanced = lv_obj_create(container);
+	lv_obj_remove_style_all(advanced);
+	lv_obj_set_size(advanced, lv_pct(100), LV_SIZE_CONTENT);
+	lv_obj_set_scrollable(advanced, false);
+	lv_obj_set_flex_flow(advanced, LV_FLEX_FLOW_COLUMN);
+	lv_obj_set_style_pad_row(advanced, 5, 0);
+	reveal = settingsrow_action(advanced, "carplay_details", details_clicked, NULL);
+	car_url = caption(advanced, NULL);
+	settingsrow_toggle(advanced, "carplay_own_wifi", &car_own, own_changed);
+	if (own_wifi()) lv_obj_add_state(car_own, LV_STATE_CHECKED);
+	car_note = caption(advanced, own_wifi() ? "carplay_ap_help" : "carplay_help");
+#ifdef SONIX_SHINE
+	caption(advanced, "carplay_radio");
+	settingsrow_toggle(advanced, "carplay_mp3_320", &car_hq, hq_changed);
+	caption(advanced, "carplay_radio_help");
+	bool hq = config_get_int("carplay", "mp3_320", 0) != 0;
+	if (hq) lv_obj_add_state(car_hq, LV_STATE_CHECKED);
+	carplay_set_radio_kbps(hq ? 320 : 192);
 #endif
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text, 0);
-	lv_obj_set_style_text_font(note, &font_ui_14, 0);
-	lv_obj_set_style_text_align(note, LV_TEXT_ALIGN_CENTER, 0);
+	settingsrow_action(advanced, "carplay_forget", forget_receiver, NULL);
+	lv_obj_add_event_cb(carplay_screen, car_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+	lv_obj_add_event_cb(carplay_screen, leaving, LV_EVENT_SCREEN_UNLOAD_START, NULL);
+	car_off();
+	collapse();
+#endif
 }

@@ -209,6 +209,22 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(pending.recv(1), b"")
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_busy_only_while_a_file_is_in_flight(self):
+        # Mode switching (CarPlay <-> transfer) must never cut a file in flight.
+        def busy():
+            return self.command("busy", "BUSY ") == "BUSY 1"
+
+        cookie = self.pair()
+        self.assertFalse(busy())
+        pending = self.partial_upload(cookie, "/busy.flac")
+        time.sleep(0.3)
+        self.assertTrue(busy())
+        pending.close()
+        self.action("GET", "list", cookie, 200, path="/")
+        self.assertFalse(busy())
+        self.action("PUT", "upload", cookie, 201, b"done", path="/ok.flac")
+        self.assertFalse(busy())
+
     def test_upload_completion_is_coalesced_and_consumed_once(self):
         cookie = self.pair()
 

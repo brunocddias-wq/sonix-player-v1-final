@@ -878,7 +878,7 @@ static void build_stats_page(gui_config_t *cfg) {
 	lv_obj_set_scrollable(summary, false);
 	lv_obj_set_clickable(summary, false);
 	lv_obj_set_flex_flow(summary, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(summary, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_flex_align(summary, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
 	summary_card(summary, "stats_listening_time", &summary_time_value);
 	lv_obj_t *plays_card = summary_card(summary, "stats_tracks_played", &summary_plays_value);
 	// How many different tracks those plays were, under the figure.

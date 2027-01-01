@@ -1,0 +1,14 @@
+PARA QUE SERVE
+Corrigir título, artista, número da faixa, gênero e capa de arquivos de música do cartão.
+
+COMO USAR
+1. Mais → Tag Manager. Ele lista a pasta Music do cartão (crie-a se não existir).
+2. Escolha um arquivo (FLAC, MP3, M4A/M4B, AAC, Opus ou Ogg). Toque em Editar título, artista, faixa ou gênero e confirme com OK.
+3. Para a capa: Buscar capa. A busca usa o catálogo da Apple e precisa de Wi-Fi, relógio correto e HTTPS funcionando; escolha o álbum, veja a prévia e toque em Usar esta capa. Só o arquivo selecionado muda.
+
+CUIDADOS
+- Faça backup do cartão. Pare a reprodução do arquivo que vai editar e não retire o cartão nem desligue durante o salvamento.
+- Cada salvamento copia o arquivo inteiro; é preciso espaço livre do tamanho dele.
+- Se existir um arquivo .tags junto, título, artista e faixa são recusados (gênero e capa continuam).
+- Não há apagar tags nem valores vazios. Depois de editar, escaneie a biblioteca.
+- Mostra até 200 itens por pasta.

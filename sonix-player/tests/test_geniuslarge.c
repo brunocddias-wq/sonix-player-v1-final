@@ -20,6 +20,11 @@
 
 #include "src/system/db/sqlite3.h"
 #include "src/system/library/genius.h"
+
+/* Linked without the library: nothing is excluded. */
+#include <stdbool.h>
+bool library_has_excluded_folders(void) { return false; }
+bool library_path_excluded(const char *path) { (void)path; return false; }
 #include "src/system/library/geniusbuild.h"
 #include "src/system/library/geniusdb.h"
 #include "src/system/library/library.h"

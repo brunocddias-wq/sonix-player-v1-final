@@ -84,7 +84,9 @@ int main(void) {
 	int act_n = tilelayout_active(active, MUSIC_TILE_COUNT);
 	int hid_n = tilelayout_hidden(hidden, MUSIC_TILE_COUNT);
 	slugs(active, act_n, list, sizeof(list));
-	CHECK(strcmp(list, "all_tracks,albums,artists,album_artists,genres,years,playlists,browse") == 0);
+	// For you and Stats arrived in 1.7.9 and lead the default order
+	// (the OFFERED table in tilelayout.c); the test predates them.
+	CHECK(strcmp(list, "for_you,stats,all_tracks,albums,artists,album_artists,genres,years,playlists,browse") == 0);
 	CHECK(tile_in(active, act_n, MUSIC_TILE_MOST_PLAYED) == 0);
 	CHECK(tile_in(hidden, hid_n, MUSIC_TILE_MOST_PLAYED) == 1);
 	CHECK(act_n + hid_n == MUSIC_TILE_COUNT);
@@ -100,8 +102,9 @@ int main(void) {
 	act_n = tilelayout_active(active, MUSIC_TILE_COUNT);
 	hid_n = tilelayout_hidden(hidden, MUSIC_TILE_COUNT);
 	slugs(active, act_n, list, sizeof(list));
-	// The four it named, minus the retired one, then the ones it did not name.
-	CHECK(strcmp(list, "playlists,albums,artists,all_tracks,album_artists,genres,years,browse") == 0);
+	// The three it named that remain, then the ones it did not name, in the
+	// page's own order (which now starts with For you and Stats).
+	CHECK(strcmp(list, "playlists,albums,artists,for_you,stats,all_tracks,album_artists,genres,years,browse") == 0);
 	CHECK(tile_in(hidden, hid_n, MUSIC_TILE_MOST_PLAYED) == 1);
 	CHECK(act_n + hid_n == MUSIC_TILE_COUNT);
 
@@ -110,7 +113,7 @@ int main(void) {
 	// that offers it finds it where the user left it.
 	tilelayout_save(active, act_n, hidden, hid_n);
 	CHECK(strcmp(config_get("music", "main_tiles", ""),
-				 "playlists,albums,artists,all_tracks,album_artists,genres,years,browse") == 0);
+				 "playlists,albums,artists,for_you,stats,all_tracks,album_artists,genres,years,browse") == 0);
 	CHECK(strcmp(config_get("music", "main_tiles_hidden", ""), "most_played") == 0);
 
 	// --- a config that hid it, as a user already could ----------------------
@@ -124,7 +127,9 @@ int main(void) {
 	act_n = tilelayout_active(active, MUSIC_TILE_COUNT);
 	hid_n = tilelayout_hidden(hidden, MUSIC_TILE_COUNT);
 	slugs(active, act_n, list, sizeof(list));
-	CHECK(strcmp(list, "all_tracks,albums,artists,album_artists,genres,years,playlists,browse") == 0);
+	// A page arranged before For you and Stats existed keeps its eight in place;
+	// the two it never named join the end.
+	CHECK(strcmp(list, "all_tracks,albums,artists,album_artists,genres,years,playlists,browse,for_you,stats") == 0);
 	slugs(hidden, hid_n, list, sizeof(list));
 	CHECK(strcmp(list, "most_played") == 0);
 
@@ -138,7 +143,7 @@ int main(void) {
 	act_n = tilelayout_active(active, MUSIC_TILE_COUNT);
 	hid_n = tilelayout_hidden(hidden, MUSIC_TILE_COUNT);
 	slugs(active, act_n, list, sizeof(list));
-	CHECK(strcmp(list, "albums,years,all_tracks,artists,album_artists,genres,playlists,browse") == 0);
+	CHECK(strcmp(list, "albums,years,for_you,stats,all_tracks,artists,album_artists,genres,playlists,browse") == 0);
 	CHECK(act_n + hid_n == MUSIC_TILE_COUNT);
 
 	// --- the same slug in both columns -------------------------------------
@@ -188,7 +193,7 @@ int main(void) {
 	int offered_n = tilelayout_offered(offered, MUSIC_TILE_COUNT);
 	CHECK(offered_n == MUSIC_TILE_COUNT - 1);
 	CHECK(tile_in(offered, offered_n, MUSIC_TILE_MOST_PLAYED) == 0);
-	CHECK(offered_n > 0 && offered[0] == MUSIC_TILE_ALL_TRACKS);
+	CHECK(offered_n > 0 && offered[0] == MUSIC_TILE_FOR_YOU);
 	CHECK(offered_n > 0 && offered[offered_n - 1] == MUSIC_TILE_BROWSE);
 
 	if (failures == 0) {

@@ -82,7 +82,7 @@ static const lv_image_dsc_t *const NORMAL_MENU_ICONS[6] = {
 	&icon_menu_music,
 	&icon_menu_streaming,
 	&icon_menu_audiobooks,
-	&icon_menu_dac,
+	&icon_menu_wireless,
 	&icon_menu_more,
 	&icon_menu_settings,
 };
@@ -91,7 +91,7 @@ static const lv_image_dsc_t *const TOKYO_MENU_ICONS[6] = {
 	&icon_music2,           // Music
 	&icon_radio_player,     // Streaming
 	&icon_files_audiobook,  // Audiobooks
-	&icon_usbaudioout,      // DAC (USB or Bluetooth)
+	&icon_wifi,             // Connections
 	&icon_ellipsis_vertical, // More
 	&icon_music_settings,   // Settings
 };
@@ -255,7 +255,7 @@ static void main_menu_refresh_tiles(void) {
 	gridpage_set_tile(menu_grid, 0, browse ? &icon_menu_explorer : &icon_menu_music,
 					 browse ? "music_browse" : "music");
 	(void)books;
-	gridpage_set_tile(menu_grid, 3, &icon_menu_dac, "dac");
+	gridpage_set_tile(menu_grid, 3, &icon_menu_wireless, "connections");
 	int style = compact ? home_style() : 0;
 	bool large = main_menu_large();
 	bool native_label = large && glyph && !config_get("ui", "icon_set", "")[0];
@@ -651,7 +651,7 @@ void main_menu_init(gui_config_t *cfg) {
 		// Audiobooks back on the home screen in the slot Wireless held; what
 		// Wireless led to (Wi-Fi, Bluetooth, AirPlay...) now sits on More.
 		{"audiobooks", &icon_menu_audiobooks, NULL, audiobooks_open},
-		{"dac", &icon_menu_dac, &dachub_screen, NULL},
+		{"connections", &icon_menu_wireless, &dachub_screen, NULL},
 		// The door to the More page, which holds Audiobooks and anything else
 		// that does not fit. The main menu has exactly six tiles, and one of
 		// them has to be able to keep growing.

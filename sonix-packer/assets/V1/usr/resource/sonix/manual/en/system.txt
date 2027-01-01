@@ -1,0 +1,21 @@
+WHAT IT IS FOR
+Device settings, diagnostics and upkeep.
+
+PLUGINS
+Settings → Plugins switches optional modules on or off (streaming services, Tag Manager, Tape Deck, Vault, calculator, notes, EQ and others). A module that is off is not loaded, frees memory and leaves the menus. The change applies after a restart.
+
+BATTERY
+Settings → System → Battery profiler shows level, voltage and charge limit, and compares two playback setups with estimates. They are estimates, not measured current.
+
+SD CARD
+Settings → System → SD card health runs a 5-second read test, writing nothing. Stop playback, downloads and transfers first.
+
+COLLECTING LOGS (TO REPORT A PROBLEM)
+1. Settings → System → About: tap Build number 5 times to turn on developer options.
+2. Developer options → Log to microSD → on.
+3. Reproduce the problem and wait 2 or 3 seconds.
+4. Take the .local/sonix_player.log file from the card's root (hidden folder).
+It only records after it is on and grows without limit: delete it before reproducing and switch it off afterwards. If the device restarted, send the log after it came back.
+
+LANGUAGE
+Settings → Language.

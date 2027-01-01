@@ -1,5 +1,6 @@
 #include "src/system/net/carplay.h"
 #include "wifitransfer.h"
+#include "carplay.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -8,6 +9,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/wireless/wifisettings.h"
@@ -32,6 +34,10 @@ static lv_obj_t *toggle, *status_label, *url_label, *name_label, *code_label;
 static lv_obj_t *qr_box, *qr, *trusted_label, *keep_open_label, *wifi_row;
 static lv_timer_t *poll_timer;
 static bool page_active, start_on_load, leaving;
+// CarPlay is being turned off so the transfer can start: the V1's own Wi-Fi has
+// to give the radio back first, so the start waits for it (see refresh()).
+static int switch_ticks;
+#define WT_SWITCH_TICKS 60 // 30 s for the station Wi-Fi to come back
 static int link_missing_ticks;
 static char qr_payload[WIFITRANSFER_URL_SIZE + 20];
 static const char *last_error;
@@ -89,6 +95,7 @@ static bool read_link(char ip[16]) {
 }
 
 static void stop_transfer(void) {
+	switch_ticks = 0;
 	lv_obj_remove_state(toggle, LV_STATE_CHECKED);
 	if (!page_active) return;
 	page_active = false;
@@ -103,9 +110,26 @@ static void stop_transfer(void) {
 	}
 }
 
+static void start_transfer(void);
 static void refresh(void) {
 	char ip[16];
 	bool have = read_link(ip);
+	if (switch_ticks) {
+		// Waiting for CarPlay to hand the radio back; keep the switch on and
+		// say so, then start as if it had just been turned on.
+		if (!lv_obj_has_state(toggle, LV_STATE_CHECKED)) {
+			switch_ticks = 0; // the user turned it off meanwhile
+		} else if (carplay_page_settling() || (!have && switch_ticks < WT_SWITCH_TICKS)) {
+			switch_ticks++;
+			set_labels_hidden(true);
+			set_text(status_label, tr("wifitransfer_switching"));
+			return;
+		} else {
+			switch_ticks = 0;
+			start_transfer();
+			have = read_link(ip);
+		}
+	}
 	bool connected = link_missing_ticks < WT_LINK_GRACE_TICKS;
 	bool available = wifitransfer_available();
 	wifitransfer_info_t session;
@@ -150,10 +174,15 @@ static void pause_playback(void) {
 static void start_transfer(void) {
 	if (page_active) return;
 #ifndef HOST_BUILD
-	if (carplay_running()) {
-		lv_obj_remove_state(toggle, LV_STATE_CHECKED);
-		gui_notify_popup("carplay_conflict");
-		return;
+	if (carplay_running() || carplay_page_settling()) {
+		// The other mode is switched off through its own flow, then this one
+		// starts by itself once the radio is free.
+		if (carplay_page_release() || carplay_page_settling()) {
+			switch_ticks = 1;
+			lv_obj_add_state(toggle, LV_STATE_CHECKED);
+			gui_notify_popup("wifitransfer_closing_carplay");
+			return;
+		}
 	}
 #endif
 	lv_color_t accent = theme()->accent;
@@ -263,6 +292,7 @@ static lv_obj_t *label(lv_obj_t *container, lv_style_t *style, const lv_font_t *
 
 void wifitransfer_page_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(wifitransfer_screen, cfg, "transfer");
+	manual_attach_help(wifitransfer_screen, settingsrow_page_title(wifitransfer_screen), cfg, "transfer", 0, 0);
 	// Keep both the QR and the manual pairing details above the fold.
 	lv_obj_set_style_pad_row(container, 2, 0);
 	settingsrow_toggle(container, "wifitransfer_title", &toggle, toggle_changed_cb);

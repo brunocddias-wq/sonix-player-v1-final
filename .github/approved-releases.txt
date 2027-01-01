@@ -3,3 +3,4 @@
 # OS_version in system-info.json matches, and when the tag does not exist yet.
 1.9.5
 1.9.6
+1.9.7
