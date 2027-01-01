@@ -2,7 +2,7 @@ PARA QUE SERVE
 Ouvir a mesma música em dois V1 ao mesmo tempo, pela rede local.
 
 COMO USAR
-Em Streaming → Listen Together, um V1 toca em Iniciar anfitrião e o outro em Entrar na transmissão.
+Em Streaming → Listen Together, toque em Transmitir no V1 que toca a música. No outro V1, toque em Ouvir. Use Parar envio ou Sair para encerrar.
 
 REQUISITOS
 Os dois V1 na mesma rede Wi-Fi.

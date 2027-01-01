@@ -1,1 +1,1 @@
-Sur deux Sonix du même réseau, lancez la diffusion et la musique sur le premier. Sur l’autre, rejoignez le flux du premier émetteur disponible.
+Dans Streaming → Listen Together, touchez Diffuser sur le V1 qui joue et Écouter sur l’autre. Utilisez le même réseau Wi-Fi. Cette fonction est indisponible dans l’émulateur.

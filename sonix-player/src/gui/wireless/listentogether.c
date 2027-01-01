@@ -25,24 +25,24 @@ static void update_ui(void) {
 	lt_get_stats(&st);
 
 	if (st.mode == LT_MODE_HOST) {
-		lv_label_set_text_fmt(status_lbl, "Hosting (%d Hz) - %d peer(s)", st.active_rate, st.peer_count);
-		lv_label_set_text_fmt(stats_lbl, "TX: %llu pkts | Multicast + Unicast",
-							  (unsigned long long)st.packets_tx);
-		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, "Stop Hosting");
-		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, "Join Stream");
+		lv_label_set_text_fmt(status_lbl, "%s (%d Hz) · %d V1", tr("Hosting"), st.active_rate, st.peer_count);
+		lv_label_set_text_fmt(stats_lbl, "TX: %llu %s | Multicast + Unicast",
+							  (unsigned long long)st.packets_tx, tr("packets"));
+		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, tr("Stop Hosting"));
+		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, tr("Join Stream"));
 	} else if (st.mode == LT_MODE_CLIENT) {
-		lv_label_set_text_fmt(status_lbl, "Listening (%s)",
+		lv_label_set_text_fmt(status_lbl, "%s (%s)", tr("Listening"),
 							  st.peer_ip[0] ? st.peer_ip : "Multicast");
-		lv_label_set_text_fmt(stats_lbl, "Buf: %d/%d ms | Drift: %+d ppm | Lost: %llu",
-							  st.buffer_ms, st.target_ms, st.drift_ppm,
+		lv_label_set_text_fmt(stats_lbl, "Buf: %d/%d ms | %s: %+d ppm | %s: %llu",
+							  st.buffer_ms, st.target_ms, tr("Drift"), st.drift_ppm, tr("Lost"),
 							  (unsigned long long)st.packets_lost);
-		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, "Start Hosting");
-		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, "Leave Stream");
+		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, tr("Start Hosting"));
+		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, tr("Leave Stream"));
 	} else {
-		lv_label_set_text(status_lbl, "Listen Together: Off");
-		lv_label_set_text(stats_lbl, "Zero-drift P2P Wi-Fi audio sync");
-		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, "Start Hosting");
-		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, "Join Stream");
+		lv_label_set_text(status_lbl, tr("Listen Together: Off"));
+		lv_label_set_text(stats_lbl, tr("Zero-drift P2P Wi-Fi audio sync"));
+		if (host_btn_lbl) lv_label_set_text(host_btn_lbl, tr("Start Hosting"));
+		if (join_btn_lbl) lv_label_set_text(join_btn_lbl, tr("Join Stream"));
 	}
 }
 
@@ -121,8 +121,6 @@ void listentogether_page_init(gui_config_t *cfg) {
 	listentogether_apply_ground();
 	theme_register_refresh(listentogether_refresh_theme);
 
-	manual_attach_help(listentogether_screen, NULL, cfg, "listen", 0, 0);
-
 	lv_obj_t *cont = lv_obj_create(listentogether_screen);
 	lv_obj_set_size(cont, LV_PCT(92), LV_PCT(88));
 	lv_obj_center(cont);
@@ -133,9 +131,15 @@ void listentogether_page_init(gui_config_t *cfg) {
 	lv_obj_set_style_border_width(cont, 0, 0);
 
 	status_lbl = lv_label_create(cont);
+	lv_obj_set_width(status_lbl, LV_PCT(100));
+	lv_label_set_long_mode(status_lbl, LV_LABEL_LONG_WRAP);
+	lv_obj_set_style_text_align(status_lbl, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(status_lbl, lv_color_white(), 0);
 
 	stats_lbl = lv_label_create(cont);
+	lv_obj_set_width(stats_lbl, LV_PCT(100));
+	lv_label_set_long_mode(stats_lbl, LV_LABEL_LONG_WRAP);
+	lv_obj_set_style_text_align(stats_lbl, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(stats_lbl, lv_color_hex(0x9BA3AE), 0);
 
 	host_btn = lv_button_create(cont);
@@ -150,14 +154,14 @@ void listentogether_page_init(gui_config_t *cfg) {
 
 	listentogether_style_buttons();
 
+	// The transparent content panel also receives touches. Keep help above it.
+	manual_attach_help(listentogether_screen, NULL, cfg, "listen", 0, 0);
+
 	if (STREAMING_LAN_PREVIEW_ONLY) {
 		lv_label_set_text(status_lbl, tr("Listen Together"));
-		lv_obj_set_width(stats_lbl, LV_PCT(100));
-		lv_label_set_long_mode(stats_lbl, LV_LABEL_LONG_WRAP);
-		lv_obj_set_style_text_align(stats_lbl, LV_TEXT_ALIGN_CENTER, 0);
 		lv_label_set_text(stats_lbl, tr("Hosting and joining are unavailable in the browser."));
-		lv_label_set_text(host_btn_lbl, "Start Hosting");
-		lv_label_set_text(join_btn_lbl, "Join Stream");
+		lv_label_set_text(host_btn_lbl, tr("Start Hosting"));
+		lv_label_set_text(join_btn_lbl, tr("Join Stream"));
 		streaming_disable_preview_action(host_btn, host_btn_lbl);
 		streaming_disable_preview_action(join_btn, join_btn_lbl);
 		return; // No discovery, socket callbacks, or stats timer in the browser.
