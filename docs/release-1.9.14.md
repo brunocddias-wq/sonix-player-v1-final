@@ -1,9 +1,9 @@
-# Sonix 1.9.14
+# Sonix 1.9.14 (experimental, manual install only)
 
-Base oficial TempoTec 1.3 (kernel, recovery e pacote OTA idênticos aos da 1.9.12) com todo o conteúdo novo da 2.0.0: YouTube Music, passo do volume, visualizadores de protetor de tela, ícones SimpleDark e demais melhorias.
+Base oficial TempoTec 1.4 (a mesma da 1.9.13 e da Sonix 1.8.1 do mr-f0xx, que funcionou no V1 físico), com o conteúdo da 2.0.0 e estas otimizações de tamanho:
 
-Por que: a 1.9.13 (base 1.4) travou no Updater do V1 em 0% e voltava ao Updater. A base 1.3 é a que já funciona no aparelho.
+- fonte bold.otf removida (a fonte padrão atende os títulos);
+- emulador Game Boy/GBC removido por completo (código, atalhos, bancos GB/GBC-Database, textos e manual);
+- segurar o dedo num arquivo abre as opções; Wi-Fi mostra Conectando/Conectado/Falha na conexão no cartão da rede.
 
-A 1.9.13 ficou como pré-release (não instalar). Para voltar: v1.upt da 1.9.12.
-
-Pendente: teste no V1 físico.
+Sem release, sem OTA. Para voltar: v1.upt da 1.9.12.
