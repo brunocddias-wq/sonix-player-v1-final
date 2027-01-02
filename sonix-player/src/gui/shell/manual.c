@@ -237,7 +237,7 @@ lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cf
 	// A titleless hub (Radio) can fit five 36 px controls on the V1.
 	bool in_row = true;
 	if (!title && cfg && (slot + 1) * settingsrow_corner_button_size(cfg) +
-			slot * settingsrow_corner_button_gap(cfg) <= cfg->screen_width - 2 * cfg->padding) {
+			slot * settingsrow_corner_button_gap(cfg) <= (int)cfg->screen_width - 2 * (int)cfg->padding) {
 		settingsrow_place_corner_button(button, cfg, slot);
 	} else {
 		in_row = manual_place_help(button, cfg, slot);
@@ -249,7 +249,8 @@ lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cf
 	// A small circled "i": discreet, and drawn rather than a glyph because the
 	// fonts have no circled-i character.
 	lv_obj_t *ring = lv_obj_create(button);
-	lv_obj_remove_flag(ring, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_clickable(ring, false);
+	lv_obj_set_scrollable(ring, false);
 	lv_obj_set_size(ring, 18, 18);
 	lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
 	lv_obj_set_style_bg_opa(ring, LV_OPA_TRANSP, 0);
