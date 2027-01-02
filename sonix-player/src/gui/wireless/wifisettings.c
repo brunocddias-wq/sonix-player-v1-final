@@ -135,9 +135,20 @@ static void rebuild_list(void);
 // the end.
 static char connecting_ssid[WIFI_SSID_MAX];
 static uint32_t connecting_since;
+// The network whose last attempt failed or ran out of time: its row says so
+// until the next tap, which is also the retry.
+static char failed_ssid[WIFI_SSID_MAX];
+
+// Joined for real: wpa_supplicant says connected AND the address has arrived.
+static bool joined_with_ip(const char *ssid) {
+	wifi_status_t st;
+	wifi_get_status(&st);
+	return st.state == WIFI_STATE_CONNECTED && st.ip[0] != '\0' && strcmp(st.ssid, ssid) == 0;
+}
 
 static void join_network(const char *ssid, const char *psk, bool hidden) {
 	snprintf(connecting_ssid, sizeof(connecting_ssid), "%s", ssid);
+	failed_ssid[0] = '\0';
 	connecting_since = lv_tick_get();
 	if (hidden) {
 		wifi_connect_hidden(ssid, psk);
@@ -147,8 +158,11 @@ static void join_network(const char *ssid, const char *psk, bool hidden) {
 	rebuild_list();
 }
 
-static void connecting_clear(void) {
+static void connecting_clear(bool failed) {
 	if (connecting_ssid[0]) {
+		if (failed) {
+			snprintf(failed_ssid, sizeof(failed_ssid), "%s", connecting_ssid);
+		}
 		connecting_ssid[0] = '\0';
 		rebuild_list();
 	}
@@ -465,9 +479,12 @@ static void add_row(lv_obj_t *parent, const wifi_network_t *net, bool with_menu)
 	lv_obj_set_style_text_font(name, &font_ui_24, 0);
 
 	const char *state = NULL;
-	bool joining = connecting_ssid[0] && strcmp(connecting_ssid, net->ssid) == 0 && !net->current;
+	bool joining = connecting_ssid[0] && strcmp(connecting_ssid, net->ssid) == 0 && !joined_with_ip(net->ssid);
+	bool failed = !joining && failed_ssid[0] && strcmp(failed_ssid, net->ssid) == 0 && !net->current;
 	if (joining) {
 		state = tr("connecting");
+	} else if (failed) {
+		state = tr("wifi_connection_failed");
 	} else if (net->current) {
 		state = tr("wifi_network_connected");
 	} else if (net->saved) {
@@ -725,14 +742,17 @@ static void poll_cb(lv_timer_t *timer) {
 								   !ready ? LV_OPA_20 : (wifi_scan_running() ? LV_OPA_50 : LV_OPA_COVER), 0);
 	}
 
-	if (connecting_ssid[0] && lv_tick_elaps(connecting_since) > 40000) {
-		connecting_clear();
+	// The address has arrived: the row turns to "Connected" by itself.
+	if (connecting_ssid[0] && joined_with_ip(connecting_ssid)) {
+		connecting_clear(false);
+	} else if (connecting_ssid[0] && lv_tick_elaps(connecting_since) > 40000) {
+		connecting_clear(true); // ran out of time
 	}
 
 	char ssid[WIFI_SSID_MAX];
 	int op_result = (int)wifi_take_op_result(ssid, sizeof(ssid));
-	if (op_result == WIFI_OP_OK || op_result == WIFI_OP_FAILED) {
-		connecting_clear(); // any outcome ends the "Connecting..." line
+	if (op_result == WIFI_OP_FAILED) {
+		connecting_clear(true);
 	}
 	switch (op_result) {
 	case WIFI_OP_OK:
@@ -750,7 +770,8 @@ static void poll_cb(lv_timer_t *timer) {
 			break;
 		case WIFI_OPKIND_CONNECT:
 		default:
-			toast_success(ssid[0] ? ssid : "done");
+			// No pop-up: the network's own row says "Connected" once the
+			// address has arrived.
 			break;
 		}
 		topbar_refresh_radios();
@@ -767,9 +788,9 @@ static void poll_cb(lv_timer_t *timer) {
 			if (ssid[0]) {
 				ask_for_password(ssid);
 			}
-		} else {
-			toast_error("wifi_connection_failed");
 		}
+		// Any other failure is on the network's row ("Connection failed");
+		// tapping it again tries again.
 		break;
 	default:
 		break;
