@@ -313,7 +313,15 @@ static int test_ioctl(int fd, unsigned long req, ...) {
 #undef open
 #undef ioctl
 
+// ── Minimal stubs for touch_evdev's external hooks ──────────────────────────
+
 lv_font_t font_ui_14;
+
+const char *panel_touch_device(void) { return "/dev/input/fake_touch"; }
+void panel_touch_enable(bool on) { (void)on; }
+void panel_touch_flush(void) {}
+bool display_get_rotated(void) { return false; }
+void power_note_button_activity(void) {}
 
 // ── Production panel_touch_flush() from main.c ──────────────────────────────
 
