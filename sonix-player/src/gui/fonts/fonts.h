@@ -14,23 +14,19 @@
 //   default.otf   MiSans Regular -- Latin, Greek, Cyrillic, kana, full CJK
 //   bold.otf      optional bold weight for the headings; regular stands in
 //                 when it is not there
-//   korean.otf    Hangul, and the few Japanese marks MiSans lacks (the
-//                 middle dot, the wave dash): a subset of Pretendard
-//                 matched to MiSans
 //   thai.otf      MiSans Thai
 //   arabic.otf    MiSans Arabic
-//   japanese.otf  FOT-Rodin, for kana, kanji and CJK punctuation when the
-//                 interface is in Japanese
 //
 // MiSans is the face the interface was designed with, and the one it falls
 // back to. Settable families are the others in the directory: Neon 80s (its
 // file is optional -- a family the firmware does not carry is simply not
 // offered). MiSans stays at the end of every chain, so a face with no
-// Cyrillic, no kanji or no Hangul still draws the whole interface.
+// Cyrillic or no kanji still draws the whole interface. Japanese and Korean
+// are no longer interface languages and carry no face of their own; a font
+// for either can be put in <card>/Fonts and chosen from the font picker.
 //
 // The script faces each have an optional -bold file, like bold.otf.
 // fonts_init() opens them once and builds one fallback chain per size.
-// In Japanese, Rodin answers the CJK letters ahead of default (see fonts.c).
 // FreeType maps the files -- nothing is decoded up front -- and rendered
 // glyphs live in the shared FTC cache (LV_FREETYPE_CACHE_FT_GLYPH_CNT), so
 // memory stays flat no matter how much text is on screen.
@@ -138,16 +134,8 @@ bool fonts_reload(void);
 // after this.
 void fonts_set_card_root(const char *sd_root);
 
-// The language file whose interface draws CJK letters from japanese.otf.
-#define FONTS_JAPANESE_LANGUAGE "Japanese"
-
-// The interface language is about to become `name` (a language file's name,
-// as lang_set() takes it). Call before lang_set(), so the relabelled pages are
-// measured with the right faces.
-void fonts_set_language(const char *name);
-
 // For the developer options page: which font files are in use, e.g.
-// "default.otf, bold.otf, Korean + Thai + Arabic". Never NULL.
+// "default.otf, bold.otf, Thai + Arabic". Never NULL.
 const char *fonts_summary(void);
 
 #endif // FONTS_H

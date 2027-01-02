@@ -27,9 +27,9 @@
 // Bookerly -- the reader then falls back to the interface font, which is
 // a worse book but still a book.
 //
-// `japanese` sets the book in the interface's Japanese faces (Rodin, regular
-// and bold, from the firmware's fonts folder or the card's .local/fonts)
-// instead: Bookerly has no kana or kanji.
+// `japanese` sets the book in a japanese.otf (and japanese-bold.otf) from the
+// card's .local/fonts instead, or in the interface's default face when the
+// card has none: Bookerly has no kana or kanji.
 bool ebookfonts_open(const char *sd_root, int size, bool japanese);
 
 // Everything above, undone. Safe when nothing was opened.

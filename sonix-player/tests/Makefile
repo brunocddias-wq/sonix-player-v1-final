@@ -2312,3 +2312,16 @@ carplay: $(BUILD)/test_carplay_ui
 $(BUILD)/test_carplay_ui: test_carplay_ui.c $(ROOT)/src/gui/wireless/carplay.c \
                         $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/net/carplay.h $(ROOT)/src/system/audio/decimate.c $(ROOT)/src/system/net/carplay_page.h $(ROOT)/src/system/net/carplay_icon.h $(UI_LVGL_OBJ)
 	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ $< $(ROOT)/src/system/net/carplay.c $(ROOT)/src/system/audio/decimate.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)
+
+# Held hardware keys (issue #632): the production input thread on a virtual
+# clock, so volume and seek repeats are stepped deterministically without real
+# waits. clock_gettime() and poll() are wrapped; the rest of the player is a
+# recording stub so the test needs neither LVGL nor ALSA.
+.PHONY: input-hold
+input-hold: $(BUILD)/test_input_hold
+	$(BUILD)/test_input_hold
+
+$(BUILD)/test_input_hold: test_input_hold.c $(ROOT)/src/system/device/system.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) -I$(ROOT)/tests/stubs $(CFLAGS) -DHOST_BUILD \
+		-o $@ $< $(LDFLAGS) -Wl,--wrap=clock_gettime,--wrap=poll $(LDLIBS)

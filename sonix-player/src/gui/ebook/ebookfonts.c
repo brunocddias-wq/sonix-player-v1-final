@@ -9,10 +9,10 @@
 
 // The firmware's own copy, then the card's.
 #define EBOOK_FONT_DIR SONIX_RESOURCE_DIR "/fonts/ebook"
-// The Japanese faces, which a Japanese book is set in. The interface does not
-// use them -- it has no Japanese language any more -- but a book that says
-// dc:language: ja still needs kana and kanji with Japanese shapes, which
-// Bookerly has none of.
+// A book that says dc:language: ja needs kana and kanji, which Bookerly has
+// none of. The firmware no longer ships Japanese faces: such a book is set in
+// a japanese.otf the card carries in .local/fonts, and otherwise in the
+// interface's default face (MiSans), which has kana and kanji.
 #define JAPANESE_FONT_DIR SONIX_RESOURCE_DIR "/fonts"
 
 // The four files, in the order ebookfonts_face() falls back through.
@@ -37,6 +37,14 @@ static const char *const JAPANESE_FILES[FACE_COUNT] = {
 	"japanese.otf",
 	NULL,
 	"japanese-bold.otf",
+	NULL,
+};
+
+// What stands in when the card has no japanese.otf: the firmware's MiSans.
+static const char *const DEFAULT_FILES[FACE_COUNT] = {
+	"default.otf",
+	NULL,
+	NULL,
 	NULL,
 };
 
@@ -100,6 +108,11 @@ bool ebookfonts_open(const char *sd_root, int size, bool japanese) {
 	faces[FACE_REGULAR] = open_face(FACE_REGULAR, current_size);
 	if (!faces[FACE_REGULAR]) {
 		snprintf(font_dir, sizeof(font_dir), "%s/.local/fonts", sd_root ? sd_root : "");
+		faces[FACE_REGULAR] = open_face(FACE_REGULAR, current_size);
+	}
+	if (!faces[FACE_REGULAR] && japanese) {
+		face_files = DEFAULT_FILES;
+		snprintf(font_dir, sizeof(font_dir), "%s", JAPANESE_FONT_DIR);
 		faces[FACE_REGULAR] = open_face(FACE_REGULAR, current_size);
 	}
 	have_regular = faces[FACE_REGULAR] != NULL;
