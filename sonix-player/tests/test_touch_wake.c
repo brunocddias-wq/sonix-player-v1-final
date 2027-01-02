@@ -1,5 +1,5 @@
 // Regression suite for issue #325: touch_evdev's SYN_REPORT framing,
-// EVIOCGKEY-backed panel_touch_flush(), and gbinput's initial/SYN_DROPPED
+// EVIOCGKEY-backed panel_touch_flush(), and the initial/SYN_DROPPED
 // BTN_TOUCH synchronisation, driven against a real 240x320 LVGL display and a
 // fake Linux evdev node that reproduces Linux 4.4's input_handle_event() dedup.
 
@@ -33,8 +33,6 @@ int main(void) {
 #include "src/system/core/panel.h"
 #include "src/system/device/power.h"
 #include "src/system/device/touch_evdev.h"
-#include "src/system/gearboy/gbinput.h"
-#include "src/system/gearboy/gearboy.h"
 
 // ── Fake Linux evdev kernel node ────────────────────────────────────────────
 
@@ -312,49 +310,10 @@ static int test_ioctl(int fd, unsigned long req, ...) {
 #define open test_open
 #define ioctl test_ioctl
 #include "src/system/device/touch_evdev.c"
-#include "src/system/gearboy/gbinput.c"
 #undef open
 #undef ioctl
 
-// ── Minimal stubs for gbinput's external hooks ──────────────────────────────
-
 lv_font_t font_ui_14;
-
-static pthread_mutex_t g_gb_lock = PTHREAD_MUTEX_INITIALIZER;
-static uint16_t g_gb_keys = 0;
-static int g_gb_menu_hits = 0;
-
-const char *panel_touch_device(void) { return "/dev/input/fake_touch"; }
-void panel_touch_enable(bool on) { (void)on; }
-void panel_touch_flush(void) {}
-bool display_get_rotated(void) { return false; }
-void power_note_button_activity(void) {}
-
-void gearboy_set_keys(uint16_t mask) {
-	pthread_mutex_lock(&g_gb_lock);
-	g_gb_keys = mask;
-	pthread_mutex_unlock(&g_gb_lock);
-}
-
-static void on_gb_menu(void) {
-	pthread_mutex_lock(&g_gb_lock);
-	g_gb_menu_hits++;
-	pthread_mutex_unlock(&g_gb_lock);
-}
-
-static uint16_t gb_get_keys(void) {
-	pthread_mutex_lock(&g_gb_lock);
-	uint16_t v = g_gb_keys;
-	pthread_mutex_unlock(&g_gb_lock);
-	return v;
-}
-
-static int gb_get_menu_hits(void) {
-	pthread_mutex_lock(&g_gb_lock);
-	int v = g_gb_menu_hits;
-	pthread_mutex_unlock(&g_gb_lock);
-	return v;
-}
 
 // ── Production panel_touch_flush() from main.c ──────────────────────────────
 
@@ -1015,69 +974,6 @@ static void test_mt_b_single_touch_and_relative(void) {
 	scene_clear(&s);
 }
 
-// 9. Gearboy raw evdev reader (gbinput.c): unpatched wake (0, 0) frame BEFORE
-//    any real tap must NOT trigger the top-left MENU zone, real taps on A and
-//    MENU must trigger immediately, and SYN_DROPPED dropping BTN_TOUCH 0 must
-//    clear held keys via EVIOCGKEY.
-static void wait_until_gb(uint16_t want_keys, int want_menu) {
-	for (int i = 0; i < 100; i++) {
-		if (gb_get_keys() == want_keys && gb_get_menu_hits() == want_menu) {
-			return;
-		}
-		struct timespec ts = {.tv_sec = 0, .tv_nsec = 5 * 1000 * 1000};
-		nanosleep(&ts, NULL);
-	}
-	CHECK(false, "gbinput timeout: got keys=0x%x menu=%d, want keys=0x%x menu=%d",
-		  gb_get_keys(), gb_get_menu_hits(), want_keys, want_menu);
-}
-
-#define GB_TEST_KEY_A 0x0001
-
-static void test_gbinput_wake_guard_and_syn_dropped(void) {
-	fake_setup_v1_cst8xx();
-	g_gb_keys = 0;
-	g_gb_menu_hits = 0;
-
-	const gbinput_zone_t z[2] = {
-		{.x = 0, .y = 0, .w = 48, .h = 48, .keys = GBINPUT_KEY_MENU},
-		{.x = 160, .y = 220, .w = 80, .h = 100, .keys = GB_TEST_KEY_A},
-	};
-	gbinput_set_glass(DISP_W, DISP_H);
-	CHECK(gbinput_start(z, 2, on_gb_menu), "gbinput_start failed");
-
-	// Spurious wake frame right on the (0, 0) MENU button before any tap!
-	emit_unpatched_wake_glitch();
-	struct timespec settle = {.tv_sec = 0, .tv_nsec = 30 * 1000 * 1000};
-	nanosleep(&settle, NULL);
-	CHECK(gb_get_menu_hits() == 0 && gb_get_keys() == 0,
-		  "gbinput tripped on spurious (0, 0) wake frame (menu=%d keys=0x%x)",
-		  gb_get_menu_hits(), gb_get_keys());
-
-	// Real press on A button (200, 260) — including unpatched odd scan 0.
-	emit_unpatched_odd_scan0();
-	emit_mt_a_down(0, 200, 260);
-	wait_until_gb(GB_TEST_KEY_A, 0);
-
-	// SYN_DROPPED drops BTN_TOUCH 0: live key bitmap is 0 -> A must release!
-	fake_set_live_key_silent(BTN_TOUCH, false);
-	fake_kernel_event(EV_SYN, SYN_DROPPED, 0);
-	fake_kernel_event(EV_ABS, ABS_MT_POSITION_X, 200);
-	fake_kernel_event(EV_ABS, ABS_MT_POSITION_Y, 260);
-	fake_kernel_event(EV_SYN, SYN_MT_REPORT, 0);
-	fake_kernel_event(EV_SYN, SYN_REPORT, 0);
-	wait_until_gb(0, 0);
-
-	// Real tap on (0, 0) MENU corner fires menu_cb exactly once.
-	emit_mt_a_down(0, 0, 0);
-	wait_until_gb(0, 1);
-	emit_mt_a_up();
-	nanosleep(&settle, NULL);
-	CHECK(gb_get_menu_hits() == 1, "menu fired wrong count (%d)", gb_get_menu_hits());
-
-	gbinput_stop();
-	fake_evdev_close_all();
-}
-
 int main(void) {
 	lv_init();
 	font_ui_14 = lv_font_montserrat_14;
@@ -1096,7 +992,6 @@ int main(void) {
 	test_syn_dropped_resync();
 	test_mt_a_multitouch_and_buttonless();
 	test_mt_b_single_touch_and_relative();
-	test_gbinput_wake_guard_and_syn_dropped();
 
 	printf("PASS touch_evdev wake, calibration, multitouch, SYN_DROPPED, and gbinput guard\n");
 	return 0;

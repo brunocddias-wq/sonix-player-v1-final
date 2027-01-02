@@ -310,7 +310,6 @@ extern lv_image_dsc_t icon_menu_audiobook_continue;
 extern lv_image_dsc_t icon_menu_settings;
 extern lv_image_dsc_t icon_menu_more;
 extern lv_image_dsc_t icon_menu_dac;
-extern lv_image_dsc_t icon_menu_gearboy;
 extern lv_image_dsc_t icon_menu_flappy_bird;
 extern lv_image_dsc_t icon_menu_game_2048;
 extern lv_image_dsc_t icon_menu_game_snake;

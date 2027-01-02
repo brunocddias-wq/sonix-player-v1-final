@@ -17,8 +17,5 @@ Guarda datos sin conexión en la tarjeta. Crea un PIN y consérvalo en un lugar 
 Notas
 Crea una nota y escribe con el teclado. Toca una nota para editarla.
 
-Gearboy
-Si está disponible, elige GB o GBC y abre un juego propio. El engranaje abre los ajustes.
-
 Mascota
 Personaliza la mascota que aparece en pantalla.

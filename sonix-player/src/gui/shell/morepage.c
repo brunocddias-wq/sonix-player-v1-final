@@ -20,7 +20,6 @@
 #include "src/gui/games/dino.h"
 #include "src/gui/games/game2048.h"
 #include "src/gui/games/snake.h"
-#include "src/gui/gearboy/gearboypage.h"
 #include "src/gui/library/audiobooks.h"
 #include "src/gui/library/filespage.h"
 #include "src/gui/notes/notes.h"
@@ -84,9 +83,6 @@ static bool more_tokyo_icon(const char *label, const lv_image_dsc_t **icon, them
 	} else if (strcmp(label, "dlna") == 0) {
 		*icon = &icon_dlna_quick;
 		*tone = THEME_SEMANTIC_BLUE;
-	} else if (strcmp(label, "gearboy") == 0) {
-		*icon = &icon_files_game;
-		*tone = THEME_SEMANTIC_GREEN;
 	} else if (strcmp(label, "books") == 0) {
 		*icon = &icon_files_book;
 		*tone = THEME_SEMANTIC_AMBER;
@@ -208,11 +204,6 @@ static int more_grid_columns(int count) {
 static const grid_entry_t MORE_ENTRIES[] = {
 	// The radios and links (Wi-Fi, Bluetooth, AirPlay, CarPlay, transfer,
 	// SonixLink, DLNA) live on the home screen's Connections page now.
-#if GB_CORE
-	// The Game Boy emulator. Present only when the binary was built with
-	// GB=1 (see the Makefile).
-	{"gearboy", &icon_menu_gearboy, &gearboypage_screen, NULL},
-#endif
 	// An action rather than a screen: the shelf reads the Ebook folder again
 	// every time it is opened, so a book copied onto the card turns up
 	// without a restart.
@@ -272,7 +263,6 @@ static const char *more_addon_of(const char *label) {
 	if (!label) {
 		return NULL;
 	}
-	if (strcmp(label, "gearboy") == 0) return "gearboy";
 	if (strcmp(label, "books") == 0) return "ebook";
 	if (strcmp(label, "Tag Manager") == 0) return "tagmanager";
 	if (strcmp(label, "flappy_bird") == 0) return "flappy";

@@ -23,13 +23,10 @@
 // 12..23 for the name lists and 24..35 for the track lists; the search page
 // takes 36..59 -- its twelve track hits and twelve album hits; the audiobook
 // list takes 60..71 for its twelve rows; one artist's records take 72..83; the
-// album carousel takes 84..89; Qobuz downloads take 90..99; and the Game Boy
-// art shelf takes 100..111; the browser takes 112..127 -- so the pools never
+// album carousel takes 84..89; Qobuz downloads take 90..99; the browser takes 112..127 -- so the pools never
 // trample each other's requests.
 #define COVERLOADER_SLOTS 128
 #define COVERLOADER_BROWSER_BASE 112
-#define COVERLOADER_GEARBOY_BASE 100
-#define COVERLOADER_GEARBOY_COUNT 12
 #define COVERLOADER_QOBUZ_DOWNLOAD_BASE 90
 #define COVERLOADER_QOBUZ_DOWNLOAD_COUNT 10
 #define COVERLOADER_SEARCH_BASE 36

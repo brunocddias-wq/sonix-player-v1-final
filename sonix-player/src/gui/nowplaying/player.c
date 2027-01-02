@@ -47,7 +47,6 @@
 #include "src/gui/shell/topbar.h"
 #include "src/system/device/power.h"
 #include "src/system/playback/sleeptimer.h"
-#include "src/system/gearboy/gearboy.h"
 #include "src/system/streaming/radio.h"
 #include "src/system/audio/audio.h"
 #include "src/system/playback/audiobook.h"
@@ -971,7 +970,7 @@ static void audiobook_seek_by(double delta, const device_state_t *state) {
 // reports playing here; the other two are written down so that it stays true if
 // they ever start to. A muted Game Boy leaves the music transport in charge.
 static sleeptimer_kind_t sleeptimer_kind_playing(void) {
-	if (radio_is_active() || (gearboy_running() && !gearboy_muted()) || btreceiver_is_active()) {
+	if (radio_is_active() || btreceiver_is_active()) {
 		return SLEEPTIMER_COUNT;
 	}
 	if (audiobook_is_playing()) {

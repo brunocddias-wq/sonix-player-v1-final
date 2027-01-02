@@ -53,14 +53,6 @@ $(BUILD)/test_tapepads: test_tapepads.c $(ROOT)/src/system/audio/tapepads.c $(RO
 tools-ui: $(BUILD)/test_tools_pages
 	$(BUILD)/test_tools_pages ../../sonix-packer/assets/V1/usr/resource/sonix/language
 
-# Game Boy ROM naming and optional Cover Art matching. No LVGL or emulator core.
-gbdb: $(BUILD)/test_gbdb
-	$(BUILD)/test_gbdb
-
-$(BUILD)/test_gbdb: test_gbdb.c $(ROOT)/src/system/gearboy/gbdb.c $(ROOT)/src/system/gearboy/gbdb.h
-	@mkdir -p $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_gbdb.c $(ROOT)/src/system/gearboy/gbdb.c $(LDFLAGS) $(LDLIBS)
-
 # Everything Subsonic: the bridge and its mock server, the download worker
 # against a real temporary card, and the pages drawn with LVGL.
 .PHONY: subsonic-all
@@ -1137,7 +1129,7 @@ $(BUILD)/test_power_display: test_power_display.c $(ROOT)/src/system/device/powe
 	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ test_power_display.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)
 
 # Wake-touch regression suite (issue #325): SYN_REPORT-framed touch_evdev,
-# EVIOCGKEY-backed panel_touch_flush, gbinput's BTN_TOUCH guard, and the
+# EVIOCGKEY-backed panel_touch_flush and the
 # cst8xx_touch.ko point_num==0 binary patcher.
 .PHONY: touch-wake
 touch-wake: $(BUILD)/test_touch_wake
@@ -1146,7 +1138,7 @@ touch-wake: $(BUILD)/test_touch_wake
 
 $(BUILD)/test_touch_wake: test_touch_wake.c $(ROOT)/src/system/device/touch_evdev.c \
                           $(ROOT)/src/system/device/touch_evdev.h \
-                          $(ROOT)/src/system/gearboy/gbinput.c $(ROOT)/src/system/gearboy/gbinput.h $(UI_LVGL_OBJ)
+                          $(UI_LVGL_OBJ)
 	@mkdir -p $(BUILD)
 	$(CC) $(UI_CPPFLAGS) $(CFLAGS) -o $@ test_touch_wake.c $(UI_LVGL_OBJ) $(LDFLAGS) $(LDLIBS)
 

@@ -1,5 +1,0 @@
-WHAT IT IS FOR
-Playing Game Boy (GB) and Game Boy Color (GBC) games in the Gearboy emulator, when included.
-
-HOW TO USE
-Choose GB or GBC, open a game from the list and play. The gear opens the emulator settings.

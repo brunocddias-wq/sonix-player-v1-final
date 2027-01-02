@@ -42,13 +42,10 @@
 #include "src/gui/library/libraryscan.h"
 #include "src/gui/wireless/dlna.h"
 #include "src/gui/wireless/sonixlink.h"
-#include "src/gui/gearboy/gearboypage.h"
-#include "src/gui/gearboy/gearboysettings.h"
 #include "src/gui/flappybird/flappybird.h"
 #include "src/gui/games/dino.h"
 #include "src/gui/games/game2048.h"
 #include "src/gui/games/snake.h"
-#include "src/gui/gearboy/gearboyplay.h"
 #include "src/gui/shell/main_menu.h"
 #include "src/gui/library/medialist.h"
 #include "src/gui/library/foryou.h"
@@ -559,12 +556,6 @@ static void key_async_cb(void *user_data) {
 		return;
 	}
 
-	// While a Game Boy is open the device's Play/Pause and skip keys are
-	// Start/Select inputs, not music transport commands.
-	if (gearboyplay_handle_key(key)) {
-		return;
-	}
-
 	// A book owns Previous and Next while it is on screen. Play/Pause remains
 	// an audio command, so background music can still be stopped without
 	// putting the book down.
@@ -770,8 +761,6 @@ void gui_init(gui_config_t *cfg) {
 	manual_screen = lv_obj_create(NULL);
 	pictureview_screen = lv_obj_create(NULL);
 	videoplayer_screen = lv_obj_create(NULL);
-	gearboypage_screen = lv_obj_create(NULL);
-	gearboyplay_screen = lv_obj_create(NULL);
 	flappybird_screen = lv_obj_create(NULL);
 	calculator_screen = lv_obj_create(NULL);
 	petpage_screen = lv_obj_create(NULL);
@@ -827,11 +816,6 @@ void gui_init(gui_config_t *cfg) {
 	}
 	dacpage_init(cfg);
 	// After dacpage: the More section points at its pages.
-	if (addons_enabled("gearboy")) {
-		gearboyplay_init(cfg);  // before the list: one of its rows leads here
-		gearboysettings_init(cfg); // before the page: its gear opens this
-		gearboypage_init(cfg);
-	}
 	if (addons_enabled("flappy")) {
 		flappybird_init(cfg);
 	}
@@ -971,7 +955,7 @@ void gui_init(gui_config_t *cfg) {
 		wifisettings_screen,
 		btsettings_screen, btaudio_screen,	 airpodspage_screen, airplay_screen,   streaming_screen,
 		radiopage_screen,  radiolist_screen, radiosearch_screen,
-		dlna_screen, carplay_screen, sonixlink_screen,	 morepage_screen,	  gearboypage_screen,
+		dlna_screen, carplay_screen, sonixlink_screen,	 morepage_screen,
 		petpage_screen,
 		manual_screen,
 	};

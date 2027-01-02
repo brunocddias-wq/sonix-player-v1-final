@@ -17,8 +17,5 @@ Salva dati offline sulla scheda. Crea un PIN e conservalo al sicuro. Non è recu
 Note
 Crea una nota con la tastiera. Tocca una nota per modificarla.
 
-Gearboy
-Se disponibile, scegli GB o GBC e apri un tuo gioco. Usa l’ingranaggio per le impostazioni.
-
 Animale virtuale
 Personalizza l’animale che appare sullo schermo.

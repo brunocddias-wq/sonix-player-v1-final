@@ -17,8 +17,5 @@ Stockez des données hors ligne sur la carte. Créez un code PIN et gardez-le en
 Notes
 Créez une note et saisissez le texte au clavier. Touchez une note pour la modifier.
 
-Gearboy
-Si disponible, choisissez GB ou GBC puis votre jeu. La roue dentée ouvre les réglages.
-
 Animal virtuel
 Personnalisez l’animal qui apparaît à l’écran.

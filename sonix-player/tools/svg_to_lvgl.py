@@ -575,7 +575,6 @@ COLOR_ICONS = [
     ("more.png", "menu_more", MAIN_MENU_ICON_SIZE),
     # What lives inside "More", at section size.
     ("dac.png", "menu_dac", SECTION_ICON_SIZE),
-    ("gearboy.png", "menu_gearboy", SECTION_ICON_SIZE),
     ("flappy-bird.png", "menu_flappy_bird", SECTION_ICON_SIZE),
     ("game-2048.png", "menu_game_2048", SECTION_ICON_SIZE),
     ("game-snake.png", "menu_game_snake", SECTION_ICON_SIZE),

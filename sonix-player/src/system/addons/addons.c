@@ -63,9 +63,6 @@ static const addon_t ADDONS[] = {
 	{"vault", "vault", "addon_vault_note", "plugins_section_tools"},
 	{"tagmanager", "addon_tagmanager_label", "addon_tagmanager_note", "plugins_section_tools"},
 	{"tapedeck", "tape_deck", "addon_tapedeck_note", "plugins_section_tools"},
-#if GB_CORE
-	{"gearboy", "gearboy", "addon_gearboy_note", "plugins_section_games"},
-#endif
 	{"flappy", "flappy_bird", "addon_flappy_note", "plugins_section_games"},
 	{"game2048", "2048", "addon_2048_note", "plugins_section_games"},
 	{"snake", "snake", "addon_snake_note", "plugins_section_games"},

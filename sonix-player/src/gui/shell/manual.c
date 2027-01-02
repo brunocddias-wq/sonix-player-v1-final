@@ -39,8 +39,6 @@
 #include "src/gui/vault/vaultpage.h"
 #include "src/gui/ebook/ebookpage.h"
 #include "src/gui/ebook/ebooksettings.h"
-#include "src/gui/gearboy/gearboypage.h"
-#include "src/gui/gearboy/gearboysettings.h"
 #include "src/gui/library/textview.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/gui.h"
@@ -99,7 +97,6 @@ static const chapter_t CHAPTERS[] = {
 	{"tapedeck", "manual_ch_tapedeck", true},
 	{"vault", "manual_ch_vault", false},
 	{"notes", "manual_ch_notes", false},
-	{"gearboy", "manual_ch_gearboy", false},
 	{"pet", "manual_ch_pet", true},
 	{"logs", "manual_ch_logs", false},
 	{"plugins", "manual_ch_plugins", false},
@@ -342,8 +339,6 @@ static const help_page_t HELP_PAGES[] = {
 	{"vault", &vault_screen, "vault"},
 	{"ebooks", &ebookpage_screen, "ebooks"},
 	{"ebooksettings", &ebooksettings_screen, "ebooks"},
-	{"gearboy", &gearboypage_screen, "gearboy"},
-	{"gearboysettings", &gearboysettings_screen, "gearboy"},
 };
 #define HELP_PAGE_COUNT ((int)(sizeof(HELP_PAGES) / sizeof(HELP_PAGES[0])))
 

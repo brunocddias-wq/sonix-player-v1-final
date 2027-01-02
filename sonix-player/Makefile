@@ -80,7 +80,7 @@ include $(CURDIR)/lvgl-patch.mk
 #                               format attribute, which puts the check back.
 #                               tests/ `make printf-flag` fails if any of
 #                               this goes.
-CFLAGS = -O3 -g -Wall -fno-builtin-printf -fno-builtin-__printf_chk -MMD -MP -D_FILE_OFFSET_BITS=64 -I. -I$(LVGL_DIR) -DLV_CONF_INCLUDE_SIMPLE=1 -DGB_CORE=1
+CFLAGS = -O3 -g -Wall -fno-builtin-printf -fno-builtin-__printf_chk -MMD -MP -D_FILE_OFFSET_BITS=64 -I. -I$(LVGL_DIR) -DLV_CONF_INCLUDE_SIMPLE=1 
 
 # The InnerTube key YouTube Music's requests carry. Not committed: it belongs to
 # Google rather than to this repository. Three ways in: the environment or the
@@ -132,22 +132,9 @@ TARGET_CFLAGS = $(CFLAGS) -DSONIX_SHINE -march=mips32r2 -mno-madd4 -mplt -I$(LVG
 				-I$(AUDIO_PREFIX)/include -I$(AUDIO_PREFIX)/include/opus \
 				-include src/system/core/glibc_compat.h
 
-# The C++ in this project is the Game Boy core (src/gb, Gearboy) plus the facade
-# that makes it callable from the player, which is C.
-#
-#   -DGEARBOY_DISABLE_DISASSEMBLER  drops the disassembler and the breakpoints:
-#       they are for Gearboy's own debugger, which is not here.
-#   -fno-exceptions -fno-rtti       the core uses neither, and without them a
-#       few tables and some dead code go away.
-#   The -I are needed because Gearboy's sources include each other by short name
-#       ("Video.h"), as if they were in their own directory -- which is how they
-#       sit upstream, and they are not touched so that the next update does not
-#       have to be merged by hand.
-#   -Wno-attributes                 Gearboy declares InvalidOPCode() noinline
-#       first and inline afterwards. Upstream code, left alone on purpose (see
-#       src/gb/README.md).
-GB_CFLAGS = -DGEARBOY_DISABLE_DISASSEMBLER -fno-exceptions -fno-rtti -Wno-attributes \
-			-Isrc/gb/core -Isrc/gb/miniz
+# The player is C. The C++ rules below stay for any .cpp added under src/ (none
+# today); they only change what the link step is.
+GB_CFLAGS = -fno-exceptions -fno-rtti
 HOST_CXXFLAGS = $(HOST_CFLAGS) $(GB_CFLAGS)
 TARGET_CXXFLAGS = $(TARGET_CFLAGS) $(GB_CFLAGS)
 
@@ -224,15 +211,13 @@ SHINE_LIB = $(AUDIO_PREFIX)/lib/libshine-$(SHINE_REV).a
 AUDIO_LIBS = $(SHINE_LIB) $(OPUSFILE_LIB) $(OPUS_LIB) $(OGG_LIB) $(WAVPACK_LIB)
 
 
-# Source files. src/gb holds a .c as well (the miniz shell) alongside the C++
-# core, so both searches reach into it.
+# Source files.
 APP_SRCS := $(shell find src -name '*.c')
 LVGL_SRCS = $(shell find $(LVGL_DIR)/src -type f -name '*.c')
 
-# The C++ here is the Game Boy core under src/gb/core plus its facade. Separate
-# list because it takes different flags, and the link goes through the C++
-# compiler so that libstdc++ comes along.
-APP_CXX_SRCS := $(shell find src/gb -name '*.cpp')
+# Separate list because C++ takes different flags, and the link goes through
+# the C++ compiler.
+APP_CXX_SRCS := $(shell find src -name '*.cpp')
 HOST_LD = $(CXX)
 TARGET_LD = $(CROSS_CXX)
 
@@ -321,7 +306,7 @@ $(shell git clone --depth 1 -b VER-2-13-3 https://github.com/freetype/freetype.g
 endif
 endif
 
-WASM_CFLAGS = -O2 -pthread -MMD -MP -D_FILE_OFFSET_BITS=64 -DNAME_MAX=255 -I. -I$(LVGL_DIR) -DLV_CONF_INCLUDE_SIMPLE=1 -DGB_CORE=1 \
+WASM_CFLAGS = -O2 -pthread -MMD -MP -D_FILE_OFFSET_BITS=64 -DNAME_MAX=255 -I. -I$(LVGL_DIR) -DLV_CONF_INCLUDE_SIMPLE=1 \
 			  -DHOST_BUILD=1 -DHOST_WEB_EMU=1 -DSONIX_NO_OPUSFILE=1 -DSONIX_NO_WAVPACK=1 \
 			  -Iwebemu/wasm_compat -Iwebemu -I$(FREETYPE_HOST_SRC)/include \
 			  -Wno-unused-function -Wno-format-truncation -Wno-unknown-warning-option

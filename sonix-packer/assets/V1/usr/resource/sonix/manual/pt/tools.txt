@@ -7,6 +7,6 @@ Extras da página Mais.
 - Gravador (Tape Deck): grava memos de voz em WAV 48 kHz mono por um microfone USB ou dongle USB-C com entrada; tem também um sampler de 16 pads. Não há microfone embutido. Precisa ser ativado em Plugins.
 - Cofre (Vault): senhas protegidas por PIN de 4 a 12 dígitos, até 200 entradas, sem nuvem. Não há recuperação: PIN esquecido significa perder tudo.
 - Notas e Calculadora.
-- Jogos: Flappy Bird, 2048, Cobra, Dino e Game Boy (quando incluído).
+- Jogos: Flappy Bird, 2048, Cobra e Dino.
 - Mascote: um bichinho virtual na tela, que você pode personalizar.
 Cada item pode ser ligado ou desligado em Configurações → Plugins.
