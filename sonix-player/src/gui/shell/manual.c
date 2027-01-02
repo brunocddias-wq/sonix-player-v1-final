@@ -182,6 +182,10 @@ bool manual_open(const char *chapter) {
 
 static void chapter_cb(lv_event_t *e) { manual_open(lv_event_get_user_data(e)); }
 
+void manual_add_row(lv_obj_t *list, const char *chapter) {
+	settingsrow_add(list, "manual_about_function", NULL, chapter_cb, (void *)chapter);
+}
+
 void manual_init(gui_config_t *cfg) {
 	lv_obj_t *list = settingsrow_page(manual_screen, cfg, "manual_title");
 	player_sheet_attach_drag(list, true);
@@ -230,7 +234,14 @@ lv_obj_t *manual_attach_help(lv_obj_t *screen, lv_obj_t *title, gui_config_t *cf
 		helped[helped_count++] = screen;
 	}
 	lv_obj_t *button = lv_btn_create(screen);
-	bool in_row = manual_place_help(button, cfg, slot);
+	// A titleless hub (Radio) can fit five 36 px controls on the V1.
+	bool in_row = true;
+	if (!title && cfg && (slot + 1) * settingsrow_corner_button_size(cfg) +
+			slot * settingsrow_corner_button_gap(cfg) <= cfg->screen_width - 2 * cfg->padding) {
+		settingsrow_place_corner_button(button, cfg, slot);
+	} else {
+		in_row = manual_place_help(button, cfg, slot);
+	}
 	lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_border_width(button, 0, 0);
 	lv_obj_set_style_shadow_width(button, 0, 0);
@@ -330,15 +341,15 @@ static const help_page_t HELP_PAGES[] = {
 	{"iconset", &iconsetpage_screen, "icons"},
 	{"glassbg", &glassbgpage_screen, "glass"},
 	{"themefile", &themefilepage_screen, "customtheme"},
-	{"btsettings", &btsettings_screen, "bluetooth"},
-	{"btaudio", &btaudio_screen, "bluetooth"},
+	{"btsettings", &btsettings_screen, NULL},
+	{"btaudio", &btaudio_screen, NULL},
 	{"btreceiver", &btreceiverpage_screen, "dac"},
 	{"airpods", &airpodspage_screen, "bluetooth"},
 	{"wifi", &wifisettings_screen, "wifi"},
 	{"notes", &notes_screen, "notes"},
 	{"vault", &vault_screen, "vault"},
-	{"ebooks", &ebookpage_screen, "ebooks"},
-	{"ebooksettings", &ebooksettings_screen, "ebooks"},
+	{"ebooks", &ebookpage_screen, NULL},
+	{"ebooksettings", &ebooksettings_screen, NULL},
 };
 #define HELP_PAGE_COUNT ((int)(sizeof(HELP_PAGES) / sizeof(HELP_PAGES[0])))
 

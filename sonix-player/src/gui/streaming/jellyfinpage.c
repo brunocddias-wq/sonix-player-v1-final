@@ -2599,6 +2599,7 @@ static void build_settings_screen(gui_config_t *cfg) {
 	lv_obj_set_style_pad_bottom(note, compact ? 12 : 20, 0);
 	lv_obj_set_style_text_font(note, compact ? &font_ui_14 : &font_ui_18, 0);
 	lv_obj_add_style(note, &theme_style_text_dim, 0);
+	manual_add_row(list, "jellyfin");
 }
 
 // ---------------------------------------------------------------------------
@@ -2627,7 +2628,6 @@ void jellyfinpage_init(gui_config_t *cfg) {
 
 	lv_obj_t *title = settingsrow_title(jellyfin_screen, cfg, "jellyfin");
 	settingsrow_title_corner_slots(title, cfg, 2);
-	manual_attach_help(jellyfin_screen, NULL, cfg, "jellyfin", 1, 0);
 
 	lv_obj_t *search_btn = lv_btn_create(jellyfin_screen);
 	lv_obj_add_style(search_btn, &theme_style_card, 0);

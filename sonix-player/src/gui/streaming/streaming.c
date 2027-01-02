@@ -50,7 +50,7 @@ static const streaming_item_t tokyo_items[] = {
 	{"soundcloud", &icon_soundcloud_mark, THEME_SEMANTIC_AMBER, &soundcloud_screen, "soundcloud"},
 	{"tidal", &icon_tidal_mark, THEME_SEMANTIC_CYAN, &tidal_screen, "tidal"},
 	{"qobuz", &icon_qobuz_mark, THEME_SEMANTIC_PURPLE, &qobuz_screen, "qobuz"},
-	{"YouTube Music", &icon_ytmusic_mark, THEME_SEMANTIC_RED, &ytmusic_screen, "ytmusic"},
+	{"YouTube Music", &icon_music_note, THEME_SEMANTIC_RED, &ytmusic_screen, "ytmusic"},
 	{"subsonic", &icon_music_note, THEME_SEMANTIC_BLUE, &subsonic_screen, "subsonic"},
 	{"jellyfin", &icon_jellyfin_mark, THEME_SEMANTIC_PURPLE, &jellyfin_screen, "jellyfin"},
 	{"audiobookshelf", &icon_book_headphones, THEME_SEMANTIC_AMBER, &audiobookshelf_screen, "audiobookshelf"},

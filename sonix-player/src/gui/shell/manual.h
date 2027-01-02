@@ -23,6 +23,7 @@ void manual_init(gui_config_t *cfg);
 // Opens the chapter with this id (see CHAPTERS in manual.c). False, staying
 // where it is, when there is no such chapter or its file is missing.
 bool manual_open(const char *chapter);
+void manual_add_row(lv_obj_t *list, const char *chapter);
 
 // Puts a "?" button in the title row of `screen`, `slot` places from the right
 // (0 = the corner), that opens `chapter`. `title` is the page heading, which is

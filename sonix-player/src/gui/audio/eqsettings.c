@@ -11,6 +11,7 @@
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/popover.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
@@ -354,4 +355,5 @@ void eqsettings_init(gui_config_t *cfg) {
 	build_name_dialog(cfg);
 
 	switcher_attach_back_gesture(settings_screen);
+	manual_add_row(container, "eq");
 }

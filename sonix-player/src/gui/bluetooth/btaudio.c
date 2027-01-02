@@ -13,6 +13,7 @@
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/scrolltext.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
@@ -623,4 +624,5 @@ void btaudio_init(gui_config_t *cfg) {
 	build_name_layer(cfg);
 
 	refresh_page();
+	manual_add_row(container, "bluetooth");
 }

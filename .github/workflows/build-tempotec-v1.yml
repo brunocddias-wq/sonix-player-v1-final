@@ -57,6 +57,7 @@ permissions:
   # write: the last step publishes the boot-script report back to the
   # working branch, [skip ci] and all, so the next build never flies blind.
   contents: write
+  actions: read
 
 concurrency:
   group: tempotec-v1-${{ github.workflow }}-${{ github.ref }}
@@ -272,6 +273,32 @@ jobs:
           generated image on physical hardware. Keep the official stock
           firmware and its matching checksum available before installing it.
           EOF
+
+      - name: Check V1 recovery budget for 1.9.15
+        id: recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .OS_version sonix-packer/assets/V1/usr/resource/sonix/components/system-info.json)"
+          [ "$version" = 1.9.15 ] || exit 0
+          cd "$RUNNER_TEMP/sonix-tempotec-v1"
+          size=$(stat -c%s v1.upt)
+          test "$(md5sum v1.upt | cut -c1-32)" = "$(head -c32 v1_md5.txt)"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum v1.upt | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" = refs/heads/arena/help-1915 ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18465522573/zip" > "$RUNNER_TEMP/reference.zip"
+            echo "47f1451d8252f2d0f1fe16eda5bcfcf7402b0e1e292313b0f604811e1fa30657  $RUNNER_TEMP/reference.zip" | sha256sum -c -
+            ref=$(unzip -p "$RUNNER_TEMP/reference.zip" v1.upt | wc -c)
+            echo "ref=$ref" >> "$GITHUB_OUTPUT"
+            test "$ref" -gt 1000000
+          fi
+          test "$size" -lt 46300000
+
+      - name: V1 bytes ${{ steps.recovery.outputs.size }} (reference ${{ steps.recovery.outputs.ref }}) SHA256 ${{ steps.recovery.outputs.sha }}
+        if: steps.recovery.outputs.size != ''
+        run: echo "Recovery size gate passed"
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v5

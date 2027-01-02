@@ -347,6 +347,7 @@ static bool gridpage_tokyo_icon(const char *label, const lv_image_dsc_t **icon, 
 		{"soundcloud_reposts", &icon_sc_reposts_glyph, THEME_SEMANTIC_GREEN},
 		{"soundcloud_playlists", &icon_sc_playlists_glyph, THEME_SEMANTIC_PURPLE},
 		{"soundcloud_account_settings", &icon_sc_account_glyph, THEME_SEMANTIC_BLUE},
+		{"YouTube Music", &icon_music_note, THEME_SEMANTIC_RED},
 		{"subsonic", &icon_music_note, THEME_SEMANTIC_BLUE},
 		{"jellyfin", &icon_jellyfin_mark, THEME_SEMANTIC_PURPLE},
 		{"jellyfin_folders", &icon_sub_folders_glyph, THEME_SEMANTIC_CYAN},
@@ -605,6 +606,9 @@ static void gridpage_apply_theme_page(gridpage_theme_page_t *page) {
 		if (dense_grid() && !horizontal && icon_size > 26) icon_size = 26;
 		if ((style == 1 || style == 4) && lv_obj_get_height(lv_obj_get_child(page->grid, i)) >= 66)
 			icon_size = style == 1 ? 30 : 26;
+		if (!glyph && icon_size > 0 && strcmp(page->labels[i], "YouTube Music") == 0) {
+			icon_size = icon_size * 4 / 5;
+		}
 		// Liquid Glass turns the tinted glyph into an iOS-style app badge inside
 		// gridpage_set_tile_icon_style, so every page gets the same treatment.
 		gridpage_set_tile_icon_style(page->grid, i, icon, icon_size, glyph, theme_semantic_color(tone), false);

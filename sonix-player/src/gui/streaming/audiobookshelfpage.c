@@ -1160,6 +1160,7 @@ static void build_settings(void) {
 	lv_obj_add_event_cb(edit_screen, edit_left_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 	memset(&draft, 0, sizeof(draft));
 	settings_refresh();
+	manual_add_row(container, "audiobookshelf");
 }
 
 // Tiles call a plain action: the grid already drops a tap that was really a
@@ -1265,7 +1266,6 @@ void audiobookshelfpage_init(gui_config_t *cfg) {
 	// The heading reserves the corner place, or a long translation of
 	// "Audiobookshelf" would run under the button.
 	settingsrow_title_corner_slots(settingsrow_page_title(audiobookshelf_screen), cfg, 1);
-	manual_attach_help(audiobookshelf_screen, settingsrow_page_title(audiobookshelf_screen), cfg, "audiobookshelf", 1, 1);
 
 	list_screen = screen();
 	list_container = settingsrow_page(list_screen, cfg, "audiobookshelf");

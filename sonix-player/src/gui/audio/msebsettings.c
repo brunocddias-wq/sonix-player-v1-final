@@ -11,6 +11,7 @@
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/popover.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
@@ -398,4 +399,5 @@ void msebsettings_init(gui_config_t *cfg) {
 
 	switcher_attach_back_gesture(settings_screen);
 	theme_register_refresh(refresh_range_buttons);
+	manual_add_row(container, "mseb");
 }

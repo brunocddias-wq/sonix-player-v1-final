@@ -1061,7 +1061,7 @@ static void refresh_mseb_sliders_values(void) {
 static void build_mseb_page(gui_config_t *cfg) {
 	mseb_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(mseb_screen, cfg, "mseb");
-	manual_register_page("mseb", mseb_screen, "mseb");
+	manual_register_page("mseb", mseb_screen, NULL);
 
 	settingsrow_toggle(container, "on", &mseb_enable_switch, mseb_enable_cb);
 	if (mseb_get_enabled()) {
@@ -1264,7 +1264,7 @@ static void refresh_eq_sliders(void) {
 static void build_eq_page(gui_config_t *cfg) {
 	eq_screen = lv_obj_create(NULL);
 	lv_obj_t *container = settingsrow_page(eq_screen, cfg, "equaliser");
-	manual_register_page("eq", eq_screen, "eq");
+	manual_register_page("eq", eq_screen, NULL);
 
 	settingsrow_toggle(container, "on", &eq_enable_switch, eq_enable_cb);
 	if (eq_get_enabled()) {

@@ -1887,7 +1887,6 @@ static void build_section_page(gui_config_t *cfg) {
 	settingsrow_title_corner_slots(section_title, cfg, 1);
 	lv_obj_t *options_btn = corner_button(audiobooks_screen, cfg, 0, &icon_music_settings, NULL);
 	lv_obj_add_event_cb(options_btn, switch_screen_cb, LV_EVENT_CLICKED, audiobooksettings_screen);
-	manual_attach_help(audiobooks_screen, section_title, cfg, "audiobooks", 1, 1);
 
 	lv_obj_add_event_cb(audiobooks_screen, section_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	lv_obj_add_event_cb(audiobooks_screen, section_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
@@ -2148,6 +2147,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	lv_obj_add_event_cb(audiobooksettings_screen, settings_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	// And when the control centre switches the timer with the page under it.
 	lv_obj_add_event_cb(audiobooksettings_screen, settings_loaded_cb, LV_EVENT_REFRESH, NULL);
+	manual_add_row(container, "audiobooks");
 }
 
 // ---------------------------------------------------------------------------

@@ -1882,6 +1882,7 @@ static void build_settings_screens(gui_config_t *cfg) {
 	edit_keyboard = keyboard_create(edit_screen, cfg->screen_width, cfg->screen_width < 320 ? 144 : 316, edit_field,
 									NULL, "ok", accept_edit_cb, NULL);
 	lv_obj_add_event_cb(edit_screen, edit_unloaded_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
+	manual_add_row(c, "soundcloud");
 }
 
 static void home_loaded_cb(lv_event_t *e) {
@@ -1906,7 +1907,6 @@ void soundcloudpage_init(gui_config_t *cfg) {
 	soundcloud_screen = make_screen();
 	settingsrow_title(soundcloud_screen, cfg, "soundcloud");
 	settingsrow_title_corner_slots(settingsrow_page_title(soundcloud_screen), cfg, 3);
-	manual_attach_help(soundcloud_screen, NULL, cfg, "soundcloud", 2, 0);
 	add_corner_btn(soundcloud_screen, cfg, 0, &icon_music_settings, open_settings_cb);
 	add_corner_btn(soundcloud_screen, cfg, 1, &icon_search, open_search_cb);
 

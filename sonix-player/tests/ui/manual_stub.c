@@ -3,6 +3,7 @@
 #include "src/gui/shell/manual.h"
 
 lv_obj_t *manual_screen;
+void manual_add_row(lv_obj_t *list, const char *chapter) { (void)list; (void)chapter; }
 void manual_init(gui_config_t *cfg) { (void)cfg; }
 bool manual_open(const char *chapter) {
 	(void)chapter;

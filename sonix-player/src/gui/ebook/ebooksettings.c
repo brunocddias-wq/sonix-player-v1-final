@@ -6,6 +6,7 @@
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/manual.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
@@ -209,6 +210,7 @@ void ebooksettings_init(gui_config_t *cfg) {
 		settingsrow_toggle(option_list, ebookbar_option_tag((ebookbar_option_t)i), &switches[i], option_cb);
 	}
 
+	manual_add_row(option_list, "ebooks");
 	relayout();
 
 	lv_obj_add_event_cb(ebooksettings_screen, loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);

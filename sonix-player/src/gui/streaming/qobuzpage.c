@@ -2189,7 +2189,6 @@ static lv_obj_t *home_grid;
 static lv_obj_t *settings_btn;
 static lv_obj_t *search_btn;
 static lv_obj_t *dl_btn;
-static lv_obj_t *help_btn;
 static gui_config_t *qobuz_cfg;
 
 // Qobuz's four destinations are the whole page, so they are drawn as the same
@@ -2232,11 +2231,6 @@ static void update_corner_buttons(void) {
 	// nothing is left as a gap when the account buttons are hidden.
 	if (qobuz_cfg && dl_btn) {
 		settingsrow_place_corner_button(dl_btn, qobuz_cfg, slot++);
-	}
-	if (qobuz_cfg && help_btn) {
-		if (manual_place_help(help_btn, qobuz_cfg, slot)) {
-			slot++;
-		}
 	}
 	if (qobuz_cfg && qobuz_screen) {
 		settingsrow_title_corner_slots(settingsrow_page_title(qobuz_screen), qobuz_cfg, slot);
@@ -2345,6 +2339,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	quality_refresh();
 	theme_register_refresh(quality_refresh);
 	switcher_attach_back_gesture(qsettings_screen);
+	manual_add_row(container, "qobuz");
 }
 
 // One of the home cards asked for a list. The grid has already dropped a tap
@@ -2740,7 +2735,6 @@ void qobuzpage_init(gui_config_t *cfg) {
 	// Three buttons top right: settings, search and downloads. The title
 	// must be told the corner is taken, otherwise its text runs under them.
 	qobuz_cfg = cfg;
-	help_btn = manual_attach_help(qobuz_screen, NULL, cfg, "qobuz", 3, 0);
 	settings_btn = corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	search_btn = corner_button(cfg, 1, &icon_search, open_search_cb);
     dl_btn = corner_button(cfg, 2, &icon_download, open_dl_history_cb);

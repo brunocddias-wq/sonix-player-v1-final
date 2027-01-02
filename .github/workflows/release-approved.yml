@@ -134,6 +134,9 @@ jobs:
           want="$(tr -d '\r\n ' < v1_md5.txt | cut -c1-32)"
           test "$(md5sum v1.upt | cut -c1-32)" = "$want"
           test "$(stat -c%s v1.upt)" -gt 1000000
+          if [ "${{ steps.gate.outputs.version }}" = 1.9.15 ]; then
+            test "$(stat -c%s v1.upt)" -lt 46300000
+          fi
           sha256sum v1.upt | cut -d' ' -f1 > "$RUNNER_TEMP/want.sha256"
           stat -c%s v1.upt > "$RUNNER_TEMP/want.size"
           echo "artifact is this commit's image: md5 $want"

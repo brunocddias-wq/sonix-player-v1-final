@@ -3205,13 +3205,13 @@ static void build_settings_page(gui_config_t *cfg) {
 	home_refresh_session_rows();
 	player_sheet_attach_drag(container, true);
 	switcher_attach_back_gesture(settings_screen);
+	manual_add_row(container, "ytmusic");
 }
 
 static lv_obj_t *home_settings_btn;
 static lv_obj_t *home_downloads_btn;
 static lv_obj_t *home_search_btn;
 
-static lv_obj_t *home_help_btn;
 
 static void update_home_corner_buttons(void) {
 	bool configured = ytmusic_configured();
@@ -3236,9 +3236,6 @@ static void update_home_corner_buttons(void) {
 		if (search) {
 			settingsrow_place_corner_button(home_search_btn, page_cfg, slot++);
 		}
-	}
-	if (home_help_btn && manual_place_help(home_help_btn, page_cfg, slot)) {
-		slot++;
 	}
 	if (ytmusic_screen && page_cfg) {
 		settingsrow_title_corner_slots(settingsrow_page_title(ytmusic_screen), page_cfg, slot);
@@ -3453,7 +3450,6 @@ void ytmusicpage_init(gui_config_t *cfg) {
 	home_settings_btn = ytmusic_corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	home_downloads_btn = ytmusic_corner_button(cfg, 1, &icon_import, open_downloads_cb);
 	home_search_btn = ytmusic_corner_button(cfg, 2, &icon_search, search_cb);
-	home_help_btn = manual_attach_help(ytmusic_screen, NULL, cfg, "ytmusic", 3, 0);
 
 	// Four destinations, so two square tiles fill the panel under the heading
 	// exactly, as on the Qobuz page in the reference: the grid is sized from

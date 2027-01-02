@@ -730,6 +730,7 @@ static void build_settings(void) {
 	lv_obj_add_event_cb(edit_screen, edit_left_cb, LV_EVENT_SCREEN_UNLOADED, NULL);
 	subsonic_credentials(&draft, &draft_remember);
 	settings_refresh();
+	manual_add_row(container, "subsonic");
 }
 
 // Tiles call a plain action: the grid already drops a tap that was really a
@@ -841,7 +842,6 @@ void subsonicpage_init(gui_config_t *cfg) {
 	// The heading reserves both corner places, or a long translation of
 	// "Subsonic" would run under the buttons.
 	settingsrow_title_corner_slots(settingsrow_page_title(subsonic_screen), cfg, 2);
-	manual_attach_help(subsonic_screen, settingsrow_page_title(subsonic_screen), cfg, "subsonic", 2, 2);
 
 	subsonicdlpage_init(cfg);
 

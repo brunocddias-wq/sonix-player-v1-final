@@ -102,7 +102,6 @@ static lv_obj_t *settings_screen;
 static lv_obj_t *busy_layer;
 static lv_obj_t *busy_label;
 static lv_obj_t *search_btn;
-static lv_obj_t *help_btn;
 static lv_obj_t *settings_btn;
 static lv_obj_t *saved_btn; // the downloaded podcasts, which need no network
 static lv_obj_t *order_btn; // newest / oldest first, on an episode list
@@ -2901,25 +2900,19 @@ static void refresh_corner_buttons(void) {
 
 	// While rows are being chosen the corner belongs to the choice: the tick that
 	// confirms it and the way out, the same pair on both kinds of list.
-	lv_obj_t *const buttons[] = {settings_btn, saved_btn, search_btn, order_btn, help_btn, sel_confirm_btn, sel_close_btn};
-	const bool shown[] = {local && !selecting, local && !selecting, search && !selecting, order && !selecting, !selecting,
+	lv_obj_t *const buttons[] = {settings_btn, saved_btn, search_btn, order_btn, sel_confirm_btn, sel_close_btn};
+	const bool shown[] = {local && !selecting, local && !selecting, search && !selecting, order && !selecting,
 						  selecting, selecting};
 	int slots = 0;
-	for (int i = 0; i < 7; i++) {
+	for (int i = 0; i < 6; i++) {
 		if (!buttons[i]) {
 			continue;
 		}
 		if (shown[i]) {
-			if (buttons[i] == help_btn && g_cfg) {
-				if (manual_place_help(buttons[i], g_cfg, slots)) {
-					slots++;
-				}
-			} else {
-				if (g_cfg) {
-					settingsrow_place_corner_button(buttons[i], g_cfg, slots);
-				}
-				slots++;
+			if (g_cfg) {
+				settingsrow_place_corner_button(buttons[i], g_cfg, slots);
 			}
+			slots++;
 			lv_obj_set_hidden(buttons[i], false);
 		} else {
 			lv_obj_set_hidden(buttons[i], true);
@@ -4122,6 +4115,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	// And when the control centre switches the timer with the page under it.
 	lv_obj_add_event_cb(settings_screen, settings_rows_loaded_cb, LV_EVENT_REFRESH, NULL);
 	switcher_attach_back_gesture(settings_screen);
+	manual_add_row(container, "podcasts");
 }
 
 // ---------------------------------------------------------------------------
@@ -4214,7 +4208,6 @@ void podcastpage_init(gui_config_t *cfg) {
 
 	// Slots are counted from the edge leftwards: the gear against it, the
 	// downloads beside it, the magnifier last.
-	help_btn = manual_attach_help(podcast_screen, NULL, cfg, "podcasts", 0, 0);
 	settings_btn = corner_button(cfg, 0, &icon_music_settings, open_settings_cb);
 	saved_btn = corner_button(cfg, 1, &icon_import, open_saved_cb);
 	search_btn = corner_button(cfg, 2, &icon_search, open_search_cb);
