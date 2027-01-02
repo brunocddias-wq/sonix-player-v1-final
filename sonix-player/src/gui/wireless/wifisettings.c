@@ -129,6 +129,31 @@ static char menu_ssid[WIFI_SSID_MAX];
 
 static void rebuild_list(void);
 
+// The network a tap has just asked to join. Its row says "Connecting..." in
+// place of "Saved" until the join ends one way or the other (or 40 s pass), so
+// the list itself shows that something is happening and not just a toast at
+// the end.
+static char connecting_ssid[WIFI_SSID_MAX];
+static uint32_t connecting_since;
+
+static void join_network(const char *ssid, const char *psk, bool hidden) {
+	snprintf(connecting_ssid, sizeof(connecting_ssid), "%s", ssid);
+	connecting_since = lv_tick_get();
+	if (hidden) {
+		wifi_connect_hidden(ssid, psk);
+	} else {
+		wifi_connect(ssid, psk);
+	}
+	rebuild_list();
+}
+
+static void connecting_clear(void) {
+	if (connecting_ssid[0]) {
+		connecting_ssid[0] = '\0';
+		rebuild_list();
+	}
+}
+
 // ---------------------------------------------------------------------------
 // bits and pieces
 // ---------------------------------------------------------------------------
@@ -235,7 +260,7 @@ static void details_action(void *user) {
 
 static void connect_action(void *user) {
 	(void)user;
-	wifi_connect(menu_ssid, NULL);
+	join_network(menu_ssid, NULL, false);
 }
 
 static void disconnect_action(void *user) {
@@ -251,7 +276,7 @@ static void forget_action(void *user) {
 static void password_accept_cb(lv_event_t *e) {
 	(void)e;
 	const char *psk = lv_textarea_get_text(password_field);
-	wifi_connect(pending_ssid, psk);
+	join_network(pending_ssid, psk, false);
 	lv_textarea_set_text(password_field, "");
 	switch_screen(wifisettings_screen);
 }
@@ -320,7 +345,7 @@ static void row_clicked_cb(lv_event_t *e) {
 		return;
 	}
 	if (saved || !secured) {
-		wifi_connect(ssid, NULL);
+		join_network(ssid, NULL, false);
 		return;
 	}
 	ask_for_password(ssid);
@@ -440,7 +465,10 @@ static void add_row(lv_obj_t *parent, const wifi_network_t *net, bool with_menu)
 	lv_obj_set_style_text_font(name, &font_ui_24, 0);
 
 	const char *state = NULL;
-	if (net->current) {
+	bool joining = connecting_ssid[0] && strcmp(connecting_ssid, net->ssid) == 0 && !net->current;
+	if (joining) {
+		state = tr("connecting");
+	} else if (net->current) {
 		state = tr("wifi_network_connected");
 	} else if (net->saved) {
 		state = net->signal ? tr("wifi_saved") : tr("wifi_saved_out_of_range");
@@ -453,7 +481,7 @@ static void add_row(lv_obj_t *parent, const wifi_network_t *net, bool with_menu)
 		lv_label_set_text(sub, state);
 		lv_obj_add_style(sub, &theme_style_text_dim, 0);
 		lv_obj_set_style_text_font(sub, &font_ui_20, 0);
-		if (net->current) {
+		if (net->current || joining) {
 			lv_obj_set_style_text_color(sub, theme()->accent, 0);
 		}
 		// Measured from the middle rather than the top: the pair then sits
@@ -697,8 +725,16 @@ static void poll_cb(lv_timer_t *timer) {
 								   !ready ? LV_OPA_20 : (wifi_scan_running() ? LV_OPA_50 : LV_OPA_COVER), 0);
 	}
 
+	if (connecting_ssid[0] && lv_tick_elaps(connecting_since) > 40000) {
+		connecting_clear();
+	}
+
 	char ssid[WIFI_SSID_MAX];
-	switch (wifi_take_op_result(ssid, sizeof(ssid))) {
+	int op_result = (int)wifi_take_op_result(ssid, sizeof(ssid));
+	if (op_result == WIFI_OP_OK || op_result == WIFI_OP_FAILED) {
+		connecting_clear(); // any outcome ends the "Connecting..." line
+	}
+	switch (op_result) {
 	case WIFI_OP_OK:
 		// Only joining a network names it. Leaving one or forgetting it are
 		// things that happened rather than things achieved, so they get the
@@ -905,7 +941,7 @@ static void manual_accept_cb(lv_event_t *e) {
 	// Copied into the connect job before this returns, so the fields can be
 	// cleared straight away -- the passphrase, above all, should not sit in
 	// a field nobody is looking at any more.
-	wifi_connect_hidden(ssid, lv_textarea_get_text(manual_password_field));
+	join_network(ssid, lv_textarea_get_text(manual_password_field), true);
 	lv_textarea_set_text(manual_password_field, "");
 	switch_screen(wifisettings_screen);
 }
