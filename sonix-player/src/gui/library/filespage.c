@@ -946,11 +946,11 @@ static void name_cancel_cb(lv_event_t *e) {
 // the rows
 // ---------------------------------------------------------------------------
 
-static void entry_menu_cb(lv_event_t *e) {
-	if (gesture_not_tap()) {
-		return;
-	}
-	int index = (int)(intptr_t)lv_event_get_user_data(e);
+// A long press on a row sets this, so the release that ends the press does not
+// also count as a tap and open the folder or file under the finger.
+static bool long_press_shown;
+
+static void show_entry_menu(int index, lv_obj_t *anchor) {
 	if (index < 0 || index >= entry_count) {
 		return;
 	}
@@ -962,10 +962,33 @@ static void entry_menu_cb(lv_event_t *e) {
 		{"files_copy_to", menu_copy_action, NULL, false},
 		{"delete", menu_delete_action, NULL, false},
 	};
-	popover_show(lv_event_get_target(e), items, 4);
+	popover_show(anchor, items, 4);
+}
+
+static void entry_menu_cb(lv_event_t *e) {
+	if (gesture_not_tap()) {
+		return;
+	}
+	show_entry_menu((int)(intptr_t)lv_event_get_user_data(e), lv_event_get_target(e));
+}
+
+static void row_pressed_cb(lv_event_t *e) {
+	(void)e;
+	long_press_shown = false; // a fresh touch: forget any earlier long press
+}
+
+// Press and hold anywhere on the row: the same menu the three dots open, for
+// a finger that cannot land on a 22 px target.
+static void row_long_pressed_cb(lv_event_t *e) {
+	long_press_shown = true;
+	show_entry_menu((int)(intptr_t)lv_event_get_user_data(e), lv_event_get_current_target(e));
 }
 
 static void row_clicked_cb(lv_event_t *e) {
+	if (long_press_shown) {
+		long_press_shown = false;
+		return;
+	}
 	if (gesture_not_tap()) {
 		return;
 	}
@@ -1023,6 +1046,8 @@ static void build_row(int index) {
 	}
 	lv_obj_set_event_bubble(row, true);
 	lv_obj_add_event_cb(row, row_clicked_cb, LV_EVENT_CLICKED, (void *)(intptr_t)index);
+	lv_obj_add_event_cb(row, row_pressed_cb, LV_EVENT_PRESSED, NULL);
+	lv_obj_add_event_cb(row, row_long_pressed_cb, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)index);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
